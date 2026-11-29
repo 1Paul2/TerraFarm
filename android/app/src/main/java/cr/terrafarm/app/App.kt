@@ -21,8 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 
-/** Las cinco secciones de la web, cada una con su ruta (HashRouter), igual que en la app de iPhone. */
+/** Las seis secciones de la web, cada una con su ruta (HashRouter), igual que en la app de iPhone. */
+// Correccion - Poll: en el celular no habia forma de volver a la pagina de Inicio desde la barra de abajo; ahora
+// Inicio es la primera pestana, como en la web.
 enum class Seccion(val ruta: String, val es: String, val en: String) {
+    INICIO("/", "Inicio", "Home"),
     SEMBRAR("/sembrar", "Sembrar", "Plant"),
     PRECIOS("/precios", "Precios", "Prices"),
     ALERTAS("/alertas", "Tiempo", "Weather"), // pronóstico del tiempo + alertas de la CNE y el IMN
@@ -36,19 +39,20 @@ enum class Seccion(val ruta: String, val es: String, val en: String) {
  */
 // Correccion - Poll: el boton "Reportar una plaga" flotaba en todas las pantallas y tapaba lo que habia debajo; se
 // quito. Reportar sigue a mano desde Inicio, Mi finca, cada siembra y el dron.
+// Correccion - Poll: la app ahora abre en Inicio, la primera pestana.
 @Composable
 fun AppTerraFarm(webs: Webs, actualizador: Actualizador, abrirPaginaDescarga: () -> Unit, alSalir: () -> Unit) {
-    var seccion by rememberSaveable { mutableStateOf(Seccion.SEMBRAR) }
+    var seccion by rememberSaveable { mutableStateOf(Seccion.INICIO) }
     // Mismo tema que en Ajustes de la web (null = el del teléfono).
     val oscuro = webs.oscuro ?: isSystemInDarkTheme()
 
     TemaTerraFarm(oscuro) {
-        // Botón "Atrás" del teléfono: primero vuelve dentro de la página, luego a Sembrar y al final sale.
+        // Botón "Atrás" del teléfono: primero vuelve dentro de la página, luego a Inicio y al final sale.
         BackHandler {
             val web = webs.existente(seccion)
             when {
                 web?.canGoBack() == true -> web.goBack()
-                seccion != Seccion.SEMBRAR -> seccion = Seccion.SEMBRAR
+                seccion != Seccion.INICIO -> seccion = Seccion.INICIO
                 else -> alSalir()
             }
         }

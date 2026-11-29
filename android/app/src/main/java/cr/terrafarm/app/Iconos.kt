@@ -29,6 +29,7 @@ object Iconos {
             strokeLineJoin = StrokeJoin.Round,
         ).build()
 
+    val inicio = trazo("inicio", "M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z")
     val sembrar = trazo("sembrar", "M12 21v-8M12 13c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5ZM12 15c0-3-2-5-6-5 0 3 2 5 6 5Z")
     val precios = trazo("precios", "M4 19V9M10 19V5M16 19v-7M22 19H2M20 5l-4 4-3-2")
     // Sol con nube (mismo trazo que "nubeSol" en web/src/componentes/Iconos.tsx): la pestaña es "Tiempo".
@@ -37,6 +38,7 @@ object Iconos {
     val finca = trazo("finca", "M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5")
 
     fun de(s: Seccion): ImageVector = when (s) {
+        Seccion.INICIO -> inicio
         Seccion.SEMBRAR -> sembrar
         Seccion.PRECIOS -> precios
         Seccion.ALERTAS -> alertas

@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Las cinco secciones de la web, cada una con su ruta (HashRouter: app://local/index.html#/precios).
+/// Las seis secciones de la web, cada una con su ruta (HashRouter: app://local/index.html#/precios).
+// Correccion - Poll: no habia pestana de Inicio; ahora es la primera, como en la web y en Android.
 enum Seccion: String, CaseIterable, Hashable {
-    case sembrar = "/sembrar"   // "/" es la página de módulos (Inicio)
+    case inicio = "/"           // página de módulos
+    case sembrar = "/sembrar"
     case precios = "/precios"
     case alertas = "/alertas"
     case cursos = "/capacitaciones"
@@ -19,8 +21,9 @@ private let primario = Color(UIColor { $0.userInterfaceStyle == .dark
 /// el contenido de cada pestaña es la web empaquetada dentro de la app (funciona sin internet).
 // Correccion - Poll: el boton "Reportar una plaga" quedaba sobre la barra en todas las pantallas; se quito (reportar
 // sigue en Inicio, Mi finca, cada siembra y el dron).
+// Correccion - Poll: la app ahora abre en Inicio, la primera pestana.
 struct ContentView: View {
-    @State private var seccion: Seccion = .sembrar
+    @State private var seccion: Seccion = .inicio
     @State private var webs = Webs()
 
     /// Mismo idioma que eligió la persona en Ajustes (la web lo avisa).
@@ -28,6 +31,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $seccion) {
+            Tab(texto("Inicio", "Home"), systemImage: "square.grid.2x2", value: .inicio) { pagina(.inicio) }
             Tab(texto("Sembrar", "Plant"), systemImage: "leaf", value: .sembrar) { pagina(.sembrar) }
             Tab(texto("Precios", "Prices"), systemImage: "chart.bar", value: .precios) { pagina(.precios) }
             Tab(texto("Tiempo", "Weather"), systemImage: "cloud.sun", value: .alertas) { pagina(.alertas) } // pronóstico + alertas
