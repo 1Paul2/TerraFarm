@@ -1905,3 +1905,13 @@ body::before {
 .cultivo-sembrar .boton { justify-self: start; }
 @media (max-width: 599px) { .cultivo-sembrar .boton { justify-self: stretch; justify-content: center; } }
 
+/* Correccion - Poll: en el aviso "Ojo: ya hay 64 ha…" de la tarjeta, el icono se encogia hasta ser un punto cuando el
+   texto ocupaba varias lineas; ahora mantiene su tamano. */
+.tc-aviso .icono-svg { flex: none; margin-top: 2px; }
+/* Correccion - Poll: a 320 px en ingles el nombre del dia del pronostico se partia ("Tod / ay") y en la barra de abajo
+   "Weather" y "Courses" quedaban pegados y "My farm" en dos lineas. En pantallas muy angostas la letra es un poco menor
+   y las palabras no se cortan. */
+@media (max-width: 359px) {
+  .pronostico-dia-nombre { font-size: 0.7rem; overflow-wrap: normal; word-break: keep-all; }
+  .pestanas a { font-size: 0.68rem; padding-left: 0; padding-right: 0; white-space: nowrap; letter-spacing: -0.01em; }
+}
