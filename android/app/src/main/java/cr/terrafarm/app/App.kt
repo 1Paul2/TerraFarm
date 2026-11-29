@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -32,9 +31,11 @@ enum class Seccion(val ruta: String, val es: String, val en: String) {
 }
 
 /**
- * Cascarón nativo: Android dibuja la barra de pestañas (Material 3) y el botón "Reportar una plaga";
- * el contenido de cada pestaña es la web empaquetada dentro de la app (funciona sin internet).
+ * Cascarón nativo: Android dibuja la barra de pestañas (Material 3); el contenido de cada pestaña es la web
+ * empaquetada dentro de la app (funciona sin internet).
  */
+// Correccion - Poll: el boton "Reportar una plaga" flotaba en todas las pantallas y tapaba lo que habia debajo; se
+// quito. Reportar sigue a mano desde Inicio, Mi finca, cada siembra y el dron.
 @Composable
 fun AppTerraFarm(webs: Webs, actualizador: Actualizador, abrirPaginaDescarga: () -> Unit, alSalir: () -> Unit) {
     var seccion by rememberSaveable { mutableStateOf(Seccion.SEMBRAR) }
@@ -66,15 +67,6 @@ fun AppTerraFarm(webs: Webs, actualizador: Actualizador, abrirPaginaDescarga: ()
                         )
                     }
                 }
-            },
-            floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = { webs.ir(seccion, "/reportar-plaga") },
-                    icon = { Icon(Iconos.plaga, contentDescription = null) },
-                    text = { Text(webs.texto("Reportar una plaga", "Report a pest")) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
             },
         ) { relleno ->
             // Cada pestaña conserva su propia vista web (y dónde quedó); al cambiar se muestra la otra.

@@ -15,8 +15,10 @@ private let primario = Color(UIColor { $0.userInterfaceStyle == .dark
     : UIColor(red: 0.12, green: 0.35, blue: 0.21, alpha: 1)   // #1f5a35
 })
 
-/// Cascarón nativo: iOS dibuja la barra de pestañas y el botón de acción con vidrio líquido real;
+/// Cascarón nativo: iOS dibuja la barra de pestañas con vidrio líquido real;
 /// el contenido de cada pestaña es la web empaquetada dentro de la app (funciona sin internet).
+// Correccion - Poll: el boton "Reportar una plaga" quedaba sobre la barra en todas las pantallas; se quito (reportar
+// sigue en Inicio, Mi finca, cada siembra y el dron).
 struct ContentView: View {
     @State private var seccion: Seccion = .sembrar
     @State private var webs = Webs()
@@ -35,18 +37,6 @@ struct ContentView: View {
         .tint(primario)
         // Mismo tema que en Ajustes (nil = el del teléfono).
         .preferredColorScheme(webs.oscuro.map { $0 ? .dark : .light })
-        // Accesorio sobre la barra: en iOS 26 se dibuja como una cápsula de vidrio líquido.
-        .tabViewBottomAccessory {
-            Button {
-                webs.ir(seccion, a: "/reportar-plaga")
-            } label: {
-                Label(texto("Reportar una plaga", "Report a pest"), systemImage: "ladybug")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .tint(primario)
-            .accessibilityHint("Abre el formulario para reportar una plaga")
-        }
     }
 
     private func pagina(_ s: Seccion) -> some View {
