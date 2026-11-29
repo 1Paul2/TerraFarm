@@ -42,8 +42,7 @@ export const es = {
     // Correccion - Poll: las siglas del pie no se explicaban; ahora cada una dice que es.
     pie: 'Datos: NASA, Open-Meteo (pronóstico), PIMA (precios del CENADA, el mercado mayorista), CNP (Consejo Nacional de Producción), IMN (Instituto Meteorológico Nacional), CNE (Comisión Nacional de Emergencias), SoilGrids y GAEZ (suelos y cultivos), INA (Instituto Nacional de Aprendizaje).',
     pieLema: 'Datos de satélite al servicio del agricultor costarricense.',
-    pieSecciones: 'Secciones',
-    pieFuentes: 'Fuentes de datos',
+
     pieAviso: 'Esta herramienta apoya su decisión; no reemplaza el criterio del agricultor ni de los técnicos del MAG.',
   },
 
@@ -218,6 +217,8 @@ export const es = {
     unidadCompuesta: (envase: string, n: string, medida: string) => `${envase} de ${n} ${medida}`,
     cuidado: 'Cuidado con:',
     porQue: '¿Por qué este puntaje?',
+    sembrar: 'Sembrar en mi finca',
+    sembrarAria: (c: string) => `Sembrar ${c} en mi finca`,
     quePuntaje: (n: number) =>
       `${n}/100 dice qué tan bien se da este cultivo en este distrito. Cuenta el clima (30 %), el agua (25 %), el suelo (20 %), los riesgos (15 %) y el precio en el mercado (10 %). 85 o más: Excelente · 65 a 84: Bueno · menos de 65: No recomendado. No cuenta lo que ya sembraron sus vecinos: si aparece un aviso «Ojo», téngalo en cuenta.`,
     estimado: 'Cálculo aproximado: todavía no tenemos el estudio completo de este distrito.',
@@ -425,6 +426,8 @@ export const es = {
     familia: 'Familia',
     en: (lugar: string) => `En ${lugar}`,
     cuando: 'Cuándo sembrar',
+    sembrar: (c: string) => `Sembrar ${c} en mi finca`,
+    sembrarAyuda: 'Antes de guardar revisamos su finca: zona, altura, época, avisos, lluvia de los próximos días, espacio, rotación, agua y vecinos.',
     buenaEpoca: 'buena época',
     noRecomendado: 'no recomendado',
     ciclo: (a: number, b: number) => `Está listo para cosechar en ${a} a ${b} días.`,
@@ -638,6 +641,7 @@ export const es = {
 
   nuevaFinca: {
     titulo: 'Nueva finca',
+    despues: (c: string) => `Después de guardar la finca seguimos con la siembra de ${c}.`,
     privado: '🔒 La ubicación exacta de su finca no se muestra a nadie.',
     nombre: 'Nombre de la finca',
     ejemplo: 'Ej.: La Esperanza',
@@ -692,6 +696,87 @@ export const es = {
         arenoso: 'Suelo arenoso: el agua y el abono se van rápido. Riegue poco pero seguido, abone en varias partes y agréguele materia orgánica (compost o broza).',
       } as Record<string, string>,
       soloLluvia: 'Su finca depende solo de la lluvia: siembre cuando ya estén entrando las lluvias, para que a las plantas no les falte agua al principio.',
+    },
+    // Revisión "Antes de sembrar": cada punto dice si está bien, si hay que tener cuidado ("Ojo") o es un dato.
+    // Los "Ojo" no impiden guardar: la decisión es del agricultor.
+    revision: {
+      titulo: 'Antes de sembrar',
+      revisando: 'Revisando…',
+      todoBien: 'Todo se ve bien para esta siembra.',
+      paraRevisar: (n: number) => `${n === 1 ? 'Hay 1 punto' : `Hay ${n} puntos`} para revisar. Puede seguir: la decisión es suya.`,
+      estado: { ok: 'Bien', ojo: 'Ojo', info: 'Dato', cargando: 'Revisando' } as Record<string, string>,
+      zona: {
+        titulo: 'Zona',
+        bien: (c: string, d: string, p: number, nivel: string) => `${c} en ${d}: ${p}/100, ${nivel}.`,
+        mal: (c: string, d: string, p: number, nivel: string) => `${c} en ${d}: ${p}/100, ${nivel}. Hay cultivos que se dan mejor en su zona.`,
+        descartado: (c: string, d: string, motivo: string) => `${c} no se da en ${d}. ${motivo}`,
+        sinDato: (d: string) => `Todavía no hay puntaje calculado para ${d}.`,
+        otraZona: (vista: string, finca: string) => `La recomendación que vio era para ${vista}; su finca está en ${finca}.`,
+        verPorque: 'Ver por qué',
+        estimado: 'Es un cálculo aproximado.',
+      },
+      altura: {
+        titulo: 'Altura',
+        bien: (m: string, c: string, a: string, b: string) => `Su distrito está a unos ${m} m de altura. Altura para ${c.toLowerCase()}: de ${a} a ${b} m.`,
+        mal: (m: string, c: string, a: string, b: string) => `Su distrito está a unos ${m} m de altura. Altura para ${c.toLowerCase()}: de ${a} a ${b} m. Es probable que no se dé bien.`,
+      },
+      epoca: {
+        titulo: 'Época',
+        todoElAno: 'Se puede sembrar todo el año.',
+        sinCalendario: 'No tenemos el calendario de siembra de este cultivo.',
+        bien: (mes: string) => `${mes.charAt(0).toUpperCase()}${mes.slice(1)} es buena época para sembrarlo.`,
+        mal: (mes: string, meses: string) => `Se siembra en ${meses} y usted lo va a sembrar en ${mes}. Fuera de época es más fácil que le falte o le sobre agua.`,
+      },
+      avisos: {
+        titulo: 'Avisos',
+        ninguno: 'No hay avisos de la CNE ni del IMN para su distrito.',
+        hay: (lista: string) => `Hay avisos para su distrito: ${lista}.`,
+        verde: (lista: string) => `Solo avisos informativos (en verde): ${lista}.`,
+        error: 'No se pudieron revisar los avisos. Revise su señal.',
+        ver: 'Ver avisos',
+      },
+      tiempo: {
+        titulo: 'Próximos días',
+        hoy: 'hoy',
+        manana: 'mañana',
+        elDia: (dia: string) => `el ${dia}`,
+        fuerte: (mm: number, cuando: string) => `Se esperan ${mm} mm de lluvia ${cuando}: un aguacero puede lavar o encharcar la semilla. Si puede, espere a que pase.`,
+        seco: 'No se espera lluvia en los próximos 3 días y su finca no tiene riego: siembre cuando el suelo esté húmedo.',
+        bien: (mm: number) => (mm < 1 ? 'Próximos 3 días: sin lluvia y sin aguaceros fuertes.' : `Próximos 3 días: unos ${mm} mm de lluvia en total, sin aguaceros fuertes.`),
+        error: 'No se pudo revisar el pronóstico. Revise su señal.',
+      },
+      espacio: {
+        titulo: 'Espacio',
+        bien: (libre: string, total: string, uno: boolean) => (uno ? `Queda ${libre} ha libre de ${total} ha.` : `Quedan ${libre} ha libres de ${total} ha.`),
+        lleno: (ocupado: string, total: string) => `La finca ya tiene ${ocupado} ha sembradas de ${total} ha: no queda espacio libre. Cierre las siembras que ya cosechó o agrande la finca.`,
+      },
+      rotacion: {
+        titulo: 'Rotación',
+        primera: 'Es la primera siembra registrada en esta finca.',
+        bien: (anterior: string) => `Viene de ${anterior}: no son de la misma familia ni comparten plagas.`,
+        mal: (motivo: string) => `${motivo.charAt(0).toUpperCase()}${motivo.slice(1)}, lo último que sembró aquí: hay más riesgo de plagas y enfermedades.`,
+        mismo: (c: string) => `Lo último que sembró aquí también fue ${c}: repetir el mismo cultivo junta plagas en el suelo.`,
+      },
+      agua: {
+        titulo: 'Agua',
+        exigente: (c: string) => `${c} necesita mucha agua y su finca depende solo de la lluvia, sin riego. Siembre con las lluvias ya establecidas o consiga riego.`,
+        bien: 'Su finca tiene riego u otra fuente de agua además de la lluvia.',
+      },
+      vecinos: {
+        titulo: 'Vecinos',
+        muchos: (c: string, ha: string) => `En su distrito ya hay ${ha} ha de ${c} sembradas. Si todos cosechan a la vez, el precio puede bajar.`,
+        pocos: (c: string, ha: string) => `En su distrito hay ${ha} ha de ${c} sembradas: no es mucha oferta.`,
+        ninguno: (c: string) => `No hay muchas siembras de ${c} registradas en su distrito.`,
+        error: 'No se pudo revisar lo que siembran sus vecinos. Revise su señal.',
+      },
+      precio: {
+        titulo: 'Precio hoy',
+        sube: (pct: number) => ` · subió ${pct} %`,
+        baja: (pct: number) => ` · bajó ${pct} %`,
+        texto: (precio: string, unidad: string, cambio: string) => `${precio} ${unidad}${cambio}. Puede cambiar antes de la cosecha.`,
+        ver: 'Ver la ficha',
+      },
+      confirmar: (lista: string) => `Va a sembrar con estos puntos para revisar: ${lista}.`,
     },
     fecha: 'Fecha de siembra',
     fechaFutura: 'La fecha de siembra no puede ser futura. Si va a sembrar pronto, regístrela ese día.',

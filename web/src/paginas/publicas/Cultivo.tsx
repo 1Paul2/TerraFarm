@@ -11,10 +11,14 @@ import { series } from '../../servicios/supabase';
 import type { RegistroCultivo } from '../../tipos';
 import { colones, nombreCultivo, nombrePlaga, traducirDato, useCargar, porUnidad } from '../../utilidades';
 import { Tendencia } from './Precios';
-import { FotoCultivo, FotoPlaga, Icono, IconoCultivo } from '../../componentes/Iconos';
+import { FotoCultivo, FotoPlaga, Icono, IconoCultivo, Tx } from '../../componentes/Iconos';
+import { useAuth } from '../../contexto/AuthContext';
 
+// Correccion - Poll: la ficha del cultivo no tenia como empezar a sembrarlo; ahora tiene "Sembrar … en mi finca", que
+// abre la nueva siembra con el cultivo (y la zona, si se llego desde un distrito) y la revision antes de guardar.
 function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
   const { t } = usePreferencias();
+  const { usuario } = useAuth();
   const tc = t.cultivo;
   const precio = useCargar(() => algolia.precioDeCultivo(c.id), [c.id]);
   const historico = useCargar(
@@ -29,6 +33,15 @@ function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
   const cursosDelCultivo = (cursos.datos ?? []).filter((k) => k.cultivo_id === c.id || (k.plaga_id && c.plagas.includes(k.plaga_id)));
   const nombre = nombreCultivo(t, c.id, c.nombre);
   const num = (n: number) => n.toLocaleString(t.locale);
+  const sembrar = (
+    <div className="cultivo-sembrar">
+      <Link to={`/siembras/nueva?cultivo=${c.id}${zona ? `&zona=${zona}` : ''}`} className="boton">
+        <Icono nombre="sembrar" tam={20} /> {tc.sembrar(nombre.toLowerCase())}
+        {!usuario && <small className="boton-nota"><Tx>{t.comun.pideEntrar}</Tx></small>}
+      </Link>
+      <p className="ayuda">{tc.sembrarAyuda}</p>
+    </div>
+  );
 
   return (
     <>
@@ -52,8 +65,10 @@ function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
               <p className="ayuda">{t.tarjeta.quePuntaje(enZona.puntaje)}</p>
               <DesgloseNotas notas={enZona.notas} />
               {enZona.estimado && <p className="ayuda">{t.tarjeta.estimado}</p>}
+              {sembrar}
             </section>
           )}
+          {!enZona && sembrar}
 
           <h2>{tc.cuando}</h2>
           <div className="calendario" role="list">

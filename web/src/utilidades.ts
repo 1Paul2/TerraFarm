@@ -98,6 +98,20 @@ export function useEnLinea(): boolean {
   return enLinea;
 }
 
+/** ¿La pantalla cumple esta consulta de medios? Se actualiza si la persona gira el teléfono o cambia la ventana. */
+export function useMedio(consulta: string): boolean {
+  const [cumple, setCumple] = useState(() => window.matchMedia?.(consulta).matches ?? false);
+  useEffect(() => {
+    const m = window.matchMedia?.(consulta);
+    if (!m) return;
+    const cambiar = () => setCumple(m.matches);
+    cambiar();
+    m.addEventListener('change', cambiar);
+    return () => m.removeEventListener('change', cambiar);
+  }, [consulta]);
+  return cumple;
+}
+
 const CLAVE_ZONA = 'tf-zona-elegida';
 
 /** Distrito elegido en Inicio; se recuerda en el celular. */
