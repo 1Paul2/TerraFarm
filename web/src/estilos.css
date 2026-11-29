@@ -1874,3 +1874,29 @@ body::before {
 /* Correccion - Poll: en los formularios el boton pegado tapaba campos y el boton de enviar; ahi se queda en su lugar
    (encima de la foto de portada, por eso conserva un z-index). Antes habia otra regla .boton-volver que esta pisaba. */
 .boton-volver.boton-volver-quieto { position: relative; top: auto; z-index: 3; }
+/* Correccion - Poll: revision "Antes de sembrar" (Nueva siembra) y boton "Sembrar en mi finca" de cada cultivo.
+   Cada punto lleva su icono y su color: verde bien, ambar ojo, gris dato. El texto va completo, sin cortar palabras. */
+.formulario-centrado.formulario > .revision-siembra { grid-column: 1 / -1; }
+.revision-siembra { display: grid; gap: 10px; }
+.revision-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.revision-cabecera h2 { margin: 0; font-size: 1.2rem; }
+.revision-resumen { margin: 0; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--exc-fondo); font-weight: 600; }
+.revision-resumen-ojo { background: var(--bue-fondo); }
+.revision-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.revision-punto { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--borde); }
+.revision-punto:first-child { border-top: 0; }
+.revision-punto strong { display: block; font-size: 0.95rem; }
+.revision-punto p { margin: 2px 0 0; font-size: 0.92rem; color: var(--texto-suave); overflow-wrap: normal; }
+.revision-punto p a { font-weight: 700; white-space: nowrap; }
+.revision-icono { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.revision-ok .revision-icono { background: var(--exc-fondo); color: var(--exc); }
+.revision-ojo .revision-icono { background: var(--bue-fondo); color: var(--bue); }
+.revision-info .revision-icono, .revision-cargando .revision-icono { background: var(--superficie-2); color: var(--texto-suave); }
+.revision-ojo p { color: var(--texto); }
+
+/* El boton va al pie de la tarjeta; en las tarjetas angostas del celular el texto puede ir en dos lineas. */
+.tc-sembrar { margin-top: 4px; width: 100%; justify-content: center; gap: 6px; text-align: center; white-space: normal; line-height: 1.2; }
+.cultivo-sembrar { display: grid; gap: 6px; margin: 16px 0 8px; }
+.cultivo-sembrar .boton { justify-self: start; }
+@media (max-width: 599px) { .cultivo-sembrar .boton { justify-self: stretch; justify-content: center; } }
+
