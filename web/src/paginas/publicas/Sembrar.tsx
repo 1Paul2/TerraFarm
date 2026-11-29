@@ -11,7 +11,7 @@ import TarjetaCultivo from '../../componentes/TarjetaCultivo';
 import CultivosPorTemporada from '../../componentes/CultivosPorTemporada';
 import { useT } from '../../contexto/PreferenciasContext';
 import { algolia, catalogo } from '../../servicios/algolia';
-import { useCargar, useZonaElegida } from '../../utilidades';
+import { useCargar, useMedio, useZonaElegida } from '../../utilidades';
 
 /** Módulo Sembrar: elegir la finca (mapa o lista) y ver qué cultivos se dan mejor ahí. */
 export default function Sembrar() {
@@ -47,6 +47,8 @@ export default function Sembrar() {
   const lista = aptitud.datos ?? [];
   const buenos = lista.filter((a) => a.nivel === 'excelente' || a.nivel === 'bueno');
   const otros = lista.filter((a) => a.nivel === 'no_recomendado' || a.nivel === 'descartado');
+  // Mismo corte que el menú de arriba: desde 900 px de ancho se considera computadora.
+  const esComputadora = useMedio('(min-width: 900px)');
 
   return (
     <>
@@ -106,8 +108,10 @@ export default function Sembrar() {
           />
           {zona && !aptitud.cargando && buenos.length === 0 && <p>{t.inicio.ninguno}</p>}
 
-          {/* El tiempo del distrito elegido: aparece solo al elegir provincia, cantón y distrito. */}
-          <PronosticoZona codigo={codigo} />
+          {/* El tiempo del distrito elegido: aparece solo al elegir provincia, cantón y distrito.
+              Correccion - Poll: en el telefono la pagina quedaba muy cargada con el pronostico debajo de los cultivos;
+              ahora solo sale en computadora (en el telefono el tiempo esta en la pestana "Tiempo"). */}
+          {esComputadora && <PronosticoZona codigo={codigo} />}
 
           {otros.length > 0 && (
             <details className="plegable">
