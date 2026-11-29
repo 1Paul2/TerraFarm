@@ -1874,6 +1874,11 @@ body::before {
 /* Correccion - Poll: en los formularios el boton pegado tapaba campos y el boton de enviar; ahi se queda en su lugar
    (encima de la foto de portada, por eso conserva un z-index). Antes habia otra regla .boton-volver que esta pisaba. */
 .boton-volver.boton-volver-quieto { position: relative; top: auto; z-index: 3; }
+/* Correccion - Poll: en el celular el "Volver" pegado tambien tapaba contenido en las paginas de lectura (el boton
+   "Sembrar frijol en mi finca" de la ficha, las pestanas 3D/Plano del dron, el nombre de un cultivo en Zona). En
+   pantallas chicas se queda en su lugar; para volver estan la barra de abajo y el boton Atras del telefono. */
+@media (max-width: 899px) { .boton-volver { position: relative; top: auto; z-index: 3; } }
+
 /* Correccion - Poll: revision "Antes de sembrar" (Nueva siembra) y boton "Sembrar en mi finca" de cada cultivo.
    Cada punto lleva su icono y su color: verde bien, ambar ojo, gris dato. El texto va completo, sin cortar palabras. */
 .formulario-centrado.formulario > .revision-siembra { grid-column: 1 / -1; }
