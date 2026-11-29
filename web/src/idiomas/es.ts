@@ -42,8 +42,7 @@ export const es = {
     // Correccion - Poll: las siglas del pie no se explicaban; ahora cada una dice que es.
     pie: 'Datos: NASA, Open-Meteo (pronóstico), PIMA (precios del CENADA, el mercado mayorista), CNP (Consejo Nacional de Producción), IMN (Instituto Meteorológico Nacional), CNE (Comisión Nacional de Emergencias), SoilGrids y GAEZ (suelos y cultivos), INA (Instituto Nacional de Aprendizaje).',
     pieLema: 'Datos de satélite al servicio del agricultor costarricense.',
-    pieSecciones: 'Secciones',
-    pieFuentes: 'Fuentes de datos',
+
     pieAviso: 'Esta herramienta apoya su decisión; no reemplaza el criterio del agricultor ni de los técnicos del MAG.',
   },
 

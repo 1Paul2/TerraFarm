@@ -37,8 +37,7 @@ export const en: Textos = {
     idioma: 'Language',
     pie: 'Data: NASA, Open-Meteo (forecast), PIMA (prices at CENADA, the wholesale market), CNP (National Production Council), IMN (National Weather Institute), CNE (National Emergency Commission), SoilGrids and GAEZ (soils and crops), INA (National Learning Institute).',
     pieLema: 'Satellite data serving Costa Rican farmers.',
-    pieSecciones: 'Sections',
-    pieFuentes: 'Data sources',
+
     pieAviso: 'This tool supports your decision; it does not replace the judgment of farmers or MAG technicians.',
   },
 

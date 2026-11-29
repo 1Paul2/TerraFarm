@@ -119,17 +119,13 @@ export default function Plantilla() {
             <p className="pie-aviso">{t.comun.pieAviso}</p>
             <EnlaceDescargaApp />
           </div>
-          <nav className="pie-columna" aria-label={t.comun.pieSecciones}>
-            <strong>{t.comun.pieSecciones}</strong>
-            {pestanas.map((p) => <Link key={p.a} to={p.a}>{p.texto}{p.a === '/mi-finca' && candado}</Link>)}
-          </nav>
-          <div className="pie-columna">
-            <strong>{t.comun.pieFuentes}</strong>
-            <span>{t.comun.pie.replace(/^[^:]+:\s*/, '')}</span>
-            <Link to="/creditos">{t.creditos.enlace}</Link>
-          </div>
+          {/* Correccion - Poll: debajo de "Descargar la app" seguian las columnas "Secciones" (repetia la barra de
+              navegacion) y "Fuentes de datos" (ya esta en Ajustes); se quitaron. Los creditos de las fotos pasan a la
+              ultima linea, porque sus licencias piden nombrar a los autores. */}
         </div>
-        <div className="pie-final">© 2026 TerraFarm · Together we grow · NASA Space Apps Challenge · Costa Rica</div>
+        <div className="pie-final">
+          © 2026 TerraFarm · Together we grow · NASA Space Apps Challenge · Costa Rica · <Link to="/creditos">{t.creditos.enlace}</Link>
+        </div>
       </footer>
 
       {/* Correccion - Poll: el boton flotante "Reportar una plaga" seguia tapando contenido en el celular; se quito.
