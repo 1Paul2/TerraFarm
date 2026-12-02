@@ -33,13 +33,16 @@ function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
   const cursosDelCultivo = (cursos.datos ?? []).filter((k) => k.cultivo_id === c.id || (k.plaga_id && c.plagas.includes(k.plaga_id)));
   const nombre = nombreCultivo(t, c.id, c.nombre);
   const num = (n: number) => n.toLocaleString(t.locale);
+  // Correccion - Poll: sin cuenta, el "Necesita cuenta" iba dentro del boton en letra casi blanca sobre verde claro (no
+  // se leia) y apretaba el texto del boton. Ahora el boton lleva el candado, como en las tarjetas de cultivo, y el aviso
+  // se lee en la ayuda de abajo.
   const sembrar = (
     <div className="cultivo-sembrar">
       <Link to={`/siembras/nueva?cultivo=${c.id}${zona ? `&zona=${zona}` : ''}`} className="boton">
         <Icono nombre="sembrar" tam={20} /> {tc.sembrar(nombre.toLowerCase())}
-        {!usuario && <small className="boton-nota"><Tx>{t.comun.pideEntrar}</Tx></small>}
+        {!usuario && <Icono nombre="candado" tam={16} />}
       </Link>
-      <p className="ayuda">{tc.sembrarAyuda}</p>
+      <p className="ayuda">{!usuario && <><Tx>{t.comun.pideEntrar}</Tx>. </>}{tc.sembrarAyuda}</p>
     </div>
   );
 

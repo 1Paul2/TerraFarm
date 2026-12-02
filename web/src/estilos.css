@@ -913,8 +913,7 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 }
 .seccion-fondo p { margin: 0 0 20px; color: rgb(255 255 255 / 0.9); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.18rem); line-height: 1.55; }
 .seccion-fondo .boton { box-shadow: 0 8px 26px rgb(0 0 0 / 0.3); }
-.seccion-fondo .boton-nota { display: block; width: 100%; font-size: 0.75rem; font-weight: 600; opacity: 0.85; color: inherit; }
-.seccion-fondo .boton:has(.boton-nota) { flex-wrap: wrap; }
+
 .seccion-fondo-credito {
   position: absolute; right: 12px; bottom: 8px; max-width: calc(100% - 24px);
   font-size: 0.68rem; font-weight: 500; color: rgb(255 255 255 / 0.72); text-decoration: none;
