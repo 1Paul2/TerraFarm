@@ -71,7 +71,7 @@ function Lluvia({ t, prob, mm }: { t: Textos; prob: number | null; mm?: number |
   return (
     <span className="pronostico-prob" title={t.tiempo.probLluvia(prob)}>
       {/* Correccion - Poll: en la fila de cada dia se leia "96% · 2 mm" sin decir que es lluvia; ahora dice "Lluvia". */}
-      <Icono nombre="gota" tam={12} /> {mm !== undefined && <span aria-hidden>{t.tiempo.lluviaCorta} </span>}{prob} %{milimetros}<span className="oculto"> {t.tiempo.probLluvia(prob)}</span>
+      <Icono nombre="gota" tam={12} /> {mm !== undefined && <span aria-hidden>{t.tiempo.lluviaCorta} </span>}{prob}{'\u00A0'}%{milimetros}<span className="oculto"> {t.tiempo.probLluvia(prob)}</span>
     </span>
   );
 }
