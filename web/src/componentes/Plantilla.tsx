@@ -1,3 +1,4 @@
+import BotonVolver from './BotonVolver';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexto/AuthContext';
@@ -5,27 +6,37 @@ import { usePreferencias } from '../contexto/PreferenciasContext';
 import { cola } from '../offline/cola';
 import { useEnLinea } from '../utilidades';
 import { EnlaceDescargaApp } from './DescargarApp';
+import { useAvisar } from './Confirmar';
 import { Icono } from './Iconos';
 import MenuAjustes from './MenuAjustes';
-import { modoReal } from '../servicios/cliente';
 
 export default function Plantilla() {
-  const { usuario } = useAuth();
+  const { usuario, modoDemo } = useAuth();
   const { t } = usePreferencias();
   const enLinea = useEnLinea();
   const { pathname } = useLocation();
-  const [enCola, setEnCola] = useState(() => cola.pendientes().length);
-  const [aviso, setAviso] = useState<number | null>(null);
+  const [enCola, setEnCola] = useState(() => cola.pendientes(usuario?.id).length);
+  const avisar = useAvisar();
 
   const pestanas = [
     // Inicio va primero: reemplaza al antiguo botón "Volver" (siempre se puede regresar a los módulos).
     { a: '/', icono: 'inicio', texto: t.nav.inicio, fin: true },
     { a: '/sembrar', icono: 'sembrar', texto: t.nav.sembrar },
     { a: '/precios', icono: 'precios', texto: t.nav.precios },
-    { a: '/alertas', icono: 'alertas', texto: t.nav.alertas },
+    { a: '/alertas', icono: 'nubeSol', texto: t.nav.alertas }, // pestaña "Tiempo": pronóstico + alertas
     { a: '/capacitaciones', icono: 'cursos', texto: t.nav.cursos },
     { a: '/mi-finca', icono: 'finca', texto: t.nav.miFinca },
   ] as const;
+
+  // Correccion - Poll: el candado de "Mi finca" era un emoji de 11 px y solo estaba en la barra de abajo; ahora es el
+  // icono de candado, mas grande, y tambien va en el menu de computadora y en el pie. El lector de pantalla dice
+  // "Necesita cuenta".
+  const candado = usuario ? null : (
+    <>
+      <span className="pestana-candado" aria-hidden><Icono nombre="candado" tam={14} /></span>
+      <span className="oculto">{t.comun.pideEntrar.replace('🔒', '')}</span>
+    </>
+  );
 
   // Al cambiar de pantalla, volver arriba.
   // (Con llaves: en Chrome reciente scrollTo devuelve una promesa y un efecto no puede devolverla.)
@@ -33,18 +44,24 @@ export default function Plantilla() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  // Reportes guardados sin señal: se envían solos al volver la conexión.
+  // Reportes guardados sin señal (solo los de la cuenta abierta): se envían solos al volver la conexión.
   useEffect(() => {
-    const actualizar = () => setEnCola(cola.pendientes().length);
+    const actualizar = () => setEnCola(cola.pendientes(usuario?.id).length);
+    actualizar();
     window.addEventListener('tf-cola', actualizar);
     return () => window.removeEventListener('tf-cola', actualizar);
-  }, []);
+  }, [usuario]);
 
   useEffect(() => {
-    if (enLinea && usuario && cola.pendientes().length) {
-      cola.enviar().then((n) => n && setAviso(n));
+    if (enLinea && usuario && cola.pendientes(usuario.id).length) {
+      // Reportes que estaban guardados sin señal y ya se enviaron: aviso flotante con "Aceptar".
+      // Correccion - Poll: si el servidor rechazaba un reporte varias veces, se perdia sin avisar; ahora se avisa.
+      cola.enviar(usuario.id).then(({ enviados, rechazados }) => {
+        if (enviados) avisar({ titulo: t.avisos.reportesEnviados, texto: t.conexion.enviados(enviados), tono: 'exito' });
+        if (rechazados) avisar({ titulo: t.avisos.noSeEnvio, texto: t.conexion.rechazados(rechazados), tono: 'error' });
+      });
     }
-  }, [enLinea, usuario]);
+  }, [enLinea, usuario, avisar, t]);
 
   return (
     <div className="app">
@@ -59,6 +76,7 @@ export default function Plantilla() {
             {pestanas.map((p) => (
               <NavLink key={p.a} to={p.a} end={'fin' in p}>
                 <Icono nombre={p.icono} tam={20} /> {p.texto}
+                {p.a === '/mi-finca' && candado}
               </NavLink>
             ))}
           </nav>
@@ -83,13 +101,10 @@ export default function Plantilla() {
           <Icono nombre="sinsenal" tam={18} /> {t.conexion.sinSenal}{enCola ? ` · ${t.conexion.porEnviar(enCola)}` : ''}.
         </p>
       )}
-      {aviso !== null && (
-        <p className="banda banda-ok" role="status" onClick={() => setAviso(null)}>
-          <Icono nombre="check" tam={18} /> {t.conexion.enviados(aviso)}
-        </p>
-      )}
+      {modoDemo && <p className="banda banda-ejemplo" role="status">{t.comun.demoAislado}</p>}
 
       <main className="contenido">
+        <BotonVolver />
         <Outlet />
       </main>
 
@@ -104,29 +119,25 @@ export default function Plantilla() {
             <p className="pie-aviso">{t.comun.pieAviso}</p>
             <EnlaceDescargaApp />
           </div>
-          <nav className="pie-columna" aria-label={t.comun.pieSecciones}>
-            <strong>{t.comun.pieSecciones}</strong>
-            {pestanas.map((p) => <Link key={p.a} to={p.a}>{p.texto}</Link>)}
-          </nav>
-          <div className="pie-columna">
-            <strong>{t.comun.pieFuentes}</strong>
-            <span>{t.comun.pie.replace(/^[^:]+:\s*/, '')}</span>
-          </div>
+          {/* Correccion - Poll: debajo de "Descargar la app" seguian las columnas "Secciones" (repetia la barra de
+              navegacion) y "Fuentes de datos" (ya esta en Ajustes); se quitaron. Los creditos de las fotos pasan a la
+              ultima linea, porque sus licencias piden nombrar a los autores. */}
         </div>
-        <div className="pie-final">© 2026 TerraFarm · Together we grow · NASA Space Apps Challenge · Costa Rica</div>
+        <div className="pie-final">
+          © 2026 TerraFarm · Together we grow · NASA Space Apps Challenge · Costa Rica · <Link to="/creditos">{t.creditos.enlace}</Link>
+        </div>
       </footer>
 
-      {usuario && !pathname.startsWith('/reportar-plaga') && (
-        <Link to="/reportar-plaga" className="boton-flotante">
-          <Icono nombre="plaga" tam={22} /> {t.inicio.reportar}
-        </Link>
-      )}
-
+      {/* Correccion - Poll: el boton flotante "Reportar una plaga" seguia tapando contenido en el celular; se quito.
+          Reportar sigue a mano desde Inicio, Mi finca, cada siembra y el dron. */}
       <nav className="pestanas" aria-label={t.nav.secciones}>
+        {/* Correccion - Poll: la pestana "Mi finca" se veia igual que las demas sin sesion y el aviso llegaba
+            despues de tocarla; ahora lleva un candado y el lector de pantalla dice que necesita cuenta. */}
         {pestanas.map((p) => (
           <NavLink key={p.a} to={p.a} end={'fin' in p}>
             <Icono nombre={p.icono} tam={26} />
             {p.texto}
+            {p.a === '/mi-finca' && candado}
           </NavLink>
         ))}
       </nav>

@@ -42,6 +42,8 @@ const TRAZOS: Record<string, string> = {
   montana: 'M2 19l7-12 4 7 3-4 6 9Z',
   libro: 'M6 3h12v18H6ZM6 7H4M6 12H4M6 17H4M10 8h5',
   mas: 'M12 5v14M5 12h14',
+  menos: 'M5 12h14',
+  encuadrar: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', // las cuatro esquinas de un marco
   flecha: 'M9 6l6 6-6 6',
   salir: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   ajustes: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z',
@@ -59,6 +61,11 @@ const TRAZOS: Record<string, string> = {
   camara: 'M3 8h4l2-3h6l2 3h4v12H3ZM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
   termometro: 'M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0ZM12 9v8',
   lluvia: 'M7 15a4.5 4.5 0 0 1 .8-8.9A6 6 0 0 1 19 8a3.5 3.5 0 0 1-1 7ZM8 18v3M12 18v3M16 18v3',
+  // Estado del cielo (pronóstico del tiempo): misma nube que "lluvia".
+  nube: 'M7 18a4.5 4.5 0 0 1 .8-8.9A6 6 0 0 1 19 11a3.5 3.5 0 0 1-1 7Z',
+  nubeSol: 'M8.5 5.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM8.5 2v1.5M2 8.5h1.5M3.9 3.9l1.1 1.1M13.1 3.9l-1.1 1.1M9 20a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5 3.3 3.3 0 0 1-1 6.5Z',
+  tormenta: 'M7 15a4.5 4.5 0 0 1 .8-8.9A6 6 0 0 1 19 8a3.5 3.5 0 0 1-1 7ZM13 15l-2.5 3.5h3L11 22',
+  niebla: 'M7 13a4.5 4.5 0 0 1 .8-8.9A6 6 0 0 1 19 6a3.5 3.5 0 0 1-1 7ZM4 17h16M7 21h10',
   gota: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z',
   grifo: 'M4 7h12a3 3 0 0 1 3 3v2h-5M4 7V4M8 7V4M17 15c0 1.2 1 2 1 3a1 1 0 1 1-2 0c0-1 1-1.8 1-3Z',
   tierra: 'M3 8l9-4 9 4-9 4ZM3 12l9 4 9-4M3 16l9 4 9-4',
@@ -66,6 +73,12 @@ const TRAZOS: Record<string, string> = {
   volcan: 'M2 20l7-10h6l7 10ZM10 10l-1-3M14 10l1-3M12 9V5',
   mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2ZM9 4v14M15 6v14',
   candado: 'M5 11h14v10H5ZM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
+  // Formulario de cuenta: persona, correo, mostrar/ocultar contraseña y requisito sin cumplir.
+  persona: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6',
+  correo: 'M3 6h18v12H3ZM3 7l9 6 9-6',
+  ojo: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  ojoNo: 'M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  circulo: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z',
   arbol: 'M12 21v-6M12 3c4 0 7 3 6 6 2 1 2 5-1 6H7c-3-1-3-5-1-6-1-3 2-6 6-6Z',
   escuela: 'M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5',
   laptop: 'M5 6h14v9H5ZM2 19h20',
@@ -199,16 +212,8 @@ export function FotoCultivo({ id, prioridad = false }: { id: string; prioridad?:
   );
 }
 
-/** Crédito del autor de la foto (lo exigen las licencias CC BY y CC BY-SA). */
-export function CreditoFoto({ id, etiqueta }: { id: string; etiqueta: string }) {
-  const c = CREDITOS_FOTOS[id];
-  if (!c) return null;
-  return (
-    <p className="credito-foto">
-      {etiqueta}: <a href={c.url} target="_blank" rel="noreferrer">{c.autor}</a> · {c.licencia} · Wikimedia Commons
-    </p>
-  );
-}
+// Los créditos de las fotos (autor y licencia) no van debajo de cada foto: están todos juntos en la página
+// "Créditos de las fotos" (paginas/publicas/Creditos.tsx), enlazada desde el pie. Así lo permiten CC BY y CC BY-SA.
 
 // ------------------------------------------------------------------
 // Fotos reales de plagas y de tipos de alerta (para reconocerlas en el campo)
@@ -216,16 +221,15 @@ export function CreditoFoto({ id, etiqueta }: { id: string; etiqueta: string }) 
 
 type Credito = { autor: string; licencia: string; url: string };
 
-/** Foto con su crédito debajo; si la foto no carga, no se muestra nada. */
-function FotoConCredito({ src, credito, etiqueta, clase }: { src: string; credito: Credito; etiqueta: string; clase: string }) {
+// Correccion - Poll: debajo de cada foto salía "Foto: autor · licencia · Wikimedia Commons" y llenaba la pantalla de
+// letras. Ahora la foto va sola y los créditos están en la página "Créditos de las fotos".
+/** Foto descriptiva; si no carga, no se muestra nada. Su crédito está en la página de créditos. */
+function FotoConCredito({ src, clase }: { src: string; credito?: Credito; etiqueta?: string; clase: string }) {
   const [fallo, setFallo] = useState(false);
   if (fallo) return null;
   return (
     <figure className={`foto-descriptiva ${clase}`}>
       <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFallo(true)} />
-      <figcaption className="credito-foto">
-        {etiqueta}: <a href={credito.url} target="_blank" rel="noreferrer">{credito.autor}</a> · {credito.licencia} · Wikimedia Commons
-      </figcaption>
     </figure>
   );
 }

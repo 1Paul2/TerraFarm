@@ -120,6 +120,81 @@ img { max-width: 100%; }
 .banda-ok { background: var(--exc-fondo); cursor: pointer; }
 .banda-ejemplo { background: var(--superficie-2); color: var(--texto-suave); font-size: 0.8rem; padding: 4px 16px; }
 
+.esqueleto-bloque {
+  display: block; overflow: hidden;
+  background: linear-gradient(90deg, var(--superficie-2) 25%, var(--superficie-3) 50%, var(--superficie-2) 75%);
+  background-size: 300% 100%;
+  animation: esqueleto-brillo 1.4s ease-in-out infinite;
+  border-radius: var(--radio-chico);
+}
+@keyframes esqueleto-brillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto-bloque { animation: none; }
+}
+.esqueleto-cargando { display: grid; gap: 12px; width: 100%; padding: 16px 0; }
+.esqueleto-cargando-titulo { width: min(46%, 300px); height: 28px; }
+.esqueleto-cargando-linea { width: min(82%, 620px); height: 16px; }
+.esqueleto-cargando-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.esqueleto-cargando-tarjetas .esqueleto-bloque { height: 76px; border: 1px solid var(--borde); border-radius: var(--radio); }
+
+.esqueleto-inicio { pointer-events: none; }
+.esqueleto-inicio .marca img { object-fit: cover; }
+.esqueleto-nav, .esqueleto-herramientas { display: none; }
+.esqueleto-herramientas { align-items: center; gap: 8px; }
+.esqueleto-herramientas .esqueleto-bloque { width: 44px; height: 44px; border-radius: 999px; }
+.esqueleto-portada {
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  min-height: clamp(260px, 34vw, 410px); margin: 0 0 24px; padding: clamp(24px, 6vw, 64px);
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie);
+}
+.esqueleto-sello { width: 160px; height: 20px; border-radius: 999px; }
+.esqueleto-titulo { width: min(74%, 600px); height: clamp(36px, 5vw, 56px); }
+.esqueleto-texto { width: min(76%, 520px); height: 18px; }
+.esqueleto-texto-corto { width: min(52%, 340px); }
+.esqueleto-modulos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 24px 0 32px; }
+.esqueleto-modulo {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); align-content: start; gap: 12px;
+  overflow: hidden; min-height: 220px; padding-bottom: 16px;
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra);
+}
+.esqueleto-modulo-imagen { grid-column: 1 / -1; width: 100%; height: 120px; border-radius: 0; }
+.esqueleto-modulo-icono { grid-row: span 2; width: 48px; height: 48px; margin-left: 16px; border-radius: 14px; }
+.esqueleto-modulo-titulo { width: 70%; height: 24px; margin: 4px 16px 0 0; }
+.esqueleto-modulo-texto { grid-column: 2; width: 84%; height: 16px; margin-right: 16px; }
+.esqueleto-modulo-destacado .esqueleto-modulo-imagen { height: 150px; }
+.esqueleto-rapidos { display: grid; gap: 12px; margin: 24px 0; }
+.esqueleto-rapidos-titulo { width: 180px; height: 26px; }
+.esqueleto-rapidos > div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.esqueleto-rapidos .esqueleto-bloque { height: 104px; border: 1px solid var(--borde); border-radius: var(--radio); }
+.esqueleto-pestanas {
+  position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 8px 2px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borde);
+  background: var(--superficie);
+}
+.esqueleto-pestanas > span { display: grid; justify-items: center; gap: 6px; }
+.esqueleto-pestanas .esqueleto-bloque:first-child { width: 24px; height: 24px; border-radius: 50%; }
+.esqueleto-pestanas .esqueleto-bloque:last-child { width: 46px; max-width: 90%; height: 9px; }
+@media (min-width: 600px) {
+  .esqueleto-modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .esqueleto-modulo-destacado { grid-column: 1 / -1; }
+  .esqueleto-modulo-destacado .esqueleto-modulo-imagen { height: clamp(170px, 24vw, 300px); }
+}
+@media (min-width: 900px) {
+  .esqueleto-inicio { padding-bottom: 0; }
+  .esqueleto-nav { display: flex; align-items: center; gap: 10px; }
+  .esqueleto-nav .esqueleto-bloque { width: 76px; height: 16px; }
+  .esqueleto-herramientas { display: flex; }
+  .esqueleto-pestanas { display: none; }
+}
+@media (min-width: 1100px) {
+  .esqueleto-modulos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .esqueleto-modulo-destacado { grid-column: span 2; grid-row: span 2; }
+  .esqueleto-modulo-destacado .esqueleto-modulo-imagen { height: 260px; }
+}
+
 .pie { border-top: 1px solid var(--borde); color: var(--texto-suave); font-size: 0.85rem; }
 .pie-interior { max-width: var(--ancho); margin: 0 auto; padding: 20px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
@@ -178,6 +253,15 @@ select:disabled { opacity: 0.55; }
 .campo-suelto { margin: 12px 0; max-width: 520px; }
 .fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ayuda { color: var(--texto-suave); font-size: 0.92rem; font-weight: 400; }
+/* Área con unidad (componentes/CampoArea.tsx): número y unidad lado a lado */
+.campo-area { display: flex; flex-direction: column; gap: 6px; }
+.campo-area > label { display: block; }
+.campo-area-fila { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; }
+.campo-area-equivale { font-weight: 700; color: var(--texto); }
+/* Consejos según el suelo y el agua de la finca (NuevaSiembra.tsx) */
+.consejo-finca { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--primario); background: var(--primario-suave); color: var(--texto); }
+.consejo-finca strong { display: inline-flex; align-items: center; gap: 6px; }
+.consejo-finca ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.95rem; }
 .filtros { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 16px; max-width: 760px; }
 
 .opciones-grandes { flex-direction: row; flex-wrap: wrap; }
@@ -230,6 +314,10 @@ select:disabled { opacity: 0.55; }
 .aviso { padding: 12px 16px; border-radius: var(--radio-chico); background: var(--bue-fondo); font-weight: 400; }
 .aviso-error { background: var(--nor-fondo); }
 .aviso-ok { background: var(--exc-fondo); font-weight: 600; }
+/* "No encontramos su ubicación": tiene que verse, no es un texto de ayuda */
+.aviso-ubicacion { display: grid; gap: 4px; border-left: 5px solid var(--error); color: var(--texto); }
+.aviso-ubicacion p { margin: 0; }
+.aviso-ubicacion-titulo { display: flex; align-items: center; gap: 8px; color: var(--error); }
 .actualizado { font-size: 0.85rem; color: var(--texto-suave); margin: 4px 0 12px; }
 .cargando { display: flex; align-items: center; gap: 10px; color: var(--texto-suave); padding: 16px 0; }
 .girando { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--borde); border-top-color: var(--primario); animation: girar 0.8s linear infinite; }
@@ -240,7 +328,7 @@ select:disabled { opacity: 0.55; }
 .vacio-icono { font-size: 3rem; margin: 0; }
 
 .alerta { padding: 16px 18px; margin: 12px 0; border-radius: var(--radio); border-left: 6px solid; background: var(--superficie); box-shadow: var(--sombra); }
-.alerta h2 { margin: 0.2em 0; font-size: 1.15rem; }
+.alerta :is(h2, h3) { margin: 0.2em 0; font-size: 1.15rem; }
 .alerta-nivel { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
 .alerta-verde { border-color: var(--exc); }
 .alerta-amarilla { border-color: #d9a400; }
@@ -292,7 +380,11 @@ select:disabled { opacity: 0.55; }
   position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--borde);
   background: color-mix(in srgb, var(--fondo) 62%, transparent); box-shadow: var(--sombra);
 }
-.mapa-ubicacion svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+/* pan-y: con el mapa completo, un dedo baja la página y el pellizco lo maneja el mapa (no agranda la página).
+   Acercado a mano: un dedo mueve el mapa y el cursor es una mano. */
+.mapa-ubicacion > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.mapa-ubicacion.acercado > svg { touch-action: none; cursor: grab; }
+.mapa-ubicacion.arrastrando > svg, .mapa-ubicacion.arrastrando > svg * { cursor: grabbing; }
 .mapa-forma {
   fill: color-mix(in srgb, var(--primario) 24%, var(--superficie)); stroke: var(--fondo); stroke-width: 1.5;
   vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.15s;
@@ -329,6 +421,35 @@ select:disabled { opacity: 0.55; }
   background: color-mix(in srgb, var(--superficie) 92%, transparent); color: var(--texto); font-size: 0.9rem; font-weight: 600; pointer-events: none;
 }
 .mapa-pie small { color: var(--texto-suave); font-weight: 400; font-size: 0.75rem; }
+/* Forma bajo el mouse: se levanta con sombra (filtro #mapa-sombra) y su nombre sale en grande */
+.mapa-resalte {
+  fill: color-mix(in srgb, var(--primario) 62%, var(--superficie)); stroke: var(--superficie); stroke-width: 2.5;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none;
+}
+.mapa-resalte.sobre-relieve { fill: color-mix(in srgb, var(--primario) 30%, transparent); stroke: #fff; stroke-width: 3.5; }
+.mapa-rotulo {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  padding: 7px 16px; border-radius: 999px; border: 2px solid var(--primario);
+  background: var(--superficie); color: var(--primario); box-shadow: 0 8px 22px rgb(0 0 0 / 0.28);
+  font-size: clamp(1rem, 1.5vw, 1.2rem); font-weight: 800; letter-spacing: 0.01em;
+}
+/* Botones + / − / encuadrar, a la derecha y al centro (no tapan las migas ni el pie) */
+.mapa-zoom { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; }
+.mapa-zoom button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 12px;
+  border: 1px solid var(--borde); background: color-mix(in srgb, var(--superficie) 94%, transparent);
+  color: var(--texto); box-shadow: var(--sombra); cursor: pointer; transition: color 0.15s, border-color 0.15s, transform 0.12s;
+}
+.mapa-zoom button:hover:not(:disabled) { color: var(--primario); border-color: var(--primario); }
+.mapa-zoom button:active:not(:disabled) { transform: scale(0.94); }
+.mapa-zoom button:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.mapa-zoom button:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mapa-rotulo { animation: mapa-rotulo 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .mapa-resalte { animation: mapa-resalte 0.18s ease-out; }
+  @keyframes mapa-rotulo { from { opacity: 0; transform: translate(-50%, -35%) scale(0.85); } }
+  @keyframes mapa-resalte { from { opacity: 0; } }
+}
 .titulo-resultado { scroll-margin-top: 96px; }
 .titulo-resultado:focus { outline: none; }
 
@@ -406,6 +527,23 @@ select:disabled { opacity: 0.55; }
 .datos-rapidos { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.95rem; }
 .tarjeta details summary { cursor: pointer; font-weight: 700; color: var(--primario); min-height: 44px; display: flex; align-items: center; }
 .etiqueta { font-size: 0.78rem; font-weight: 700; color: var(--tierra); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+
+/* ===== Cursos: tarjetas del mismo alto en cada fila y el botón siempre abajo, alineado ===== */
+.lista-cursos { align-items: stretch; }
+.tarjeta-curso { display: flex; flex-direction: column; }
+.tarjeta-curso .etiqueta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Títulos de 1 o 2 líneas: lo de abajo empieza a la misma altura en toda la fila */
+.tarjeta-curso .tarjeta-h { min-height: 2.4em; }
+.tarjeta-curso .datos-rapidos { margin-bottom: 16px; }
+.tarjeta-curso > .boton { margin-top: auto; align-self: flex-start; }
+.curso-para { color: var(--primario); font-weight: 600; }
+.cursos-motivo { margin: 12px 0 16px; }
+.cursos-motivo p { margin: 0; }
+.cursos-motivo .chips { margin: 10px 0; padding: 0; list-style: none; }
+.chip-cultivo { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); text-decoration: none; }
+.chip-cultivo:hover { border-color: var(--primario); }
+button.chip-cultivo { font: inherit; cursor: pointer; }
+.chip-cultivo[aria-pressed='true'] { border-color: var(--primario); background: var(--primario); color: var(--primario-texto); font-weight: 700; }
 .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .acciones > * { flex: 1 1 160px; }
 .elegido { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radio); background: var(--superficie); border: 2px solid var(--primario); font-size: 1.15rem; }
@@ -437,7 +575,10 @@ select:disabled { opacity: 0.55; }
 /* ================= Zona y cultivo ================= */
 .cabecera-pagina h1 { margin-bottom: 0.2em; }
 .cabecera-pagina > p { color: var(--texto-suave); }
-.columnas { display: grid; gap: 0 40px; }
+/* Correccion - Poll: en celular la unica columna automatica crecia hasta el ancho de su contenido (54 a 94 px mas que
+   la pantalla) y la tarjeta "El tiempo" quedaba cortada; ahora la columna nunca pasa del ancho disponible. */
+.columnas { display: grid; gap: 0 40px; grid-template-columns: minmax(0, 1fr); }
+.col-principal, .col-lateral { min-width: 0; }
 @media (min-width: 1000px) {
   .columnas { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); align-items: start; }
   .col-lateral { position: sticky; top: 90px; }
@@ -496,14 +637,33 @@ select:disabled { opacity: 0.55; }
 .tendencia { font-size: 0.85rem; font-weight: 700; }
 .tendencia-sube { color: var(--exc); }
 .tendencia-baja { color: var(--nor); }
-.tendencia-estable { color: var(--texto-suave); }
+.tendencia-estable, .tendencia-sin_comparar { color: var(--texto-suave); }
+/* Correccion - Poll: el consejo "En el celular, toque «Plano»" tambien salia en computadora. */
+@media (min-width: 600px) { .dron-plano-pista { display: none; } }
 
 .grafico { margin: 8px 0; }
-.grafico svg { width: 100%; height: auto; display: block; }
-.grafico-linea { fill: none; stroke: var(--primario); stroke-width: 2.5; stroke-linejoin: round; }
+/* pan-y: con el dedo, arrastrar de lado recorre los días y arrastrar hacia arriba/abajo sigue moviendo la página */
+.grafico svg { width: 100%; height: auto; display: block; touch-action: pan-y; cursor: crosshair; }
+.grafico-lienzo { position: relative; border-radius: var(--radio-chico); }
+.grafico-lienzo:focus { outline: none; }
+.grafico-lienzo:focus-visible { outline: 3px solid var(--primario); outline-offset: 4px; }
+/* non-scaling-stroke: la línea mide 2 px en cualquier pantalla (antes engordaba en computadora) */
+.grafico-linea { fill: none; stroke: var(--primario); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .grafico-area { fill: var(--primario); opacity: 0.14; }
 .grafico-punto { fill: var(--primario); }
+.grafico-punto-activo { stroke: var(--superficie); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.grafico-guia { stroke: var(--texto-suave); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+/* Recuadro del valor: el número manda, la fecha va debajo y más suave */
+.grafico-dato {
+  position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; pointer-events: none;
+  border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); box-shadow: var(--sombra-fuerte);
+  color: var(--texto-suave); font-size: 0.8rem; line-height: 1.3; white-space: nowrap;
+}
+.grafico-dato strong { color: var(--texto); font-size: 1.02rem; }
 .grafico figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--texto-suave); }
+.grafico-pista { margin: 6px 0 0; color: var(--texto-suave); font-size: 0.78rem; }
+.grafico-tabla { margin-top: 8px; }
+.grafico-tabla .tabla-envoltura { max-height: 260px; overflow-y: auto; }
 
 /* ================= Tablas ================= */
 .tabla-envoltura { overflow-x: auto; border-radius: var(--radio); border: 1px solid var(--borde); box-shadow: var(--sombra); }
@@ -584,14 +744,7 @@ select:disabled { opacity: 0.55; }
 .estado-red { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 .estado-red-ok { background: var(--exc-fondo); color: var(--exc); }
 .estado-red-sin { background: var(--bue-fondo); color: var(--bue); }
-/* Botón de acción rápida: reportar una plaga sin buscarla, grande para dedos con guantes. */
-.boton-flotante {
-  position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25;
-  display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 22px; border-radius: 999px;
-  background: var(--primario); color: var(--primario-texto); font-weight: 800; text-decoration: none; box-shadow: var(--sombra-fuerte);
-}
-.boton-flotante:active { transform: scale(0.96); }
-@media (min-width: 900px) { .boton-flotante { display: none; } }
+
 @media (max-width: 599px) {
   .estado-red { padding: 0 10px; font-size: 0.78rem; }
   .boton-idioma-texto { display: none; }
@@ -613,7 +766,7 @@ select:disabled { opacity: 0.55; }
   --vidrio-borde: color-mix(in srgb, #fff 18%, transparent);
   --vidrio-brillo: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), inset 0 -1px 0 color-mix(in srgb, #000 30%, transparent);
 }
-.pestanas, .boton-flotante, .encabezado, .menu-idioma-lista, .menu-cuenta-panel, .estado-red {
+.pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel, .estado-red {
   -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
 }
 .encabezado { background: var(--vidrio-fondo); border-bottom: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo); }
@@ -628,30 +781,22 @@ select:disabled { opacity: 0.55; }
 .pestanas a { min-height: 64px; font-weight: 700; color: var(--texto); }
 .pestanas a.active { box-shadow: none; background: color-mix(in srgb, var(--primario) 16%, transparent); color: var(--primario); border-radius: 24px; margin: 4px; }
 .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.boton-flotante {
-  bottom: calc(100px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--primario) 82%, transparent); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo), var(--sombra-fuerte);
-}
 .estado-red-ok { background: color-mix(in srgb, var(--exc-fondo) 78%, transparent); }
 .estado-red-sin { background: color-mix(in srgb, var(--bue-fondo) 78%, transparent); }
 @media (min-width: 900px) { .app { padding-bottom: 0; } }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .boton-flotante { background: var(--primario); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .estado-red-ok { background: var(--exc-fondo); } .estado-red-sin { background: var(--bue-fondo); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); }
-  .boton-flotante { background: var(--primario); }
 }
 
 /* Dentro de las apps de iPhone y Android (data-nativo lo pone la app): la app dibuja la barra de pestañas
-   y el botón "Reportar una plaga" nativos (vidrio líquido en iOS, Material 3 en Android), así que se
-   ocultan los de la web. En Android el botón flota sobre la página: se deja espacio para leer lo último. */
-[data-nativo] .pestanas, [data-nativo] .boton-flotante { display: none; }
+   nativa (vidrio líquido en iOS, Material 3 en Android), así que se oculta la de la web. */
+[data-nativo] .pestanas { display: none; }
 [data-nativo] .app { padding-bottom: 24px; }
-[data-nativo='android'] .app { padding-bottom: 96px; }
 
 /* ================= Ajustes (como la pantalla de Ajustes del teléfono) ================= */
 .ajustes { max-width: 640px; margin: 0 auto; }
@@ -839,21 +984,6 @@ body::before {
   background: #fff; color: #16201a; font-weight: 800; font-size: 0.9rem;
 }
 
-/* Accesos rápidos con foto arriba */
-.acceso-con-foto { position: relative; overflow: hidden; padding-top: 0; }
-.acceso-foto { display: block; width: calc(100% + 32px); max-width: none; height: 120px; margin: 0 -16px 0; object-fit: cover; transition: transform 0.5s ease; }
-.acceso-con-foto:hover .acceso-foto { transform: scale(1.06); }
-.acceso-con-foto .acceso-icono { margin-top: -26px; position: relative; z-index: 1; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); border: 3px solid var(--superficie); background: var(--primario-suave); }
-@media (max-width: 599px) { .acceso-foto { height: 90px; } }
-
-/* Cifras sobre la sección del satélite */
-.cifras { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 34rem; }
-@media (min-width: 700px) { .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.cifras li {
-  padding: 12px 14px; border-radius: 16px; font-size: 0.85rem; color: rgb(255 255 255 / 0.85);
-  background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.18); backdrop-filter: blur(8px);
-}
-.cifras strong { display: block; font-family: var(--fuente-titulos); font-size: 1.7rem; line-height: 1.1; color: #fff; }
 
 /* ================= Pie de página ================= */
 .pie {
@@ -870,15 +1000,13 @@ body::before {
   -webkit-mask: url('/imagenes/topografia.svg') center / cover no-repeat; mask: url('/imagenes/topografia.svg') center / cover no-repeat;
 }
 .pie .pie-interior { display: grid; gap: 28px; padding-top: 40px; padding-bottom: 28px; justify-content: stretch; }
-@media (min-width: 900px) { .pie .pie-interior { grid-template-columns: 2fr 1fr 1.4fr; } }
+
 .pie .marca { color: #fff; }
 .pie p { margin: 10px 0 0; max-width: 34rem; }
 .pie-aviso { font-size: 0.8rem; color: rgb(255 255 255 / 0.6); }
-.pie-columna { display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
-.pie-columna strong { color: #fff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.pie-columna a { color: rgb(255 255 255 / 0.78); text-decoration: none; font-weight: 500; }
-.pie-columna a:hover { color: #fff; text-decoration: underline; }
 .pie-final { border-top: 1px solid rgb(255 255 255 / 0.12); padding: 14px 16px; text-align: center; font-size: 0.78rem; color: rgb(255 255 255 / 0.55); }
+.pie-final a { color: rgb(255 255 255 / 0.78); display: inline-flex; align-items: center; min-height: 32px; }
+.pie-final a:hover { color: #fff; }
 
 /* ================= Mesa verde (tema crema): fondo verde bosque, tarjetas crema ================= */
 /* Lo que tiene fondo propio (tarjetas, fichas, formularios…) sigue con texto oscuro; todo lo que va
@@ -886,17 +1014,17 @@ body::before {
 :root[data-tema='crema'] { --topo-color: #9ad9ae; --topo-opacidad: 0.08; }
 :root[data-tema='crema'] body { background: var(--mesa-degradado), var(--mesa); background-attachment: fixed; }
 
-:root[data-tema='crema'] .contenido :is(h1, h2, h3, p, li, label, legend, dt, dd, figcaption, .vacio, .secuencia, .leyenda, .cargando):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto) *):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto)) {
+:root[data-tema='crema'] .contenido :is(h1, h2, h3, p, li, label, legend, dt, dd, figcaption, .vacio, .secuencia, .leyenda, .cargando):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto, .consejo-finca) *):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto, .consejo-finca)) {
   color: var(--mesa-texto);
 }
-:root[data-tema='crema'] .contenido :is(small, .ayuda, .actualizado, .separador, .ajustes-grupo h2):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto, .seccion-fondo, .tarjeta-cta) *):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto)) {
+:root[data-tema='crema'] .contenido :is(small, .ayuda, .actualizado, .separador, .ajustes-grupo h2):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto, .consejo-finca, .seccion-fondo, .tarjeta-cta) *):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces a, .fila-precio, .acceso, .alerta, .alerta-corta, .aviso, .tabla-envoltura, .linea-tiempo li, .pasos-control > li, .interruptor, .calendario, .portada, .ajustes-lista, .elegido, .subir-foto, .consejo-finca)) {
   color: var(--mesa-texto-suave);
 }
 :root[data-tema='crema'] .contenido .separador:not(:is(.tarjeta, .formulario-centrado, .portada) *)::before,
 :root[data-tema='crema'] .contenido .separador:not(:is(.tarjeta, .formulario-centrado, .portada) *)::after { background: var(--mesa-borde); }
 
 /* Enlaces y botones sobre el verde */
-:root[data-tema='crema'] .contenido a:not(.boton, .tarjeta, .acceso, .alerta-corta, .tarjeta-cta, .seccion-fondo-credito):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces, .fila-precio, .alerta, .aviso, .tabla-envoltura, .linea-tiempo li, .portada, .ajustes-lista) *) { color: var(--mesa-primario); }
+:root[data-tema='crema'] .contenido a:not(.boton, .boton-volver, .tarjeta, .acceso, .alerta-corta, .tarjeta-cta, .seccion-fondo-credito):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces, .fila-precio, .alerta, .aviso, .tabla-envoltura, .linea-tiempo li, .portada, .ajustes-lista) *) { color: var(--mesa-primario); }
 :root[data-tema='crema'] .contenido .boton:not(.boton-secundario):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .alerta, .aviso, .portada, .ajustes-lista, .elegido) *) {
   background: var(--mesa-primario); border-color: var(--mesa-primario); color: var(--mesa-primario-texto);
 }
@@ -977,7 +1105,7 @@ body::before {
 .rejilla-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 700px) { .rejilla-productos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .rejilla-productos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 599px) { .rejilla-productos { grid-template-columns: 1fr; } }
+/* (Correccion - Poll: aqui habia una regla de 1 columna bajo 600 px que otra regla mas abajo pisaba; se quito.) */
 
 /* Fotos de plagas y de tipos de alerta (con crédito del autor debajo) */
 .foto-descriptiva { margin: 10px 0 12px; }
@@ -1005,7 +1133,7 @@ body::before {
   .formulario-centrado.formulario > :is(fieldset, button, .aviso, .subir-foto, .vista-foto, figure, p, div, .acciones, label:has(textarea)) { grid-column: 1 / -1; }
 }
 
-.boton, .boton-volver, .boton-icono, .boton-idioma, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button, .boton-flotante { border-radius: var(--radio-chico); }
+.boton, .boton-volver, .boton-icono, .boton-idioma, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button { border-radius: var(--radio-chico); }
 .tarjeta, .ficha, .alerta, .plegable, .tabla-envoltura, .fila-precio, .linea-tiempo li, .pasos-control > li, .ajustes-lista, .acceso,
 .formulario-centrado, .vacio, .panel-ajustes, .menu-cuenta-panel, .menu-idioma-lista {
   border-radius: 0; box-shadow: none;
@@ -1014,16 +1142,32 @@ body::before {
 .aviso { border-radius: 0; }
 .aviso-error { border-left: 4px solid var(--nor); }
 :root[data-tema='crema'] .contenido :is(.tarjeta, .ficha, .acceso) { border-color: var(--borde); box-shadow: none; }
-:root[data-tema='crema'] .contenido .formulario-centrado { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root[data-tema='crema'] .contenido .formulario-centrado { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; }
+
+/* Formularios (Entrar, Crear cuenta, Nueva finca, Nueva siembra, Reportar plaga…) directo sobre el verde:
+   letras claras. Las cajas para escribir siguen claras con letra oscura, y lo que tiene fondo propio
+   (avisos, opciones Sí/No, la sección de usuarios de prueba) no cambia. */
+:root[data-tema='crema'] .contenido .formulario-centrado :is(h1, h2, h3, p, label, legend, strong, dt, dd, li):not(:is(.aviso, .plegable, .opciones-grandes label, .opciones-cara, .chips, .elegido, .subir-foto, .consejo-finca, .tarjeta, .ficha) *):not(.aviso, .opciones-grandes label, .subir-foto) {
+  color: var(--mesa-texto);
+}
+:root[data-tema='crema'] .contenido .formulario-centrado :is(small, .ayuda, .separador):not(:is(.aviso, .plegable, .tarjeta, .ficha, .elegido) *) { color: var(--mesa-texto-suave); }
+:root[data-tema='crema'] .contenido .formulario-centrado .separador::before,
+:root[data-tema='crema'] .contenido .formulario-centrado .separador::after { background: var(--mesa-borde); }
+:root[data-tema='crema'] .contenido .formulario-centrado a:not(.boton):not(:is(.aviso, .plegable, .tarjeta) *) { color: var(--mesa-primario); }
+:root[data-tema='crema'] .contenido .formulario-centrado .boton:not(.boton-secundario):not(:is(.plegable, .tarjeta, .aviso) *) {
+  background: var(--mesa-primario); border-color: var(--mesa-primario); color: var(--mesa-primario-texto);
+}
+:root[data-tema='crema'] .contenido .formulario-centrado .boton-secundario:not(:is(.plegable, .tarjeta, .aviso) *) {
+  color: var(--mesa-primario); border-color: var(--mesa-primario); background: rgb(134 214 160 / 0.06);
+}
+:root[data-tema='crema'] .contenido .formulario-centrado .chip:not([aria-checked='true']) { color: var(--mesa-texto); border-color: var(--mesa-borde); background: transparent; }
 .vacio { text-align: left; padding: 24px 0; }
-.portada, .portada-sello, .cifras li, .lista-enlaces a, .foto-parallax, .seccion-fondo, .tarjeta-cta,
+.portada, .portada-sello, .lista-enlaces a, .foto-parallax, .seccion-fondo, .tarjeta-cta,
 .tc-foto, .foto-alerta img, .foto-descriptiva img { border-radius: 0; }
-.cifras li { box-shadow: none; }
 
 .pestanas { inset: auto 0 0 0; border-radius: 0; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgb(0 0 0 / 0.08); }
 .pestanas a.active { border-radius: 0; margin: 0; box-shadow: inset 0 3px 0 var(--primario); }
 .app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-.boton-flotante { bottom: calc(82px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .app { padding-bottom: 0; } }
 
 @media (min-width: 1000px) { .columnas.columnas-mitad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1035,7 +1179,8 @@ body::before {
 
 .alertas-portada {
   position: relative; isolation: isolate; display: flex; align-items: flex-end; overflow: hidden;
-  width: 100vw; min-height: clamp(280px, 38vw, 460px); margin: 0 calc(50% - 50vw) 28px;
+  /* Más baja que antes: debajo va el pronóstico del tiempo, que es lo que se viene a ver. */
+  width: 100vw; min-height: clamp(200px, 26vw, 320px); margin: 0 calc(50% - 50vw) 8px;
   background: #17251d; color: #fff;
 }
 .alertas-portada::after { position: absolute; inset: 0; z-index: -1; content: ''; background: linear-gradient(90deg, rgb(8 20 14 / 0.82), rgb(8 20 14 / 0.12) 90%), linear-gradient(0deg, rgb(8 20 14 / 0.35), transparent 70%); }
@@ -1068,11 +1213,10 @@ body::before {
 .alerta-nivel-naranja { background: #ffead8; color: #8a3c00; }
 .alerta-cuerpo { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(16px, 2.2vw, 28px); }
 .alerta-fuente { margin: 0 0 6px; color: var(--texto-suave); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.alerta-cuerpo h2 { margin: 0 0 10px; font-size: clamp(1.2rem, 1.8vw, 1.65rem); }
+.alerta-cuerpo :is(h2, h3) { margin: 0 0 10px; font-size: clamp(1.2rem, 1.8vw, 1.65rem); }
 .alerta-descripcion { margin: 0; line-height: 1.5; }
-.alerta-detalles { margin-top: 10px; }
-.alerta-detalles summary { color: var(--primario); font-weight: 700; cursor: pointer; }
-.alerta-detalles p { margin: 8px 0 0; }
+/* "Leer el aviso completo": abre el aviso entero en una ventana flotante (Alertas.tsx) */
+.alerta-leer { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; color: var(--primario); font-weight: 700; }
 .alerta-pie { display: flex; flex-wrap: wrap; gap: 12px 18px; width: 100%; margin-top: auto; padding-top: 16px; }
 .alerta-fechas, .alerta-ubicaciones { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; color: var(--texto-suave); font-size: 0.85rem; }
 .alerta-ubicaciones a { padding: 3px 8px; border: 1px solid var(--borde); color: var(--primario); font-size: 0.8rem; text-decoration: none; }
@@ -1083,7 +1227,7 @@ body::before {
   .lista-tarjetas:not(.rejilla-productos) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
 }
 @media (max-width: 699px) {
-  .alertas-portada { min-height: 300px; }
+  .alertas-portada { min-height: 210px; }
   .lista-alertas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lista-alertas .alerta { grid-template-columns: 1fr; }
   .alerta-visual .foto-alerta img { min-height: 125px; max-height: 125px; }
@@ -1092,7 +1236,7 @@ body::before {
   .alerta-nivel .icono-svg { width: 14px; height: 14px; }
   .alerta-cuerpo { padding: 11px; }
   .alerta-fuente { font-size: 0.65rem; }
-  .alerta-cuerpo h2 { font-size: 1rem; }
+  .alerta-cuerpo :is(h2, h3) { font-size: 1rem; }
   .alerta-descripcion { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 0.88rem; }
   .alerta-detalles { font-size: 0.82rem; }
   .alerta-pie { gap: 8px; padding-top: 12px; }
@@ -1138,6 +1282,110 @@ body::before {
 .portada-zona strong { color: var(--primario); }
 .portada-zona:hover { border-color: var(--primario); }
 
+/* ===== Pronóstico del tiempo (componentes/Pronostico.tsx) ===== */
+/* minmax(0, 1fr) + min-width 0: la fila de horas (que se desliza de lado) no debe ensanchar la tarjeta. */
+.pronostico { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 24px 0; }
+.pronostico > * { min-width: 0; }
+.pronostico:hover { box-shadow: var(--sombra); } /* no se toca: sin efecto de tarjeta clicable */
+.pronostico-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.pronostico-cabeza h2 { margin: 0; font-size: 1.2rem; }
+.pronostico-lugar { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--texto-suave); font-size: 0.92rem; font-weight: 600; }
+.pronostico-lugar svg { color: var(--primario); flex: none; }
+.pronostico-ahora { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.pronostico-icono {
+  display: grid; place-items: center; width: 84px; height: 84px; flex: none; border-radius: 22px;
+  background: var(--primario-suave); color: var(--primario);
+}
+.pronostico-icono.tono-sol, .pronostico-dia-icono.tono-sol { color: var(--bue); }
+.pronostico-icono.tono-sol { background: var(--bue-fondo); }
+.pronostico-icono.tono-lluvia, .pronostico-dia-icono.tono-lluvia { color: var(--acento); }
+.pronostico-icono.tono-lluvia { background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+.pronostico-temp { margin: 0; font-family: var(--fuente-titulos); font-size: clamp(2.8rem, 2.2rem + 2vw, 3.6rem); font-weight: 700; line-height: 1; }
+.pronostico-temp span { font-size: 0.45em; font-weight: 600; color: var(--texto-suave); margin-left: 2px; }
+.pronostico-cielo { margin: 4px 0 0; font-size: 1.1rem; font-weight: 700; }
+.pronostico-detalles { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; color: var(--texto-suave); font-size: 0.92rem; }
+.pronostico-detalles strong { color: var(--texto); }
+@media (min-width: 640px) { .pronostico-detalles { flex-direction: column; margin-left: auto; text-align: right; } }
+.pronostico-aviso {
+  display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-radius: var(--radio-chico);
+  background: var(--exc-fondo); font-size: 0.95rem; font-weight: 600;
+}
+.pronostico-aviso svg { flex: none; }
+.pronostico-aviso-lluvia { background: color-mix(in srgb, var(--acento) 14%, var(--superficie)); }
+.pronostico-aviso-error { background: var(--bue-fondo); font-weight: 400; }
+.pronostico-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pronostico-dia {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 2px;
+  border-radius: var(--radio-chico); background: var(--superficie-2); font-size: 0.88rem; text-align: center;
+}
+.pronostico-dia:first-child { background: var(--primario-suave); }
+.pronostico-dia-nombre { font-weight: 700; }
+.pronostico-dia-icono { display: grid; place-items: center; height: 32px; color: var(--texto-suave); }
+.pronostico-dia strong { font-size: 1.02rem; }
+.pronostico-min { color: var(--texto-suave); }
+.pronostico-prob { display: inline-flex; align-items: center; gap: 2px; color: var(--acento); font-size: 0.78rem; font-weight: 700; }
+.pronostico-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; color: var(--texto-suave); font-size: 0.82rem; }
+.pronostico-ver-mas { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; }
+/* Pestaña Tiempo: elegir el lugar (sin zona) o ver otro (con zona) */
+.pronostico-elegir { margin: 0; }
+.pronostico-sin-lugar .selector-ubicacion { margin-top: 0; max-width: 560px; }
+.pronostico-cambiar summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--primario); font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.pronostico-cambiar[open] { flex-basis: 100%; }
+.pronostico-cambiar .selector-ubicacion { max-width: 560px; margin-top: 4px; }
+
+/* Versión completa (pestaña Tiempo): hora por hora y lista de días */
+.pronostico-subtitulo { margin: 6px 0 8px; font-size: 1.02rem; }
+.pronostico-horas {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 64px; gap: 6px; margin: 0; padding: 0 0 8px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+}
+.pronostico-hora {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; scroll-snap-align: start;
+  border-radius: var(--radio-chico); background: var(--superficie-2); font-size: 0.85rem; text-align: center;
+}
+.pronostico-hora:first-child { background: var(--primario-suave); }
+.pronostico-hora-nuevo-dia { box-shadow: inset 2px 0 0 var(--borde-fuerte); }
+.pronostico-hora-dia { min-height: 1.2em; color: var(--texto-suave); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.pronostico-hora-nombre { font-weight: 700; white-space: nowrap; }
+.pronostico-lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pronostico-fila {
+  display: grid; align-items: center; gap: 4px 12px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2);
+  grid-template-columns: minmax(0, 1fr) 36px auto; grid-template-areas: 'dia icono temps' 'cielo icono lluvia';
+}
+.pronostico-fila:first-child { background: var(--primario-suave); }
+.pronostico-fila-dia { grid-area: dia; font-weight: 700; }
+/* Correccion - Poll: la regla general que parte palabras largas cortaba "Miercole-s 2"; el nombre del dia no se parte. */
+.contenido .pronostico-fila-dia { overflow-wrap: normal; }
+.pronostico-fila .pronostico-dia-icono { grid-area: icono; height: auto; }
+.pronostico-fila-cielo { grid-area: cielo; color: var(--texto-suave); font-size: 0.9rem; }
+.pronostico-fila-temps { grid-area: temps; text-align: right; white-space: nowrap; }
+.pronostico-fila-temps strong { font-size: 1.1rem; }
+.pronostico-fila-lluvia { grid-area: lluvia; text-align: right; white-space: nowrap; }
+.pronostico-fila .pronostico-prob { font-size: 0.85rem; }
+@media (min-width: 700px) {
+  .pronostico-fila { grid-template-columns: 11em 36px minmax(0, 1fr) 7em 8em; grid-template-areas: 'dia icono cielo temps lluvia'; }
+  .pronostico-fila-cielo { font-size: 1rem; color: var(--texto); }
+}
+
+/* Pestaña Tiempo: dos botones juntos (Tiempo | Alertas), cada uno abre su vista. Más grandes que el
+   interruptor normal, que se sigue usando dentro de Alertas para "En mi zona | Todo el país". */
+.pestanas-tiempo { margin: 16px 0 4px; }
+.pestanas-tiempo button { flex-direction: row; gap: 10px; min-height: 60px; font-size: 1.08rem; }
+.pestana-cuenta {
+  display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px;
+  background: var(--nor-fondo); color: var(--nor); font-size: 0.85rem; font-weight: 800;
+}
+.pestanas-tiempo + [role='tabpanel'] .pronostico { margin-top: 16px; }
+.pestanas-tiempo + [role='tabpanel'] > .ayuda:first-child { margin-top: 14px; }
+/* Celular angosto: los 7 días siguen cabiendo en una fila */
+@media (max-width: 440px) {
+  .pronostico-dias { gap: 3px; }
+  .pronostico-dia { padding: 8px 0; font-size: 0.78rem; }
+  .pronostico-dia strong { font-size: 0.92rem; }
+  .pronostico-prob svg { display: none; }
+  .pronostico-icono { width: 72px; height: 72px; }
+}
+
 .modulos { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 24px 0 32px; }
 @media (min-width: 600px) {
   .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1180,7 +1428,6 @@ body::before {
   .nav-principal { display: none; }
   .pestanas { display: grid; }
   .app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-  .boton-flotante { display: inline-flex; }
 }
 
 /* Marca TerraFarm: nombre con su lema debajo. En celular solo se ve el ícono (ver .marca span). */
@@ -1188,6 +1435,12 @@ body::before {
 .marca-texto { display: flex; flex-direction: column; line-height: 1.05; }
 .marca-texto small { margin-top: 2px; font: 700 0.58rem/1 var(--fuente); letter-spacing: 0.14em; text-transform: uppercase; color: var(--texto-suave); }
 .pie .marca-texto small { color: rgb(255 255 255 / 0.72); }
+
+/* Dentro de un formulario, en computadora: Provincia, Cantón y Distrito en una sola fila. */
+@media (min-width: 900px) {
+  .formulario-centrado .selector-ubicacion { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; align-items: end; }
+  .formulario-centrado .selector-ubicacion > :not(label) { grid-column: 1 / -1; }
+}
 
 /* ===== Escaneo con dron ===== */
 .dron-controles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-top: 18px; }
@@ -1305,3 +1558,360 @@ body::before {
 .descarga-app-texto p { margin: 0 0 12px; }
 .descarga-app-ayuda { color: var(--texto-suave); font-size: 0.9rem; }
 .pie-descarga { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 700; }
+
+/* ===== Pantallas de cuenta: Entrar y Crear una cuenta (componentes/MarcoCuenta.tsx) =====
+   Computadora: panel con foto a la izquierda y formulario a la derecha. Celular: el panel arriba, más corto.
+   El formulario es una .tarjeta: en el tema claro conserva letras oscuras aunque la página sea verde. */
+.cuenta {
+  display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1120px; margin: 8px auto 32px;
+  overflow: hidden; border: 1px solid var(--borde); background: var(--superficie); box-shadow: var(--sombra-fuerte);
+}
+@media (min-width: 900px) { .cuenta { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); margin-top: 16px; } }
+
+.cuenta-panel {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 22px;
+  padding: clamp(22px, 4vw, 48px); background: #0f2a1c; color: #fff;
+}
+.cuenta-panel > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.cuenta-panel::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(165deg, rgb(9 30 19 / 0.93) 0%, rgb(9 30 19 / 0.74) 52%, rgb(9 30 19 / 0.92) 100%);
+}
+.cuenta-marca { display: inline-flex; align-items: center; gap: 10px; font-family: var(--fuente-titulos); font-size: 1.25rem; font-weight: 700; color: #fff; }
+.cuenta-marca img { border-radius: 9px; }
+.cuenta-presentacion { display: grid; gap: 10px; }
+.cuenta-sello {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: rgb(134 214 160 / 0.16); border: 1px solid rgb(134 214 160 / 0.35); color: #a8e6bc; font-size: 0.82rem; font-weight: 700;
+}
+.cuenta-panel h2 { margin: 0; font-family: var(--fuente-titulos); font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); line-height: 1.1; color: #fff; }
+.cuenta-panel p { margin: 0; color: rgb(255 255 255 / 0.86); max-width: 42ch; }
+.cuenta-beneficios { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.cuenta-beneficios li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; color: #fff; }
+.cuenta-beneficio-icono {
+  grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.14); color: #a8e6bc;
+}
+.cuenta-beneficios strong { color: #fff; font-size: 1rem; }
+.cuenta-beneficios li > span:last-child { color: rgb(255 255 255 / 0.74); font-size: 0.92rem; }
+.cuenta-privacidad {
+  margin-top: auto !important; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.07); font-size: 0.86rem;
+}
+.cuenta-privacidad svg { flex: none; margin-top: 2px; color: #a8e6bc; }
+
+.cuenta-formulario { padding: clamp(22px, 4vw, 48px); border: 0; }
+.cuenta-formulario:hover { box-shadow: none; }
+.cuenta-formulario h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem); }
+.cuenta-sub { margin: 0 0 26px; color: var(--texto-suave); }
+.cuenta-campos { gap: 20px; }
+
+/* Campos con ícono a la izquierda (y botón "Mostrar" a la derecha en la contraseña) */
+.campo-icono { position: relative; display: block; font-weight: 400; }
+.campo-icono > .icono-svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--texto-suave); pointer-events: none; }
+.campo-icono input { padding-left: 48px; }
+.campo-icono input.con-boton { padding-right: 112px; }
+.campo-icono input::placeholder { color: var(--texto-suave); opacity: 0.7; }
+.campo-icono input:focus + .ver-clave, .campo-icono:focus-within > .icono-svg { color: var(--primario); }
+.cuenta-campos input[aria-invalid='true'] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.ver-clave {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radio-chico); background: transparent;
+  color: var(--primario); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+}
+.ver-clave:hover { background: var(--primario-suave); }
+.campo-clave { display: flex; flex-direction: column; gap: 6px; }
+
+/* Seguridad de la contraseña: tres barras y la lista de requisitos que se van marcando */
+.fuerza { display: flex; align-items: center; gap: 12px; min-height: 20px; margin-top: 4px; }
+.fuerza-barras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 132px; flex: none; }
+.fuerza-barras span { height: 6px; border-radius: 99px; background: var(--superficie-3); transition: background-color 0.2s; }
+.fuerza-1 .fuerza-barras span:first-child { background: var(--error); }
+.fuerza-2 .fuerza-barras span:nth-child(-n + 2) { background: var(--bue); }
+.fuerza-3 .fuerza-barras span { background: var(--ok); }
+.fuerza-texto { color: var(--texto-suave); font-size: 0.85rem; font-weight: 600; }
+.fuerza-0 .fuerza-texto { display: none; }
+.requisitos { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; color: var(--texto-suave); font-size: 0.85rem; }
+.requisitos li { display: inline-flex; align-items: center; gap: 5px; }
+.requisitos li.cumple { color: var(--ok); font-weight: 600; }
+
+/* Ubicación (opcional) en su propio recuadro */
+.cuenta-ubicacion { padding: 16px 18px 18px; border: 1px dashed var(--borde-fuerte); background: var(--superficie-2); }
+.cuenta-ubicacion legend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0 6px; }
+.cuenta-ubicacion legend svg { flex: none; color: var(--primario); }
+.cuenta-ubicacion .ayuda { margin: 0; }
+/* Las tres listas una debajo de otra: lado a lado no cabe "Elija una provincia" en esta columna */
+.cuenta-ubicacion .selector-ubicacion { margin-top: 0; }
+.insignia-opcional {
+  flex: none; padding: 2px 9px; border-radius: 999px; background: var(--primario-suave); color: var(--primario);
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow-wrap: normal;
+}
+
+.cuenta-boton { gap: 10px; margin-top: 4px; }
+.cuenta-boton .girando { width: 18px; height: 18px; border-color: rgb(255 255 255 / 0.35); border-top-color: currentColor; }
+.cuenta-pie { display: grid; gap: 6px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--borde); text-align: center; color: var(--texto-suave); }
+.cuenta-pie p { margin: 0; }
+.cuenta-pie a { font-weight: 700; }
+.cuenta-pie .cuenta-seguir { font-weight: 600; color: var(--texto-suave); }
+/* Entrar: aviso cuando la app pidió la cuenta y usuarios de prueba */
+.cuenta-aviso { margin: 0 0 22px; }
+.cuenta-demo { margin: 20px 0 0; }
+
+/* Cuenta creada, falta confirmar el correo */
+.cuenta-confirmar { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 460px; }
+.cuenta-confirmar h1 { margin: 6px 0 0; }
+.cuenta-confirmar p { margin: 0; }
+.cuenta-confirmar-icono { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--exc-fondo); color: var(--exc); }
+.cuenta-confirmar .boton { margin-top: 10px; }
+
+/* Celular: el panel arriba y corto (sin la lista de beneficios) para llegar rápido al formulario */
+@media (max-width: 899px) {
+  .cuenta { margin: -16px -16px 24px; border-width: 0 0 1px; box-shadow: none; }
+  .cuenta-panel { gap: 14px; padding: 22px 18px 20px; }
+  .cuenta-beneficios { display: none; }
+  .cuenta-panel h2 { font-size: 1.7rem; }
+  .cuenta-formulario { padding: 24px 18px 28px; }
+}
+
+/* ===== Ventana "¿Está seguro?" (componentes/Confirmar.tsx) =====
+   Va fuera de .contenido: en el tema claro no le tocan las letras claras de la "mesa" verde. */
+/* Correccion - Poll: la ventana se veia brusca (esquinas rectas, borde verde en "Cancelar", fondo muy oscuro).
+   Ahora: esquinas redondas, icono en un circulo con halo, texto centrado, botones suaves y, en el celular,
+   sube desde abajo como las hojas del sistema. */
+.confirmar {
+  /* El color del tono (verde, rojo o azul) lo toman el icono, su halo y el brillo de arriba */
+  --tono: var(--primario); --tono-fondo: var(--primario-suave);
+  width: min(460px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--borde) 70%, transparent); border-radius: 26px;
+  background: var(--superficie); color: var(--texto); overflow: hidden auto;
+  box-shadow: 0 28px 60px -16px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(0 0 0 / 0.3);
+}
+.confirmar-peligro { --tono: var(--nor); --tono-fondo: var(--nor-fondo); }
+.confirmar-info { --tono: var(--bue); --tono-fondo: var(--bue-fondo); }
+.confirmar::backdrop { background: rgb(8 20 14 / 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.confirmar-caja {
+  display: grid; justify-items: center; gap: 10px; padding: 32px 26px 24px; text-align: center;
+  background: radial-gradient(130% 80px at 50% 0, color-mix(in srgb, var(--tono-fondo) 70%, transparent), transparent);
+}
+.confirmar-icono {
+  display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 6px; border-radius: 50%;
+  background: var(--tono-fondo); color: var(--tono);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--tono-fondo) 45%, transparent);
+}
+.confirmar h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; text-wrap: balance; }
+.confirmar-texto { display: grid; gap: 8px; max-width: 38ch; color: var(--texto-suave); line-height: 1.55; text-wrap: pretty; }
+.confirmar-texto p { margin: 0; }
+.confirmar-texto strong { color: var(--texto); }
+.confirmar-texto ul, .confirmar-texto ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; text-align: left; }
+/* Lo que la persona tiene que leer sí o sí (por ejemplo, reportes sin enviar al cerrar sesión) */
+.confirmar-importante { padding: 12px 14px; border-radius: 14px; background: var(--bue-fondo); color: var(--texto); }
+/* Para leer un texto largo (un aviso del IMN completo): más ancha, alineada a la izquierda y con desplazamiento */
+.confirmar-amplio { width: min(720px, calc(100vw - 32px)); }
+.confirmar-amplio .confirmar-texto { max-width: none; max-height: min(60vh, 560px); overflow-y: auto; padding-right: 6px; line-height: 1.6; text-align: left; }
+.confirmar-botones { display: flex; flex-wrap: wrap-reverse; gap: 10px; width: 100%; margin-top: 14px; }
+.confirmar-botones .boton { flex: 1 1 150px; min-height: 50px; border-radius: 14px; transition: background 0.15s, box-shadow 0.15s, transform 0.1s; }
+.confirmar-botones .boton:not(.boton-secundario) { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--primario) 70%, transparent); }
+.confirmar-botones .boton-peligro { box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--error) 70%, transparent); }
+/* "Cancelar" y las opciones de al lado: gris suave, sin borde verde que compita con el botón principal */
+.confirmar-botones .boton-secundario { background: var(--superficie-2); border-color: transparent; color: var(--texto); }
+.confirmar-botones .boton-secundario:hover { background: color-mix(in srgb, var(--texto) 9%, var(--superficie-2)); color: var(--texto); }
+/* Botón de una acción que no se puede deshacer: rojo del tema, con letra del color de la tarjeta */
+.boton-peligro, .boton-peligro:hover { background: var(--error); border-color: var(--error); color: var(--superficie); }
+.boton-peligro:hover { filter: brightness(0.94); }
+
+/* Celular: la ventana sube desde abajo, a todo lo ancho, con los botones cerca del pulgar */
+@media (max-width: 560px) {
+  .confirmar:not(.confirmar-amplio) {
+    width: 100%; max-height: 88dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0;
+  }
+  .confirmar:not(.confirmar-amplio) .confirmar-caja { padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); }
+  /* Un botón por fila, a todo lo ancho: el principal queda arriba (wrap-reverse) */
+  .confirmar-botones .boton { flex-basis: 100%; }
+  /* Rayita de arriba, como en las hojas del sistema */
+  .confirmar:not(.confirmar-amplio) .confirmar-caja::before {
+    content: ''; width: 40px; height: 4px; margin-bottom: 12px; border-radius: 999px; background: var(--borde-fuerte);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirmar[open] { animation: confirmar-aparece 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+  .confirmar[open]::backdrop { animation: confirmar-fondo 0.24s ease-out; }
+  .confirmar[open] .confirmar-icono { animation: confirmar-icono 0.4s 0.06s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  @keyframes confirmar-aparece { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+  @keyframes confirmar-fondo { from { opacity: 0; } }
+  @keyframes confirmar-icono { from { opacity: 0; transform: scale(0.6); } }
+  @media (max-width: 560px) {
+    .confirmar[open]:not(.confirmar-amplio) { animation: confirmar-sube 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    @keyframes confirmar-sube { from { transform: translateY(100%); } }
+  }
+}
+
+/* Interruptor "Para sembrar ahora / Todos los cultivos" (componentes/CultivosPorTemporada.tsx) */
+.temporada-explica { margin: 0 0 14px; max-width: 72ch; }
+.temporada-otros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 0; }
+
+/* Página "Créditos de las fotos" (paginas/publicas/Creditos.tsx) */
+.creditos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.creditos ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 0.95rem; }
+.creditos a { overflow-wrap: anywhere; }
+
+
+/* Correccion - Poll: en "Nueva siembra" las tarjetas de 2 columnas dejaban unos 70 px al nombre y la palabra se
+   partia letra por letra ("Exc / el / en / te"); ahora la foto va arriba y el nombre y la insignia debajo. */
+@media (max-width: 699px) {
+  .rejilla-productos .tarjeta-cabeza { flex-direction: column; align-items: flex-start; }
+  .rejilla-productos .tarjeta-titulo { min-width: 0; }
+}
+.insignia { white-space: nowrap; }
+
+/* Correccion - Poll: en el celular los avisos de alerta iban de 2 en 2 y el texto se cortaba a las 4 lineas
+   ("Revise los desagu..."), sin boton para leerlo completo; ahora van de 1 en 1 y el texto se lee entero. */
+@media (max-width: 699px) {
+  .lista-alertas { grid-template-columns: 1fr; }
+  .alerta-descripcion { display: block; overflow: visible; -webkit-line-clamp: unset; }
+}
+
+/* Correccion - Poll: candado en la pestana "Mi finca" cuando no hay sesion (avisa antes de tocarla). */
+.pestanas a { position: relative; }
+.pestana-candado { position: absolute; top: 4px; left: calc(50% + 8px); font-size: 0.7rem; line-height: 1; }
+
+/* Correccion - Poll: el aviso "toque Plano" del mapa 3D solo hace falta en pantallas chicas. */
+.dron-plano-pista { display: none; }
+@media (max-width: 599px) { .dron-plano-pista { display: inline; } }
+
+/* Correccion - Poll: en el historial a 360 px, las tres fichas de totales (de unos 130 px cada una, una debajo de otra)
+   empujaban la primera siembra fuera de la pantalla; ahora van en una sola fila compacta. Ademas, el titulo de cada
+   siembra es un enlace y salia subrayado, con la linea cortando el icono. */
+@media (max-width: 599px) {
+  .fichas.fichas-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fichas-3 .ficha { padding: 10px 6px; text-align: center; justify-items: center; }
+  .fichas-3 .ficha-valor { font-size: 1.4rem; }
+  .fichas-3 .ficha-titulo { font-size: 0.75rem; hyphens: none; overflow-wrap: normal; }
+}
+.linea-tiempo li > a { text-decoration: none; color: inherit; }
+.linea-tiempo li > a strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Correccion - Poll: la tabla de vecinos partia "Hectareas", "Fincas" y "diciembre" en dos lineas a 320-390 px; ahora
+   no corta las palabras y la caja se desplaza de lado si no cabe. */
+@media (max-width: 599px) {
+  .tabla th, .tabla td { white-space: nowrap; padding: 10px 8px; }
+}
+
+/* Correccion - Poll: "Descargar la app para Android" heredaba el verde de los enlaces y casi no se leia sobre el verde
+   oscuro del pie; ahora usa el mismo tono claro que el resto del pie. */
+.pie .pie-descarga { color: #e6f5ec; }
+
+/* Correccion - Poll: los enlaces del pie median 22 px de alto, la marca 34 px y los botones de texto (cuentas demo,
+   "¿Olvido su contrasena?") 32 px: faciles de errar con el dedo. Ahora todos llegan a 44 px de alto. */
+/* Solo en pantallas tactiles chicas: en computadora el alto de 44 px separaba demasiado los enlaces del pie. */
+@media (max-width: 899px) { .pie-final a { min-height: 44px; } }
+.enlace { min-height: 44px; padding: 10px 0; }
+.marca { min-height: 44px; min-width: 44px; }
+
+/* Correccion - Poll: texto del error debajo del campo de "Crear cuenta" (con icono, no solo color). */
+.campo-error { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--nor); font-weight: 600; font-size: 0.9rem; }
+
+/* Correccion - Poll: varios interruptores se anunciaban como pestanas (role="tab") sin panel ni flechas; ahora son
+   botones con aria-pressed, y este es su estilo de "elegido". */
+.interruptor button[aria-pressed='true'] { background: var(--superficie); color: var(--primario); box-shadow: var(--sombra); }
+
+/* Correccion - Poll: los enlaces de lugar de cada aviso ("Guapiles", "Cot") median 23 px de alto: ahora 44 px. */
+.alerta-ubicaciones a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+
+/* Correccion - Poll: aviso de mucha siembra vecina dentro de la tarjeta del cultivo. */
+.tc-aviso { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; padding: 8px 10px; font-size: 0.85rem; }
+
+/* Correccion - Poll: a 320 px el nombre del lugar ("Oriental, Cartago") empujaba la tarjeta "El tiempo" fuera de la
+   pantalla por la derecha; ahora el nombre se acomoda en otra linea si no cabe. */
+.pronostico-cabeza { min-width: 0; }
+.pronostico-lugar { min-width: 0; max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }
+
+/* Correccion - Poll: candado SVG en "Mi finca" (barra de abajo, menu de computadora y pie). */
+.pestana-candado { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
+  background: var(--superficie); color: var(--texto); box-shadow: 0 0 0 1px var(--borde); font-size: inherit; }
+.nav-principal .pestana-candado { position: static; margin-left: 4px; background: none; box-shadow: none; }
+
+
+/* Correccion - Poll: a 768 px (3 tarjetas por fila) "Clima", "Agua" y "Suelo" se partian en dos lineas en el desglose
+   del puntaje; ahora el desglose va en columna hasta 1099 px. */
+@media (max-width: 1099px) { .rejilla-productos .desglose-fila { flex-direction: column; gap: 0; } }
+
+
+/* Correccion - Poll: a 360 px las filas de Precios quedaban apretadas (nombre, unidad, precio y tendencia en dos
+   columnas angostas); en pantallas chicas el precio y la tendencia pasan debajo del nombre. */
+@media (max-width: 399px) {
+  .fila-precio-boton { flex-direction: column; align-items: stretch; gap: 6px; }
+  .fila-precio-valor { align-items: flex-start; text-align: left; }
+}
+
+/* Correccion - Poll: en Precios, cuando un nombre era largo ("Banano rechazo de exportacion (verde y maduro)") esa
+   tarjeta crecia y las demas de la fila quedaban mas bajas, dejando huecos. Ahora todas las tarjetas de una fila miden
+   lo mismo, el contenido queda centrado en su alto, el precio y la tendencia no se parten en dos lineas, y la fila que
+   se abre para ver el grafico ocupa todo el ancho (asi no estira a las vecinas). */
+.lista-precios { align-items: stretch; }
+.fila-precio { display: flex; flex-direction: column; }
+.fila-precio-boton { flex: 1; }
+.fila-precio-boton > span:first-child { flex: 1; min-width: 0; }
+.fila-precio-valor { flex: none; }
+.fila-precio-valor .tendencia { white-space: nowrap; }
+.lista-precios .fila-precio:has(> .fila-precio-boton[aria-expanded='true']) { grid-column: 1 / -1; }
+@media (max-width: 399px) { .fila-precio-valor .tendencia { white-space: normal; } }
+
+/* Correccion - Poll: boton "Volver" arriba de las subpaginas (componentes/BotonVolver.tsx). */
+.boton-volver {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 8px; padding: 6px 14px 6px 10px;
+  border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); font-weight: 700; text-decoration: none;
+  box-shadow: var(--sombra);
+}
+.boton-volver:hover { border-color: var(--primario); color: var(--primario); }
+
+.boton-volver .icono-svg, .boton-volver svg { transform: scaleX(-1); }
+
+
+
+/* Correccion - Poll: el boton "Volver" desaparecia al bajar por la pagina; ahora se queda pegado justo debajo del
+   encabezado (que ya es fijo) mientras se desplaza, por encima del contenido pero debajo del encabezado y sus menus. */
+.boton-volver { position: sticky; top: 72px; z-index: 20; display: flex; width: fit-content; }
+/* Correccion - Poll: en los formularios el boton pegado tapaba campos y el boton de enviar; ahi se queda en su lugar
+   (encima de la foto de portada, por eso conserva un z-index). Antes habia otra regla .boton-volver que esta pisaba. */
+.boton-volver.boton-volver-quieto { position: relative; top: auto; z-index: 3; }
+/* Correccion - Poll: en el celular el "Volver" pegado tambien tapaba contenido en las paginas de lectura (el boton
+   "Sembrar frijol en mi finca" de la ficha, las pestanas 3D/Plano del dron, el nombre de un cultivo en Zona). En
+   pantallas chicas se queda en su lugar; para volver estan la barra de abajo y el boton Atras del telefono. */
+@media (max-width: 899px) { .boton-volver { position: relative; top: auto; z-index: 3; } }
+
+/* Correccion - Poll: revision "Antes de sembrar" (Nueva siembra) y boton "Sembrar en mi finca" de cada cultivo.
+   Cada punto lleva su icono y su color: verde bien, ambar ojo, gris dato. El texto va completo, sin cortar palabras. */
+.formulario-centrado.formulario > .revision-siembra { grid-column: 1 / -1; }
+.revision-siembra { display: grid; gap: 10px; }
+.revision-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.revision-cabecera h2 { margin: 0; font-size: 1.2rem; }
+.revision-resumen { margin: 0; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--exc-fondo); font-weight: 600; }
+.revision-resumen-ojo { background: var(--bue-fondo); }
+.revision-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.revision-punto { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--borde); }
+.revision-punto:first-child { border-top: 0; }
+.revision-punto strong { display: block; font-size: 0.95rem; }
+.revision-punto p { margin: 2px 0 0; font-size: 0.92rem; color: var(--texto-suave); overflow-wrap: normal; }
+.revision-punto p a { font-weight: 700; white-space: nowrap; }
+.revision-icono { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.revision-ok .revision-icono { background: var(--exc-fondo); color: var(--exc); }
+.revision-ojo .revision-icono { background: var(--bue-fondo); color: var(--bue); }
+.revision-info .revision-icono, .revision-cargando .revision-icono { background: var(--superficie-2); color: var(--texto-suave); }
+.revision-ojo p { color: var(--texto); }
+
+/* El boton va al pie de la tarjeta; en las tarjetas angostas del celular el texto puede ir en dos lineas. */
+.tc-sembrar { margin-top: 4px; width: 100%; justify-content: center; gap: 6px; text-align: center; white-space: normal; line-height: 1.2; }
+.cultivo-sembrar { display: grid; gap: 6px; margin: 16px 0 8px; }
+.cultivo-sembrar .boton { justify-self: start; }
+@media (max-width: 599px) { .cultivo-sembrar .boton { justify-self: stretch; justify-content: center; } }
+
+/* Correccion - Poll: en el aviso "Ojo: ya hay 64 ha…" de la tarjeta, el icono se encogia hasta ser un punto cuando el
+   texto ocupaba varias lineas; ahora mantiene su tamano. */
+.tc-aviso .icono-svg { flex: none; margin-top: 2px; }
+/* Correccion - Poll: a 320 px en ingles el nombre del dia del pronostico se partia ("Tod / ay") y en la barra de abajo
+   "Weather" y "Courses" quedaban pegados y "My farm" en dos lineas. En pantallas muy angostas la letra es un poco menor
+   y las palabras no se cortan. */
+@media (max-width: 359px) {
+  .pronostico-dia-nombre { font-size: 0.7rem; overflow-wrap: normal; word-break: keep-all; }
+  .pestanas a { font-size: 0.68rem; padding-left: 0; padding-right: 0; white-space: nowrap; letter-spacing: -0.01em; }
+}

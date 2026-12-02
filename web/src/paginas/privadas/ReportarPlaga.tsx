@@ -1,15 +1,18 @@
 import { FotoPlaga, Icono, NombreIcono, Tx } from '../../componentes/Iconos';
-import { useState, type FormEvent } from 'react';
+import { mensajeError } from '../../errores';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Cargando } from '../../componentes/Estados';
+import { useAvisar, useAvisoSinGuardar } from '../../componentes/Confirmar';
+import { Cargando, ErrorCarga } from '../../componentes/Estados';
 import ListaSugerencias from '../../componentes/ListaSugerencias';
+import { useAuth } from '../../contexto/AuthContext';
 import { useT } from '../../contexto/PreferenciasContext';
 import { recomendarSiguiente } from '../../logica/recomendacion';
 import { cola } from '../../offline/cola';
 import { algolia, catalogo } from '../../servicios/algolia';
 import { datos } from '../../servicios/supabase';
 import type { Gravedad, RegistroPlaga, TipoPlaga } from '../../tipos';
-import { hoy, nombreCultivo, nombrePlaga, useCargar, useEnLinea } from '../../utilidades';
+import { copiaPrivada, hoy, nombreCultivo, nombrePlaga, useCargar, useEnLinea } from '../../utilidades';
 
 const TIPOS: { valor: TipoPlaga | 'no_se'; icono: NombreIcono }[] = [
   { valor: 'insecto', icono: 'plaga' },
@@ -74,18 +77,26 @@ export default function ReportarPlaga() {
   const tp = t.plaga;
   const [params] = useSearchParams();
   const enLinea = useEnLinea();
-  const fincas = useCargar(() => datos.misFincas(), []);
-  const siembras = useCargar(() => datos.misSiembras(), []);
+  const { usuario } = useAuth();
+  // Correccion - Poll: si fallaba la carga (por ejemplo sin senal) decia "Registre su primera finca" a quien si tiene;
+  // ahora usa la copia guardada de Mi finca y, si no hay, muestra el error con "Intentar de nuevo".
+  const fincas = useCargar(() => datos.misFincas(), [], copiaPrivada(usuario?.id, 'fincas'));
+  const siembras = useCargar(() => datos.misSiembras(), [], copiaPrivada(usuario?.id, 'siembras'));
   const [siembraId, setSiembraId] = useState(params.get('siembra') ?? '');
   const [tipo, setTipo] = useState<TipoPlaga | 'no_se' | null>(null);
   const [plagaId, setPlagaId] = useState('');
   const [sintomas, setSintomas] = useState('');
   const [gravedad, setGravedad] = useState<Gravedad>('moderada');
   const [foto, setFoto] = useState<string | null>(null);
+  // Correccion - Poll: la vista previa de la foto nunca se liberaba de la memoria; ahora se libera al cambiarla o al salir.
+  useEffect(() => () => { if (foto) URL.revokeObjectURL(foto); }, [foto]);
   const [enviado, setEnviado] = useState<{ enCola: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const avisar = useAvisar();
+  // Reporte empezado y sin enviar: avisar antes de salir.
+  useAvisoSinGuardar(!enviado && (!!tipo || !!plagaId || !!sintomas.trim() || !!foto));
 
   if (fincas.cargando || siembras.cargando) return <Cargando />;
+  if (fincas.error) return <ErrorCarga mensaje={fincas.error} reintentar={fincas.recargar} />;
   const activas = (siembras.datos ?? []).filter((s) => s.estado === 'activa');
   const siembra = activas.find((s) => s.id === siembraId);
   const finca = fincas.datos?.find((f) => f.id === siembra?.finca_id) ?? fincas.datos?.[0];
@@ -109,25 +120,35 @@ export default function ReportarPlaga() {
     );
   }
 
+  // Correccion - Poll: la foto nunca sale del telefono (no se sube a ningun lado), pero el reporte se guardaba con
+  // con_foto: true y el tecnico creia que habia foto; ahora se guarda false y el formulario avisa que no se envia.
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!tipo) return setError(tp.eligeTipo);
+    if (!tipo) return void avisar({ titulo: t.avisos.revisarDato, texto: tp.eligeTipo, tono: 'error' });
     const reporte = {
       siembra_id: siembra?.id ?? null,
       codigo_distrito: finca!.codigo_distrito,
       tipo, plaga_id: plagaId || null, sintomas: sintomas.trim(), gravedad,
-      con_foto: !!foto, fecha: hoy(),
+      con_foto: false, fecha: hoy(),
     };
+    // En la cola queda de quién es el reporte, para no enviarlo con otra cuenta (offline/cola.ts).
     if (!enLinea) {
-      cola.agregar(reporte);
+      cola.agregar(reporte, usuario!.id);
       return setEnviado({ enCola: true });
     }
     try {
       await datos.reportarPlaga(reporte);
       setEnviado({ enCola: false });
-    } catch {
-      cola.agregar(reporte);
-      setEnviado({ enCola: true });
+    } catch (err) {
+      // Correccion - Poll: antes cualquier error dejaba el reporte "para enviar después", aunque hubiera señal (y
+      // fallaría igual al reintentar). Ahora solo se guarda para después si falta conexión; si no, se avisa el error.
+      // Correccion - Poll: la falta de senal se adivinaba por el texto del error; ahora se usa su codigo.
+      if ((err as { codigo?: string }).codigo === 'sin_conexion' || !navigator.onLine) {
+        cola.agregar(reporte, usuario!.id);
+        setEnviado({ enCola: true });
+      } else {
+        avisar({ titulo: t.avisos.noSeEnvio, texto: mensajeError(t, err), tono: 'error' });
+      }
     }
   }
 
@@ -191,10 +212,13 @@ export default function ReportarPlaga() {
           </div>
         </fieldset>
 
+        {/* Correccion - Poll: el aviso de que la foto no se envia llegaba despues de tomarla; ahora va antes del boton. */}
+        <p className="ayuda">{tp.fotoNoSeEnvia}</p>
         <label className="subir-foto">
           <Icono nombre="camara" tam={22} /> {foto ? tp.cambiarFoto : tp.foto}
           <input
-            type="file" accept="image/*" capture="environment"
+            // Sin capture: el teléfono deja elegir entre tomar la foto o buscarla en la galería.
+            type="file" accept="image/*"
             onChange={(e) => {
               const f = e.target.files?.[0];
               setFoto(f ? URL.createObjectURL(f) : null);
@@ -203,7 +227,6 @@ export default function ReportarPlaga() {
         </label>
         {foto && <img src={foto} alt={tp.fotoAlt} className="vista-foto" />}
 
-        {error && <p className="aviso aviso-error" role="alert">{error}</p>}
         <button className="boton boton-ancho">{enLinea ? tp.enviar : tp.guardarDespues}</button>
       </form>
     </section>

@@ -6,6 +6,17 @@
     <!-- "Usar mi ubicación" para encontrar el distrito de la finca -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Actualizar desde la app: abrir el instalador de Android con el APK nuevo (ver Actualizador.kt).
+         La primera vez Android pide permitir instalar apps desde TerraFarm. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Foto del reporte de plagas: ver las apps de cámara para ofrecerlas junto a la galería (MainActivity.kt).
+         No hace falta el permiso CAMERA: la foto la toma la app de cámara del teléfono. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -26,5 +37,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Le pasa al instalador de Android el APK que bajó la app (solo la carpeta de la actualización). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/archivos" />
+        </provider>
     </application>
 </manifest>

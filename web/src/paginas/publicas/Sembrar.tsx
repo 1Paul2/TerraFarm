@@ -2,21 +2,21 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import AvisoActualizado from '../../componentes/AvisoActualizado';
 import { Cargando, ErrorCarga } from '../../componentes/Estados';
-import { Icono, Tx } from '../../componentes/Iconos';
+import { Icono } from '../../componentes/Iconos';
 import SeccionFondo from '../../componentes/SeccionFondo';
 import MapaUbicacion from '../../componentes/MapaUbicacion';
+import { PronosticoZona } from '../../componentes/Pronostico';
 import SelectorUbicacion, { useSeleccionUbicacion } from '../../componentes/SelectorUbicacion';
 import TarjetaCultivo from '../../componentes/TarjetaCultivo';
-import { useAuth } from '../../contexto/AuthContext';
+import CultivosPorTemporada from '../../componentes/CultivosPorTemporada';
 import { useT } from '../../contexto/PreferenciasContext';
 import { algolia, catalogo } from '../../servicios/algolia';
-import { useCargar, useZonaElegida } from '../../utilidades';
+import { useCargar, useMedio, useZonaElegida } from '../../utilidades';
 
 /** Módulo Sembrar: elegir la finca (mapa o lista) y ver qué cultivos se dan mejor ahí. */
 export default function Sembrar() {
   const t = useT();
   const [codigo, setCodigo] = useZonaElegida();
-  const { usuario } = useAuth();
   const zona = codigo ? catalogo.zona(codigo) : undefined; // datos de ejemplo (solo algunos distritos)
 
   // Mapa y lista comparten la misma selección. Al elegir un distrito, la página baja sola al
@@ -40,19 +40,15 @@ export default function Sembrar() {
     }, suave ? 900 : 0);
     return () => clearTimeout(reloj);
   }, [codigo, lugar]);
-  const aptitud = useCargar(() => (codigo ? algolia.aptitudDeZona(codigo) : Promise.resolve([])), [codigo]);
+  // Correccion - Poll: sin senal la lista de cultivos fallaba aunque se hubiera visto antes; ahora usa la copia guardada.
+  const aptitud = useCargar(() => (codigo ? algolia.aptitudDeZona(codigo) : Promise.resolve([])), [codigo], codigo ? `tf-copia-aptitud-${codigo}` : undefined);
   const alertas = useCargar(() => (codigo ? algolia.alertas(codigo) : Promise.resolve([])), [codigo]);
 
   const lista = aptitud.datos ?? [];
   const buenos = lista.filter((a) => a.nivel === 'excelente' || a.nivel === 'bueno');
   const otros = lista.filter((a) => a.nivel === 'no_recomendado' || a.nivel === 'descartado');
-
-  const accesos = [
-    { a: '/reportar-plaga', icono: 'plaga', texto: t.inicio.reportar, privado: true, foto: 'cultivos/tomate.jpg' },
-    { a: '/mi-finca', icono: 'finca', texto: t.inicio.fincas, privado: true, foto: 'trabajadores.jpg' },
-    { a: '/dron', icono: 'dron', texto: t.inicio.dron, privado: true, foto: 'fondos/dron.jpg' },
-    { a: '/precios', icono: 'precios', texto: t.inicio.preciosHoy, privado: false, foto: 'mercado.jpg' },
-  ] as const;
+  // Mismo corte que el menú de arriba: desde 900 px de ancho se considera computadora.
+  const esComputadora = useMedio('(min-width: 900px)');
 
   return (
     <>
@@ -73,7 +69,7 @@ export default function Sembrar() {
             <img className="escenario-foto" src="./imagenes/cr-campos.jpg" alt="" loading="lazy" />
           </div>
           {(alertas.datos ?? []).map((a) => (
-            <Link key={a.objectID} to="/alertas" className={`alerta-corta alerta-${a.nivel}`}>
+            <Link key={a.objectID} to="/alertas?ver=alertas" className={`alerta-corta alerta-${a.nivel}`}>
               <Icono nombre="alertas" tam={18} /> <strong>{a.titulo}</strong>
             </Link>
           ))}
@@ -94,9 +90,11 @@ export default function Sembrar() {
           {aptitud.cargando && <Cargando texto={t.inicio.buscando} />}
           {aptitud.error && <ErrorCarga mensaje={aptitud.error} reintentar={aptitud.recargar} />}
 
-          <div className="lista-tarjetas rejilla-productos">
-            {buenos.map((a, i) => <TarjetaCultivo key={a.objectID} a={a} posicion={i + 1} />)}
-            {buenos.length > 0 && (
+          {/* Correccion - Poll: la lista no tomaba en cuenta el mes de hoy (salian primero cultivos que se siembran
+              dentro de medio año). Ahora se puede ver lo que se siembra ahora o todos los cultivos. */}
+          <CultivosPorTemporada
+            cultivos={buenos}
+            alFinal={
               <Link to={`/zona/${codigo}`} className="tarjeta tarjeta-cta">
                 <img src="./imagenes/fondos/satelite.jpg" alt="" aria-hidden loading="lazy" />
                 <span className="tarjeta-cta-texto">
@@ -106,9 +104,14 @@ export default function Sembrar() {
                   <span className="tarjeta-cta-boton">{t.inicio.verZona} →</span>
                 </span>
               </Link>
-            )}
-          </div>
+            }
+          />
           {zona && !aptitud.cargando && buenos.length === 0 && <p>{t.inicio.ninguno}</p>}
+
+          {/* El tiempo del distrito elegido: aparece solo al elegir provincia, cantón y distrito.
+              Correccion - Poll: en el telefono la pagina quedaba muy cargada con el pronostico debajo de los cultivos;
+              ahora solo sale en computadora (en el telefono el tiempo esta en la pestana "Tiempo"). */}
+          {esComputadora && <PronosticoZona codigo={codigo} />}
 
           {otros.length > 0 && (
             <details className="plegable">
@@ -120,37 +123,6 @@ export default function Sembrar() {
           )}
         </section>
       )}
-
-      <SeccionFondo foto="satelite" titulo={t.fondos.satelite.titulo} etiquetaCredito={t.fondos.credito}>
-        <p>{t.fondos.satelite.texto}</p>
-        <ul className="cifras">
-          {t.fondos.satelite.cifras.map((c) => (
-            <li key={c.texto}><strong>{c.numero}</strong> {c.texto}</li>
-          ))}
-        </ul>
-      </SeccionFondo>
-
-      <SeccionFondo foto="dron" titulo={t.fondos.dron.titulo} etiquetaCredito={t.fondos.credito}>
-        <p>{t.fondos.dron.texto}</p>
-        <Link to="/dron" className="boton">
-          <Icono nombre="dron" tam={20} /> {t.fondos.dron.boton}
-          {!usuario && <small className="boton-nota"><Tx>{t.comun.pideEntrar}</Tx></small>}
-        </Link>
-      </SeccionFondo>
-
-      <section>
-        <h2>{t.inicio.paraFinca}</h2>
-        <div className="accesos">
-          {accesos.map((x) => (
-            <Link key={x.a} to={x.a} className="acceso acceso-con-foto">
-              <img className="acceso-foto" src={`./imagenes/${x.foto}`} alt="" aria-hidden loading="lazy" />
-              <span className="acceso-icono" aria-hidden><Icono nombre={x.icono} tam={28} /></span>
-              {x.texto}
-              {x.privado && !usuario && <small><Tx>{t.comun.pideEntrar}</Tx></small>}
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <SeccionFondo foto="cafetal" titulo={t.fondos.cafetal.titulo} etiquetaCredito={t.fondos.credito} alto="bajo">
         <p>{t.fondos.cafetal.texto}</p>
