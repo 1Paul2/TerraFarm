@@ -13,6 +13,7 @@ import type {
   RegistroPrecio, RegistroSiembraZona, RegistroZona,
 } from '../tipos';
 import { modoReal } from './cliente';
+import { hoy } from '../utilidades';
 import * as publico from './publico';
 
 /** Simula la latencia de red para que se vean los estados de carga (modo demo). */
@@ -23,9 +24,10 @@ const porPuntaje = (a: RegistroAptitud, b: RegistroAptitud) => b.puntaje - a.pun
 
 // Correccion - Poll: la demo mostraba como vigente un aviso que termino el 16-11 (el modo real ya filtraba por fecha);
 // ahora la demo tambien deja fuera los avisos ya terminados.
+// Correccion - Poll: la fecha de hoy se calculaba aqui con su propia copia; ahora usa la unica de utilidades.ts.
 const alertasVigentes = () => {
-  const hoy = new Date().toLocaleDateString('en-CA');
-  return ALERTAS.filter((a) => !a.fin || a.fin >= hoy);
+  const dia = hoy();
+  return ALERTAS.filter((a) => !a.fin || a.fin >= dia);
 };
 
 // Lista de distritos: en modo real se llena al abrir la app (prepararCatalogo); en demo, los de ejemplo.
