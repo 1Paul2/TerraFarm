@@ -387,8 +387,10 @@ export const es = {
   zona: {
     altura: (m: string) => `${m} m de altura`,
     comoEsta: 'Cómo está la zona',
-    temperatura: 'Temperatura',
-    entre: (a: number, b: number) => `Entre ${num(a)} y ${num(b)} °C`,
+    // Correccion - Poll: "Temperatura 19,5 °C / Entre 11,9 y 26,2 °C" no decia que es un promedio ni de que es el
+    // rango; ahora dice que es de los ultimos 30 dias y que el rango es la minima y la maxima de cada dia.
+    temperatura: 'Temperatura media (últimos 30 días)',
+    entre: (a: number, b: number) => `Cada día, en promedio: mínima ${num(a)} °C y máxima ${num(b)} °C`,
     lluviaMes: 'Lluvia del mes',
     humedadAire: (n: number) => `Humedad del aire ${n} %`,
     humedadSuelo: 'Humedad del suelo',

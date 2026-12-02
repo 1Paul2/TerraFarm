@@ -367,8 +367,8 @@ export const en: Textos = {
   zona: {
     altura: (m) => `${m} m above sea level`,
     comoEsta: 'Area conditions',
-    temperatura: 'Temperature',
-    entre: (a, b) => `Between ${num(a)} and ${num(b)} °C`,
+    temperatura: 'Average temperature (last 30 days)',
+    entre: (a, b) => `Each day, on average: low ${num(a)} °C and high ${num(b)} °C`,
     lluviaMes: 'Rain this month',
     humedadAire: (n) => `Air humidity ${n} %`,
     humedadSuelo: 'Soil moisture',
