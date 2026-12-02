@@ -15,6 +15,7 @@ export const es = {
     volver: 'Volver',
     volverAria: 'Volver a la pantalla anterior',
     cargando: 'Cargando…',
+    tardando: 'Está tardando más de lo normal. Revise su señal; si no carga, vuelva a abrir la página.',
     reintentar: 'Intentar de nuevo',
     verMas: 'Ver más',
     guardando: 'Guardando…',
