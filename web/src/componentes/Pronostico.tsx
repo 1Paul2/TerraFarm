@@ -210,8 +210,10 @@ export function TarjetaPronostico({ lat, lng, lugar, extra, detalle = false }: {
         <ul className="pronostico-detalles">
           {hoy && <li><strong>{tt.maxMin(grados(hoy.max), grados(hoy.min))}</strong></li>}
           {d.ahora.sensacion !== null && <li>{tt.sensacion(Math.round(d.ahora.sensacion))}</li>}
-          {d.ahora.humedad !== null && <li>{tt.humedad(Math.round(d.ahora.humedad))}</li>}
-          {d.ahora.viento !== null && <li>{tt.viento(Math.round(d.ahora.viento))}</li>}
+          {/* Correccion - Poll: "Humedad 100 %" y "Viento 11 km/h" no decian si eso es mucho o poco; ahora llevan una
+              palabra al lado: "(muy húmedo)", "(suave)". */}
+          {d.ahora.humedad !== null && <li>{tt.humedad(Math.round(d.ahora.humedad))} ({tt.humedadNivel(Math.round(d.ahora.humedad))})</li>}
+          {d.ahora.viento !== null && <li>{tt.viento(Math.round(d.ahora.viento))} ({tt.vientoNivel(Math.round(d.ahora.viento))})</li>}
         </ul>
       </div>
 

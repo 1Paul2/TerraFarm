@@ -378,6 +378,9 @@ export const es = {
     // Correccion - Poll: no decia que el pronostico guardado puede haber cambiado.
     guardado: (cuando: string) => `Sin señal: se muestra el pronóstico guardado (${cuando}). Puede haber cambiado.`,
     lluviaCorta: 'Lluvia',
+    // Humedad y viento dichos con palabras, al lado del número (escala de Beaufort para el viento).
+    humedadNivel: (p: number): string => (p >= 85 ? 'muy húmedo' : p >= 60 ? 'húmedo' : p >= 35 ? 'normal' : 'seco'),
+    vientoNivel: (k: number): string => (k < 6 ? 'en calma' : k < 20 ? 'suave' : k < 39 ? 'moderado' : k < 62 ? 'fuerte' : 'muy fuerte'),
     cielo: {
       soleado: 'Soleado', despejado: 'Despejado', pocoNublado: 'Parcialmente nublado', nublado: 'Nublado', niebla: 'Neblina',
       llovizna: 'Llovizna', lluvia: 'Lluvia', lluviaFuerte: 'Lluvia fuerte', aguaceros: 'Aguaceros', tormenta: 'Tormenta eléctrica',
