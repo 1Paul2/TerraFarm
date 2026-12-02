@@ -204,7 +204,11 @@ export function TarjetaPronostico({ lat, lng, lugar, extra, detalle = false }: {
           <Icono nombre={iconoCielo(d.ahora.codigo, d.ahora.esDia)} tam={52} />
         </span>
         <div>
-          <p className="pronostico-temp">{grados(d.ahora.temp)}<span>C</span></p>
+          {/* Correccion - Poll: la temperatura grande decia "19°C" (pegado) y el resto de la app "19,5 °C"; ahora va
+              igual, con un espacio que no se corta entre el numero y "°C". */}
+          <p className="pronostico-temp">
+            {d.ahora.temp === null ? '—' : <>{Math.round(d.ahora.temp)}<span>{' '}°C</span></>}
+          </p>
           <p className="pronostico-cielo">{cielo}</p>
         </div>
         <ul className="pronostico-detalles">
