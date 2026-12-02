@@ -12,6 +12,7 @@ export const en: Textos = {
     volver: 'Back',
     volverAria: 'Go back to the previous screen',
     cargando: 'Loading…',
+    tardando: 'This is taking longer than usual. Check your signal; if it does not load, open the page again.',
     reintentar: 'Try again',
     verMas: 'See more',
     guardando: 'Saving…',
