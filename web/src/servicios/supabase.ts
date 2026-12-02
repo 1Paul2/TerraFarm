@@ -9,8 +9,8 @@ import { ErrorApp, errorServidor } from '../errores';
 import { guardar, leer } from './almacen';
 
 const db = () => supa!;
-// Correccion - Poll: fecha de hoy en la hora del telefono (antes UTC; de noche daba la de manana).
-const hoy = () => new Date().toLocaleDateString('en-CA');
+// Correccion - Poll: habia cinco copias de la funcion que da la fecha de hoy; ahora todas usan la de utilidades.ts.
+import { hoy } from '../utilidades';
 
 /** Fila de la tabla perfiles (migración 001). */
 interface FilaPerfil { id: string; nombre: string; correo: string | null; rol: Rol; codigo_distrito: string | null; creado: string }
