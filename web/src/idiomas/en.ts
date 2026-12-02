@@ -447,6 +447,7 @@ export const en: Textos = {
     anterior: 'Previous price:',
     anteriorDel: (f) => `Previous price (${f}):`,
     verCultivo: 'See the crop →',
+    graficoDe: (unidad, desde, hasta) => `Price ${unidad}, from ${desde} to ${hasta}.`,
     sinHistorial: 'There is not enough price history for this product yet.',
     sube: (n, desde) => `Up ${n} %${desde ? ` since ${desde}` : ''}`,
     baja: (n, desde) => `Down ${n} %${desde ? ` since ${desde}` : ''}`,

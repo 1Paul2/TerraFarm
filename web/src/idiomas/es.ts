@@ -471,6 +471,7 @@ export const es = {
     anterior: 'Precio anterior:',
     anteriorDel: (f: string) => `Precio anterior (${f}):`,
     verCultivo: 'Ver el cultivo →',
+    graficoDe: (unidad: string, desde: string, hasta: string) => `Precio ${unidad}, del ${desde} al ${hasta}.`,
     sinHistorial: 'Todavía no hay suficiente historial de este producto.',
     sube: (n: number, desde?: string) => `Subió ${n} %${desde ? ` desde el ${desde}` : ''}`,
     baja: (n: number, desde?: string) => `Bajó ${n} %${desde ? ` desde el ${desde}` : ''}`,
