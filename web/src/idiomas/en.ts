@@ -407,6 +407,7 @@ export const en: Textos = {
     sembrar: (c) => `Plant ${c} on my farm`,
     sembrarAyuda: 'Before saving we check your farm: area, altitude, season, warnings, rain in the next days, space, rotation, water and neighbors.',
     buenaEpoca: 'good time',
+    esteMes: 'This month',
     noRecomendado: 'not recommended',
     ciclo: (a, b) => `Ready to harvest in ${a} to ${b} days.`,
     necesita: 'What it needs',

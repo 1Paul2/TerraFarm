@@ -601,6 +601,9 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .calendario > span { display: flex; flex-direction: column; align-items: center; line-height: 1.2; white-space: nowrap; }
 .calendario > span { padding: 8px 2px; text-align: center; border-radius: 8px; background: var(--superficie-2); color: var(--texto-suave); font-size: 0.9rem; text-transform: capitalize; }
 .calendario .mes-si { background: var(--exc-fondo); color: var(--exc); font-weight: 800; box-shadow: inset 0 0 0 2px var(--exc); }
+/* Correccion - Poll: el mes actual se marca con un borde por fuera y la etiqueta "Este mes" debajo. */
+.calendario .mes-actual { outline: 3px solid var(--mesa-primario, var(--acento)); outline-offset: 2px; color: var(--texto); }
+.calendario .mes-actual-etiqueta { font-size: 0.66rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
 
 .lista-simple { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .lista-control { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }

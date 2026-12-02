@@ -430,6 +430,7 @@ export const es = {
     sembrar: (c: string) => `Sembrar ${c} en mi finca`,
     sembrarAyuda: 'Antes de guardar revisamos su finca: zona, altura, época, avisos, lluvia de los próximos días, espacio, rotación, agua y vecinos.',
     buenaEpoca: 'buena época',
+    esteMes: 'Este mes',
     noRecomendado: 'no recomendado',
     ciclo: (a: number, b: number) => `Está listo para cosechar en ${a} a ${b} días.`,
     necesita: 'Qué necesita',
