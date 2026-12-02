@@ -50,6 +50,9 @@ export default function Alertas() {
   };
   const alertas = useCargar(() => algolia.alertas(soloMiZona && zona ? zona : undefined), [soloMiZona, zona], `tf-copia-alertas-${soloMiZona && zona ? zona : 'pais'}`);
   const nombreZona = zona ? catalogo.zona(zona)?.distrito : null;
+  // Si el distrito no tiene avisos, se cuentan los del resto del país para decirlo (antes solo decía "No hay alertas").
+  const zonaSinAvisos = soloMiZona && !!zona && alertas.datos?.length === 0;
+  const pais = useCargar(() => (zonaSinAvisos ? algolia.alertas() : Promise.resolve([])), [zonaSinAvisos]);
   const resumen = (texto: string) => {
     if (texto.length <= 150) return texto;
     const corte = texto.slice(0, 150);
@@ -100,8 +103,17 @@ export default function Alertas() {
           {alertas.error && <ErrorCarga mensaje={alertas.error} reintentar={alertas.recargar} />}
           <AvisoCopia cuando={alertas.guardadoEl} />
           {alertas.datos?.length === 0 && (
+            // Correccion - Poll: con el distrito sin avisos no se sabia si habia alguno en el resto del pais; ahora lo
+            // dice y deja verlos con un boton.
             <Vacio icono={<Icono nombre="sol" tam={48} />} titulo={ta.noHay}>
-              <p>{ta.noHayTexto(soloMiZona && nombreZona ? nombreZona : null)}</p>
+              {zonaSinAvisos && !!pais.datos?.length ? (
+                <>
+                  <p>{ta.noHayEn(nombreZona ?? '')} {ta.enElPais(pais.datos.length)}</p>
+                  <button type="button" className="boton boton-secundario" onClick={() => setSoloMiZona(false)}>{ta.verPais}</button>
+                </>
+              ) : (
+                <p>{ta.noHayTexto(soloMiZona && nombreZona ? nombreZona : null)}</p>
+              )}
             </Vacio>
           )}
 

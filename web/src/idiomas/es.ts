@@ -495,6 +495,9 @@ export const es = {
     en: (z: string) => `En ${z}`,
     todoPais: 'Todo el país',
     noHay: 'No hay alertas',
+    enElPais: (n: number) => (n === 1 ? 'En el resto del país hay 1 aviso vigente.' : `En el resto del país hay ${n} avisos vigentes.`),
+    verPais: 'Ver los avisos de todo el país',
+    noHayEn: (zona: string) => `Por ahora no hay avisos para ${zona}.`,
     // Correccion - Poll: decia "para su zona" sin decir cual ni que podia haber avisos en otras zonas.
     noHayTexto: (zona: string | null) =>
       zona ? `Por ahora no hay avisos para ${zona}. Toque «Todo el país» para ver los de otras zonas.` : 'Por ahora no hay avisos en el país.',

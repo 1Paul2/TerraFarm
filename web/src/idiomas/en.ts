@@ -470,6 +470,9 @@ export const en: Textos = {
     en: (z) => `In ${z}`,
     todoPais: 'Whole country',
     noHay: 'No alerts',
+    enElPais: (n) => (n === 1 ? 'There is 1 active warning in the rest of the country.' : `There are ${n} active warnings in the rest of the country.`),
+    verPais: 'See the warnings for the whole country',
+    noHayEn: (zona) => `There are no warnings for ${zona} right now.`,
     noHayTexto: (zona) =>
       zona ? `There are no warnings for ${zona} right now. Tap “Whole country” to see other areas.` : 'There are no warnings in the country right now.',
     nivel: { verde: 'Watch', amarilla: 'Caution', naranja: 'Alert', roja: 'Danger' },
