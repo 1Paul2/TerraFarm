@@ -359,6 +359,8 @@ export const en: Textos = {
     fuente: (hora, hoy) => `Source: Open-Meteo (online weather service) · updated ${hoy ? 'today at ' : ''}${hora}`,
     guardado: (cuando) => `No signal: showing the saved forecast (${cuando}). It may have changed.`,
     lluviaCorta: 'Rain',
+    humedadNivel: (p) => (p >= 85 ? 'very humid' : p >= 60 ? 'humid' : p >= 35 ? 'normal' : 'dry'),
+    vientoNivel: (k) => (k < 6 ? 'calm' : k < 20 ? 'light' : k < 39 ? 'moderate' : k < 62 ? 'strong' : 'very strong'),
     cielo: {
       soleado: 'Sunny', despejado: 'Clear', pocoNublado: 'Partly cloudy', nublado: 'Cloudy', niebla: 'Fog',
       llovizna: 'Drizzle', lluvia: 'Rain', lluviaFuerte: 'Heavy rain', aguaceros: 'Showers', tormenta: 'Thunderstorm',
