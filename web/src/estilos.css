@@ -664,6 +664,8 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 }
 .grafico-dato strong { color: var(--texto); font-size: 1.02rem; }
 .grafico figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--texto-suave); }
+/* Correccion - Poll: las fechas de los extremos del grafico no se parten ("15-10-202 / 6"): van completas en su linea. */
+.contenido .grafico figcaption > span:first-child, .contenido .grafico figcaption > span:last-child { flex: none; white-space: nowrap; overflow-wrap: normal; }
 .grafico-pista { margin: 6px 0 0; color: var(--texto-suave); font-size: 0.78rem; }
 .grafico-tabla { margin-top: 8px; }
 .grafico-tabla .tabla-envoltura { max-height: 260px; overflow-y: auto; }
