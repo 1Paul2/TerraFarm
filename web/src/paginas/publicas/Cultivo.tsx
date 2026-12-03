@@ -33,13 +33,16 @@ function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
   const cursosDelCultivo = (cursos.datos ?? []).filter((k) => k.cultivo_id === c.id || (k.plaga_id && c.plagas.includes(k.plaga_id)));
   const nombre = nombreCultivo(t, c.id, c.nombre);
   const num = (n: number) => n.toLocaleString(t.locale);
+  // Correccion - Poll: sin cuenta, el "Necesita cuenta" iba dentro del boton en letra casi blanca sobre verde claro (no
+  // se leia) y apretaba el texto del boton. Ahora el boton lleva el candado, como en las tarjetas de cultivo, y el aviso
+  // se lee en la ayuda de abajo.
   const sembrar = (
     <div className="cultivo-sembrar">
       <Link to={`/siembras/nueva?cultivo=${c.id}${zona ? `&zona=${zona}` : ''}`} className="boton">
         <Icono nombre="sembrar" tam={20} /> {tc.sembrar(nombre.toLowerCase())}
-        {!usuario && <small className="boton-nota"><Tx>{t.comun.pideEntrar}</Tx></small>}
+        {!usuario && <Icono nombre="candado" tam={16} />}
       </Link>
-      <p className="ayuda">{tc.sembrarAyuda}</p>
+      <p className="ayuda">{!usuario && <><Tx>{t.comun.pideEntrar}</Tx>. </>}{tc.sembrarAyuda}</p>
     </div>
   );
 
@@ -71,13 +74,18 @@ function Contenido({ c, zona }: { c: RegistroCultivo; zona: string | null }) {
           {!enZona && sembrar}
 
           <h2>{tc.cuando}</h2>
+          {/* Correccion - Poll: el calendario no marcaba en que mes estamos y habia que contar los meses para saber si
+              ya es buena epoca; ahora el mes actual lleva un borde y la etiqueta "Este mes". */}
           <div className="calendario" role="list">
             {t.meses.map((m, i) => {
               const si = c.meses_siembra.includes(i + 1);
+              const esteMes = i === new Date().getMonth();
               return (
-                <span key={m} role="listitem" className={si ? 'mes-si' : ''} aria-label={`${m}: ${si ? tc.buenaEpoca : tc.noRecomendado}`}>
+                <span key={m} role="listitem" className={[si ? 'mes-si' : '', esteMes ? 'mes-actual' : ''].join(' ').trim()}
+                  aria-label={`${m}: ${si ? tc.buenaEpoca : tc.noRecomendado}${esteMes ? ` (${tc.esteMes.toLowerCase()})` : ''}`}>
                   {m.slice(0, 3)}
                   {si && <span aria-hidden> <Icono nombre="marca" tam={16} /></span>}
+                  {esteMes && <small className="mes-actual-etiqueta" aria-hidden>{tc.esteMes}</small>}
                 </span>
               );
             })}

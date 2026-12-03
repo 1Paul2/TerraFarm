@@ -71,7 +71,7 @@ function Lluvia({ t, prob, mm }: { t: Textos; prob: number | null; mm?: number |
   return (
     <span className="pronostico-prob" title={t.tiempo.probLluvia(prob)}>
       {/* Correccion - Poll: en la fila de cada dia se leia "96% · 2 mm" sin decir que es lluvia; ahora dice "Lluvia". */}
-      <Icono nombre="gota" tam={12} /> {mm !== undefined && <span aria-hidden>{t.tiempo.lluviaCorta} </span>}{prob} %{milimetros}<span className="oculto"> {t.tiempo.probLluvia(prob)}</span>
+      <Icono nombre="gota" tam={12} /> {mm !== undefined && <span aria-hidden>{t.tiempo.lluviaCorta} </span>}{prob}{'\u00A0'}%{milimetros}<span className="oculto"> {t.tiempo.probLluvia(prob)}</span>
     </span>
   );
 }
@@ -204,14 +204,20 @@ export function TarjetaPronostico({ lat, lng, lugar, extra, detalle = false }: {
           <Icono nombre={iconoCielo(d.ahora.codigo, d.ahora.esDia)} tam={52} />
         </span>
         <div>
-          <p className="pronostico-temp">{grados(d.ahora.temp)}<span>C</span></p>
+          {/* Correccion - Poll: la temperatura grande decia "19°C" (pegado) y el resto de la app "19,5 °C"; ahora va
+              igual, con un espacio que no se corta entre el numero y "°C". */}
+          <p className="pronostico-temp">
+            {d.ahora.temp === null ? '—' : <>{Math.round(d.ahora.temp)}<span>{' '}°C</span></>}
+          </p>
           <p className="pronostico-cielo">{cielo}</p>
         </div>
         <ul className="pronostico-detalles">
           {hoy && <li><strong>{tt.maxMin(grados(hoy.max), grados(hoy.min))}</strong></li>}
           {d.ahora.sensacion !== null && <li>{tt.sensacion(Math.round(d.ahora.sensacion))}</li>}
-          {d.ahora.humedad !== null && <li>{tt.humedad(Math.round(d.ahora.humedad))}</li>}
-          {d.ahora.viento !== null && <li>{tt.viento(Math.round(d.ahora.viento))}</li>}
+          {/* Correccion - Poll: "Humedad 100 %" y "Viento 11 km/h" no decian si eso es mucho o poco; ahora llevan una
+              palabra al lado: "(muy húmedo)", "(suave)". */}
+          {d.ahora.humedad !== null && <li>{tt.humedad(Math.round(d.ahora.humedad))} ({tt.humedadNivel(Math.round(d.ahora.humedad))})</li>}
+          {d.ahora.viento !== null && <li>{tt.viento(Math.round(d.ahora.viento))} ({tt.vientoNivel(Math.round(d.ahora.viento))})</li>}
         </ul>
       </div>
 

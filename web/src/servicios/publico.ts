@@ -7,8 +7,8 @@ import { guardar, leer } from './almacen';
 import { datosDe, supa } from './cliente';
 
 const db = () => supa!;
-// Correccion - Poll: fecha de hoy en la hora del telefono (antes UTC; de noche daba la de manana).
-const hoy = () => new Date().toLocaleDateString('en-CA');
+// Correccion - Poll: habia cinco copias de la funcion que da la fecha de hoy; ahora todas usan la de utilidades.ts.
+import { hoy } from '../utilidades';
 const haceDias = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const prom = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);

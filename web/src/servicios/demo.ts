@@ -21,8 +21,8 @@ const CLAVE_SESION = 'tf-sesion';
 
 const base = (): BaseDemo => leer(CLAVE_BASE, BASE_INICIAL);
 const escribir = (b: BaseDemo) => guardar(CLAVE_BASE, b);
-// Correccion - Poll: fecha de hoy en la hora del telefono (antes UTC; de noche daba la de manana).
-const hoy = () => new Date().toLocaleDateString('en-CA');
+// Correccion - Poll: habia cinco copias de la funcion que da la fecha de hoy; ahora todas usan la de utilidades.ts.
+import { hoy } from '../utilidades';
 const esperar = <T,>(v: T): Promise<T> => new Promise((ok) => setTimeout(() => ok(v), 200));
 
 function sinClave({ clave: _c, ...u }: BaseDemo['usuarios'][number]): Usuario {

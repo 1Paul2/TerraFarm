@@ -2,6 +2,9 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerE
 import { useT } from '../contexto/PreferenciasContext';
 import { fecha } from '../utilidades';
 
+/** Cambia los guiones de una fecha por guiones que no se cortan al final de la línea. */
+const sinCorte = (texto: string) => texto.replace(/-/g, '‑');
+
 interface Punto {
   fecha: string;
   valor: number;
@@ -100,12 +103,14 @@ export default function GraficoLinea({ puntos, formato, etiqueta }: { puntos: Pu
           </div>
         )}
       </div>
+      {/* Correccion - Poll: en el celular las fechas de los extremos se partian en el guion ("15-10-" / "2026"); ahora
+          usan guiones que no se cortan, como la fecha de "Bajo 6 % desde el …". */}
       <figcaption>
-        <span>{fecha(puntos[0].fecha)}</span>
+        <span>{sinCorte(fecha(puntos[0].fecha))}</span>
         <span>
           {t.precios.min} {formato(min)} · {t.precios.max} {formato(max)}
         </span>
-        <span>{fecha(ultimo.fecha)}</span>
+        <span>{sinCorte(fecha(ultimo.fecha))}</span>
       </figcaption>
       <p className="grafico-pista">{t.grafico.pista}</p>
       <details className="plegable grafico-tabla">
