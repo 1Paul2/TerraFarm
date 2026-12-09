@@ -29,8 +29,8 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -87,7 +87,7 @@ jobs:
           ditto -c -k --keepParent Terraformes.app "$GITHUB_WORKSPACE/TerraFarm-simulador.zip"
 
       # Para probarla en una Mac: descomprimir y arrastrar Terraformes.app al simulador de Xcode.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: TerraFarm-simulador
           path: TerraFarm-simulador.zip

@@ -1,0 +1,19 @@
+# Dependabot: GitHub revisa una vez al mes si hay versiones nuevas y abre una PR con los cambios.
+# Los avisos de seguridad no esperan al mes: se proponen apenas se publican.
+# Las actualizaciones pequeñas van juntas en una sola PR; las de versión mayor, cada una aparte para probarla.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      acciones:
+        patterns: ['*']
