@@ -44,8 +44,8 @@ jobs:
       - name: Número de versión
         run: echo "TERRAFARM_VERSION=$((BASE_VERSION + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -59,12 +59,12 @@ jobs:
           VITE_ALGOLIA_APP_ID: ${{ secrets.VITE_ALGOLIA_APP_ID }}
           VITE_ALGOLIA_SEARCH_KEY: ${{ secrets.VITE_ALGOLIA_SEARCH_KEY }}
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
       # El repo no trae gradlew: se usa esta versión de Gradle (la misma de gradle-wrapper.properties).
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.11.1'
 
@@ -99,7 +99,7 @@ jobs:
         run: cp "android/app/build/outputs/apk/$APK" TerraFarm.apk
 
       # En los PR solo se comprueba que compila; el APK queda como artefacto para probarlo.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: TerraFarm-apk
           path: TerraFarm.apk
