@@ -6,7 +6,7 @@
 //   EARTHDATA_USERNAME + EARTHDATA_PASSWORD  → POST /login (token Bearer que vence en ~48 h). NECESARIOS.
 //   EARTHDATA_TOKEN → se prueba primero por si AppEEARS lo aceptara en el futuro; el 14-nov-2026
 //                     respondió 403 con un token válido de Earthdata, así que hoy no basta solo.
-import { esperar } from './http.ts'
+import { esperar, fetchConReintentos } from './http.ts'
 
 export const URL_APPEEARS = 'https://appeears.earthdatacloud.nasa.gov/api'
 
@@ -31,19 +31,21 @@ export async function obtenerToken(): Promise<string> {
   if (!usuario || !clave) {
     throw new Error('Faltan credenciales de NASA Earthdata: EARTHDATA_USERNAME y EARTHDATA_PASSWORD (o un EARTHDATA_TOKEN que AppEEARS acepte).')
   }
-  const r = await fetch(`${URL_APPEEARS}/login`, {
+  const r = await fetchConReintentos(`${URL_APPEEARS}/login`, () => ({
     method: 'POST',
     headers: { Authorization: `Basic ${Buffer.from(`${usuario}:${clave}`).toString('base64')}`, 'Content-Length': '0' },
-  })
+  }))
   if (!r.ok) throw new Error(`Login de AppEEARS falló (HTTP ${r.status}). Revisa usuario/contraseña y que la cuenta haya entrado una vez a AppEEARS.`)
   return (tokenEnMemoria = ((await r.json()) as { token: string }).token)
 }
 
+// Correccion - Poll: una caída de un momento (HTTP 502) cancelaba la carga de ECOSTRESS de toda la semana; ahora se
+// repite la consulta. Si AppEEARS alcanzó a crear la tarea antes del error, queda una repetida que no se usa.
 async function pedir(ruta: string, init: RequestInit = {}): Promise<Response> {
-  const r = await fetch(`${URL_APPEEARS}${ruta}`, {
+  const r = await fetchConReintentos(`${URL_APPEEARS}${ruta}`, async () => ({
     ...init,
     headers: { ...(init.headers ?? {}), Authorization: `Bearer ${await obtenerToken()}` },
-  })
+  }))
   if (!r.ok) throw new Error(`AppEEARS ${init.method ?? 'GET'} ${ruta}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`)
   return r
 }

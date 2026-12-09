@@ -17,6 +17,7 @@ import type { LluviaSatelite } from '@terraformes/compartido'
 import type { Argumentos } from '../comun/argumentos.ts'
 import { cargarDistritos } from '../comun/distritos.ts'
 import { ejecutarExtractor } from '../comun/ejecutar.ts'
+import { fetchConReintentos } from '../comun/http.ts'
 import { cantidadPuntos, puntosDentro, type Coordenada } from '../comun/puntos.ts'
 import { obtenerSupabase } from '../comun/supabase.ts'
 
@@ -69,10 +70,12 @@ export class SesionEarthdata {
   }
 
   /** GET de texto con la sesión (hasta 10 redirecciones). */
+  // Correccion - Poll: un 503 pasajero de la NASA cancelaba la carga del día; ahora cada paso se reintenta.
   async texto(direccion: string): Promise<string> {
     let url = new URL(direccion)
     for (let i = 0; i < 10; i++) {
-      const r = await fetch(url, { headers: this.cabeceras(url), redirect: 'manual', signal: AbortSignal.timeout(120_000) })
+      const destino = url
+      const r = await fetchConReintentos(destino, () => ({ headers: this.cabeceras(destino), redirect: 'manual', signal: AbortSignal.timeout(120_000) }))
       this.guardar(url, r)
       if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
         url = new URL(r.headers.get('location')!, url)
@@ -109,11 +112,14 @@ async function archivosDelMes(anio: string, mes: string): Promise<string[]> {
 export interface Rejilla { lon: number[]; lat: number[]; valores: number[][] }
 
 /**
- * Lee el texto que devuelve OPeNDAP (.ascii) para precipitation[0:0][LON][LAT]. Acepta los dos formatos de Hyrax:
+ * Lee el texto que devuelve OPeNDAP (.ascii) para precipitation[0:0][LON][LAT]. Acepta los formatos de Hyrax:
  *   "[0][5], 0.1, 0.2, …"  o  "precipitation.precipitation[0][5], 0.1, 0.2, …"   (una fila por longitud)
+ *   "precipitation.precipitation[precipitation.time=…][precipitation.lon=-85.55], 0.1, …"   (la longitud, no el índice)
  *   "precipitation.lon[37]" con los valores en la línea siguiente, o "precipitation.lon, -86.05, …" en la misma.
  * Si no vienen las coordenadas, se calculan de los índices de la rejilla (lon −179,95 + 0,1·i; lat −89,95 + 0,1·j).
  */
+// Correccion - Poll: Hyrax ahora identifica cada fila por su longitud y no por su número; no se reconocía ninguna
+// ("0 de 37 filas"). Si vuelve a cambiar, el error muestra el comienzo de la respuesta para saber qué llegó.
 export function leerAscii(texto: string): Rejilla {
   const lineas = texto.split(/\r?\n/)
   const numeros = (s: string) => s.split(',').map((v) => Number(v.trim())).filter((v) => !Number.isNaN(v))
@@ -123,6 +129,8 @@ export function leerAscii(texto: string): Rejilla {
     const l = lineas[i].trim()
     const fila = l.match(/^(?:[\w.]*precipitation)?\[0\]\[(\d+)\],\s*(.*)$/)
     if (fila) { valores[+fila[1]] = numeros(fila[2]); continue }
+    const porLon = l.match(/^(?:[\w.]*precipitation)?\[[\w.]*time=[^\]]*\]\[[\w.]*lon=(-?[\d.]+)\],\s*(.*)$/)
+    if (porLon) { valores[Math.round((Number(porLon[1]) + 179.95) / 0.1) - LON[0]] = numeros(porLon[2]); continue }
     for (const [nombre, fijar] of [['lon', (v: number[]) => { lon = v }], ['lat', (v: number[]) => { lat = v }]] as const) {
       const m = l.match(new RegExp(`^(?:precipitation\\.)?${nombre}(?:\\[\\d+\\])?\\s*(?:,\\s*(.*))?$`))
       if (m) fijar(m[1] ? numeros(m[1]) : numeros(lineas[i + 1] ?? ''))
@@ -130,7 +138,7 @@ export function leerAscii(texto: string): Rejilla {
   }
   const nLon = LON[1] - LON[0] + 1, nLat = LAT[1] - LAT[0] + 1
   if (valores.filter(Boolean).length !== nLon || valores.some((f) => f && f.length !== nLat)) {
-    throw new Error(`Respuesta de OPeNDAP sin la rejilla completa (${valores.filter(Boolean).length} de ${nLon} filas; ¿cambió el formato?)`)
+    throw new Error(`Respuesta de OPeNDAP sin la rejilla completa (${valores.filter(Boolean).length} de ${nLon} filas; ¿cambió el formato?). Empieza así: ${texto.slice(0, 300).replace(/\s+/g, ' ')}`)
   }
   if (lon.length !== nLon) lon = Array.from({ length: nLon }, (_, i) => Math.round((-179.95 + 0.1 * (LON[0] + i)) * 100) / 100)
   if (lat.length !== nLat) lat = Array.from({ length: nLat }, (_, j) => Math.round((-89.95 + 0.1 * (LAT[0] + j)) * 100) / 100)
