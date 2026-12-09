@@ -8,10 +8,11 @@
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #     → llave de firma del equipo: versión optimizada que se actualiza sin desinstalar, también con el aviso
 #     "Hay una versión nueva" de la app (android/app/src/main/java/cr/terrafarm/app/Actualizador.kt).
-#     Sin llave se firma con una de prueba: funciona, pero para actualizar hay que desinstalar la anterior.
+#     Sin llave se firma con una de prueba: queda como artefacto para probarlo, pero NO se publica, porque no se
+#     podría instalar encima de la app que ya tiene la gente.
 #
-# Junto al APK se publica version.json con el número de la corrida (el versionCode del APK): la app lo lee al
-# abrir y, si es mayor que el suyo, ofrece actualizar.
+# Junto al APK se publica version.json con su número de versión (versionCode): la app lo lee al abrir y, si es
+# mayor que el suyo, ofrece actualizar. El número es BASE_VERSION + el número de la corrida.
 name: App Android
 
 on:
@@ -29,11 +30,20 @@ concurrency:
 permissions:
   contents: write   # publicar el APK como versión del repo
 
+env:
+  # Correccion - Poll: las corridas volvieron a empezar en 1 al migrar el repositorio, pero la app ya iba por la
+  # versión 37. Esta base hace que las versiones sigan subiendo. No bajarla nunca.
+  BASE_VERSION: 100
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Un solo lugar calcula el número: lo usan Gradle (versionCode), las notas y version.json.
+      - name: Número de versión
+        run: echo "TERRAFARM_VERSION=$((BASE_VERSION + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -68,8 +78,9 @@ jobs:
             echo "TERRAFARM_KEYSTORE=$RUNNER_TEMP/terrafarm.jks" >> "$GITHUB_ENV"
             echo "tarea=assembleRelease" >> "$GITHUB_OUTPUT"
             echo "apk=release/app-release.apk" >> "$GITHUB_OUTPUT"
+            echo "firmado=si" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Sin ANDROID_KEYSTORE_BASE64: el APK se firma con una llave de prueba."
+            echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el APK se firma con una llave de prueba y no se publica."
             echo "tarea=assembleDebug" >> "$GITHUB_OUTPUT"
             echo "apk=debug/app-debug.apk" >> "$GITHUB_OUTPUT"
           fi
@@ -94,12 +105,13 @@ jobs:
           path: TerraFarm.apk
           retention-days: 14
 
+      # Correccion - Poll: sin la llave del equipo también se publicaba, y ese APK no se instala encima del anterior.
       - name: Publicar para descargar desde la página
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.llave.outputs.firmado == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTAS="App de TerraFarm para Android, versión 1.0.${GITHUB_RUN_NUMBER}, compilada de main (${GITHUB_SHA::7}). Descargue TerraFarm.apk en el teléfono y ábralo; Android pedirá permitir instalar apps de este origen. Quien ya la tiene recibe el aviso de actualizar dentro de la app."
+          NOTAS="App de TerraFarm para Android, versión 1.0.${TERRAFARM_VERSION}, compilada de main (${GITHUB_SHA::7}). Descargue TerraFarm.apk en el teléfono y ábralo; Android pedirá permitir instalar apps de este origen. Quien ya la tiene recibe el aviso de actualizar dentro de la app."
           if gh release view app-android >/dev/null 2>&1; then
             gh release edit app-android --notes "$NOTAS"
           else
@@ -109,5 +121,5 @@ jobs:
           # version.json va después del APK: la app solo avisa cuando el APK nuevo ya se puede bajar.
           # El número es el mismo versionCode que puso Gradle (android/app/build.gradle.kts).
           printf '{"versionCode": %s, "versionName": "1.0.%s", "commit": "%s"}\n' \
-            "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "${GITHUB_SHA::7}" > version.json
+            "$TERRAFARM_VERSION" "$TERRAFARM_VERSION" "${GITHUB_SHA::7}" > version.json
           gh release upload app-android version.json --clobber

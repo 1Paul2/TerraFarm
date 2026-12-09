@@ -35,12 +35,13 @@ El flujo `.github/workflows/android.yml` compila la web y el APK en GitHub (sus 
 de Android) cada vez que cambia `web/`, `android/` o `packages/compartido/`:
 
 - En un **PR** solo comprueba que compila y deja el APK como artefacto del flujo, para probarlo.
-- **Actualizar desde la app**: cada APK lleva el número de la corrida del flujo como versión, y junto a él se
-  publica `version.json`. Al abrir, la app lo revisa y, si hay uno más nuevo, muestra "Hay una versión nueva de
+- **Actualizar desde la app**: cada APK lleva como versión 100 + el número de la corrida del flujo (la base evita
+  que la numeración retroceda respecto al repositorio anterior, que llegó a la 37), y junto a él se publica
+  `version.json`. Al abrir, la app lo revisa y, si hay uno más nuevo, muestra "Hay una versión nueva de
   TerraFarm": baja el APK ahí mismo y abre el instalador de Android (que pide confirmar; la primera vez, también
   permitir instalar apps desde TerraFarm). Para que se instale encima sin perder datos, todos los APK deben ir
   firmados con la misma llave del equipo (secretos de abajo); si la firma no coincide, la app lo explica.
-- En **main** lo publica en la versión del repo `app-android`, siempre en la misma dirección:
+- En **main**, si está la llave de firma del equipo, lo publica en la versión del repo `app-android`, siempre en la misma dirección:
   `https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk`.
   La página de Inicio y el pie de página tienen el botón "Descargar para Android" con ese enlace (no se
   muestra en iPhone/iPad ni dentro de las apps).
@@ -51,7 +52,7 @@ Secretos opcionales del repo (Settings → Secrets and variables → Actions):
 | Secreto | Para qué |
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ALGOLIA_APP_ID`, `VITE_ALGOLIA_SEARCH_KEY` | Llaves públicas de la web: la app abre con datos reales. Sin ellas, en modo demo. |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Llave de firma del equipo: versión optimizada que se actualiza sin desinstalar. Sin ella se firma con una llave de prueba (para actualizar hay que desinstalar la anterior). |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Llave de firma del equipo: versión optimizada que se actualiza sin desinstalar. Sin ella se firma con una llave de prueba y no se publica: solo queda como artefacto. |
 
 Crear la llave una sola vez (guardarla bien: sin ella no se pueden publicar actualizaciones):
 `keytool -genkeypair -v -keystore terrafarm.jks -alias terrafarm -keyalg RSA -keysize 2048 -validity 10000`
