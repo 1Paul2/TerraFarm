@@ -28,15 +28,15 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` y `.claude/revision/
 
 ## 2. Tu propia revisión, de todo el proyecto
 
-- **Seguridad y privacidad (R-60 a R-63):** busca claves o secretos en `web/` (`Grep` de `service_role`,
+- **Seguridad y privacidad (R-60 a R-63):** busca claves o secretos en `website/` (`Grep` de `service_role`,
   `SECRET`, `password`, `token`), `dangerouslySetInnerHTML`, enlaces externos sin `rel="noreferrer"`, mensajes de
-  error que muestran detalles internos. Revisa las políticas de RLS en `supabase/migrations/` para las tablas con
+  error que muestran detalles internos. Revisa las políticas de RLS en `backend/supabase/migrations/` para las tablas con
   datos de personas (fincas, siembras, reportes, perfiles): que cada quien vea solo lo suyo.
 - **Código o datos a la vista:** `undefined`, `NaN`, claves de traducción, textos en inglés dentro del español
-  (compara las claves de `web/src/idiomas/es.ts` y `en.ts`).
-- **Flexibilidad:** sin señal (service worker, `web/public/sw.js` o similar), sin datos de un tema, primer uso sin
+  (compara las claves de `website/src/idiomas/es.ts` y `en.ts`).
+- **Flexibilidad:** sin señal (service worker, `website/public/sw.js` o similar), sin datos de un tema, primer uso sin
   fincas, cuenta nueva, inglés, tema oscuro, letra grande del sistema.
-- **Rendimiento:** imágenes muy pesadas en `web/public/`, páginas que cargan todo de una vez.
+- **Rendimiento:** imágenes muy pesadas en `website/public/`, páginas que cargan todo de una vez.
 - **Consistencia:** decimales, fechas, unidades, nombres de secciones, tono (usted), íconos.
 
 ## 3. Reglas nuevas

@@ -36,12 +36,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --test extractores/test/capacitacion-ina.test.ts extractores/test/temas-6-y-8.test.ts
+      - run: node --test backend/extractores/test/capacitacion-ina.test.ts backend/extractores/test/temas-6-y-8.test.ts
       - name: Cursos de la página del INA
         run: npm run extraer -- capacitacion-ina-web
       - name: Cargar CSV revisado del INA
         if: ${{ !cancelled() }}
-        run: npm run extraer -- capacitacion-ina --archivo=../docs/capacitacion/plantilla.csv
+        run: npm run extraer -- capacitacion-ina --archivo=../../docs/capacitacion/plantilla.csv
 
   extraer:
     if: github.event.schedule == '0 10 * * 1' || github.event_name == 'workflow_dispatch'

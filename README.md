@@ -9,7 +9,7 @@
 
 > *From Earth observations to practical decisions for healthier soils, more resilient farms, and better-informed growers.*
 
-**About the name:** the product is called **TerraFarm**. The team is called **Terraformers**. Older technical files, folders and package names still use the earlier working name **Terraformes** (for example `@terraformes/web` or the `ios/Terraformes` project). They all refer to the same project.
+**About the name:** the product is called **TerraFarm**. The team is called **Terraformers**. Older technical files, folders and package names still use the earlier working name **Terraformes** (for example `@terraformes/web` or the `app-iphone/Terraformes` project). They all refer to the same project.
 
 ---
 
@@ -59,8 +59,8 @@ The initial geographic focus is **Costa Rica**. TerraFarm combines NASA Earth-ob
 TerraFarm is available in three ways, all showing the same screens and data:
 
 - **Web application** (a Progressive Web App) that works on desktop and mobile browsers and keeps working with a weak signal.
-- **Android app** (`android/`, Kotlin + Jetpack Compose). It packages the web app with native Material 3 tabs, works without internet, and is built automatically by GitHub Actions. The APK can be downloaded from the web ("Download the app" button) or directly: [TerraFarm.apk](https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk). It is **not on Google Play**.
-- **iOS app** (`ios/`, SwiftUI + WebKit), with native tabs. GitHub Actions builds it in the cloud (no Mac needed), but it is **not yet on TestFlight or the App Store** (steps in `ios/README.md`).
+- **Android app** (`app-android/`, Kotlin + Jetpack Compose). It packages the web app with native Material 3 tabs, works without internet, and is built automatically by GitHub Actions. The APK can be downloaded from the web ("Download the app" button) or directly: [TerraFarm.apk](https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk). It is **not on Google Play**.
+- **iOS app** (`app-iphone/`, SwiftUI + WebKit), with native tabs. GitHub Actions builds it in the cloud (no Mac needed), but it is **not yet on TestFlight or the App Store** (steps in `app-iphone/README.md`).
 
 A **28-second demo video** for the judges is produced in code with Remotion (`video/`).
 
@@ -118,14 +118,14 @@ Legumes such as beans return nitrogen to the soil. Repeating the same family (po
 | Stage | What was done | Evidence in this repository |
 |---|---|---|
 | Research | NASA and Costa Rican sources, crop requirements, risks and markets were catalogued and checked against their access rules (`robots.txt`, licenses, quotas). | `docs/fuentes.md`, `docs/fenomenos-naturales.md`, `docs/temas-2-y-10.md` |
-| Architecture | npm monorepo: React/Vite/TypeScript web, shared Zod schemas, Node.js extractors, SQL migrations, GitHub Actions. | `web/`, `packages/compartido/`, `extractores/`, `supabase/`, `.github/workflows/` |
-| Interface | Navigation, district map, crop catalog, prices, alerts, courses, farm management, drone scan, admin panel, settings, ES/EN, two themes, offline support. | `web/src/paginas/`, `web/src/componentes/` |
-| Real database | Supabase (PostgreSQL) with accounts, farms, plantings, notes, pest reports, drone flights and all the extracted public data, protected by row-level security. | `supabase/migrations/001…014`, applied automatically by `migraciones.yml` |
+| Architecture | npm monorepo: React/Vite/TypeScript web, shared Zod schemas, Node.js extractors, SQL migrations, GitHub Actions. | `website/`, `api/`, `backend/extractores/`, `backend/supabase/`, `.github/workflows/` |
+| Interface | Navigation, district map, crop catalog, prices, alerts, courses, farm management, drone scan, admin panel, settings, ES/EN, two themes, offline support. | `website/src/paginas/`, `website/src/componentes/` |
+| Real database | Supabase (PostgreSQL) with accounts, farms, plantings, notes, pest reports, drone flights and all the extracted public data, protected by row-level security. | `backend/supabase/migrations/001…014`, applied automatically by `migraciones.yml` |
 | Real data loaded | Climate, temperature, soil moisture, water balance, soils, terrain, heat waves, hazards, crop requirements, FAO suitability, wholesale prices, IMN forecasts and INA courses for all 492 districts. | Row counts in [The database today](#the-database-today) |
-| Recommendation engine | Rotation rules, crop suitability scoring per district and per crop, sowing month. | `extractores/src/cultivos/catalogo.ts`, `extractores/src/aptitud/calcular.ts` |
-| Tests | 100 automated tests for the extractors (no internet needed). | `extractores/test/` |
+| Recommendation engine | Rotation rules, crop suitability scoring per district and per crop, sowing month. | `backend/extractores/src/cultivos/catalogo.ts`, `backend/extractores/src/aptitud/calcular.ts` |
+| Tests | 100 automated tests for the extractors (no internet needed). | `backend/extractores/test/` |
 | Deployment | Public site on GitHub Pages, published automatically on every change to `main` (or by hand with `npm run deploy`). | `.github/workflows/deploy-pages.yml` → branch `gh-pages` |
-| Mobile apps | Native Android shell (APK built and published by GitHub Actions) and native iOS shell. | `android/`, `ios/`, `.github/workflows/android.yml`, `.github/workflows/ios.yml` |
+| Mobile apps | Native Android shell (APK built and published by GitHub Actions) and native iOS shell. | `app-android/`, `app-iphone/`, `.github/workflows/android.yml`, `.github/workflows/ios.yml` |
 | Demo video | 28-second video: map zoom, drone scan, real app footage, storm alert, globe; subtitles and an "AI-assisted" watermark. | `video/`, `docs/video/guion.md` |
 | Next stage | Agronomic validation, maize/rice/coffee prices, NDVI, census, real users. | [Next steps](#development-status-and-next-steps) |
 
@@ -184,8 +184,8 @@ The public screens work **without an account**. An account is requested only whe
 ### Things that work everywhere
 
 - **Offline / weak signal:** a service worker keeps what was already consulted; a banner shows whether there is a signal; pest reports made offline are queued and sent later.
-- **Two languages:** every text exists in Spanish and English (`web/src/idiomas/es.ts`, `en.ts`).
-- **Two themes:** light "field" theme (forest green background) and dark blue theme (`web/src/temas/`).
+- **Two languages:** every text exists in Spanish and English (`website/src/idiomas/es.ts`, `en.ts`).
+- **Two themes:** light "field" theme (forest green background) and dark blue theme (`website/src/temas/`).
 - **Full width:** layouts use the whole screen on computers and switch to large, touch-friendly controls on phones, with a bottom tab bar.
 - **"Back" button** inside every page.
 - **Photo credits:** every crop, pest, alert and background photo is from Wikimedia Commons under a free license (CC0, public domain, CC BY or CC BY-SA), and its author and license are shown under the photo.
@@ -219,7 +219,7 @@ The farmer sees: ranking, level, sowing month, price, and "Why this score?"
 The planting is recorded, followed with notes, closed with a result → better history for next time
 ```
 
-### Suitability score (`extractores/src/aptitud/calcular.ts`)
+### Suitability score (`backend/extractores/src/aptitud/calcular.ts`)
 
 The score is calculated for **every district × every crop (492 × 13 = 6,396 combinations)** each week. It does not call any API: it crosses data already stored by the other extractors.
 
@@ -247,7 +247,7 @@ The score is calculated for **every district × every crop (492 × 13 = 6,396 co
 
 A first version that used FAO ranges alone put coffee in the hot lowlands of Upala. That is why local MAG/INTA optimal ranges are used for the optimum.
 
-### Rotation rules (`extractores/src/cultivos/catalogo.ts`)
+### Rotation rules (`backend/extractores/src/cultivos/catalogo.ts`)
 
 The 169 crop pairs (13 × 13) are generated from explicit rules, not written by hand, so they are consistent:
 
@@ -263,7 +263,7 @@ The 169 crop pairs (13 × 13) are generated from explicit rules, not written by 
 
 Result: 31 recommended pairs, 29 prohibited pairs, the rest neutral.
 
-### Natural hazards per district (`extractores/src/riesgos/estimar-amenazas.ts`)
+### Natural hazards per district (`backend/extractores/src/riesgos/estimar-amenazas.ts`)
 
 The CNE publishes its hazard maps only as PDF files per canton, which cannot be read automatically. Until someone reviews them by hand, TerraFarm estimates hazards with transparent rules. Every row says where it comes from and starts with `estimado:`.
 
@@ -274,7 +274,7 @@ The CNE publishes its hazard maps only as PDF files per canton, which cannot be 
 | Drought | Months with normal rainfall below 50 mm (NASA POWER): ≥ 6 very high, 4–5 high, 2–3 medium, 1 low | 304 |
 | Flood | Low and flat areas: < 50 m and < 4 % slope high, < 150 m and < 6 % medium | 45 |
 
-The estimates are stored in `extractores/datos/riesgos/amenazas.csv` so that a reviewer can correct any row and load it again.
+The estimates are stored in `backend/extractores/datos/riesgos/amenazas.csv` so that a reviewer can correct any row and load it again.
 
 ---
 
@@ -363,7 +363,7 @@ Supabase (PostgreSQL), project in the US West region. Counts as of **November 15
 | `vuelos_dron` | Drone flights with the plot grid |
 | Views `siembras_zona`, `resultados_zona` | **Anonymous** totals per district (what neighbours plant and how it went), with no personal data |
 
-All migrations live in `supabase/migrations/` (001 → 014). They are applied automatically by GitHub Actions with a runner that records each file's hash, applies each file in its own transaction and skips files already applied.
+All migrations live in `backend/supabase/migrations/` (001 → 014). They are applied automatically by GitHub Actions with a runner that records each file's hash, applies each file in its own transaction and skips files already applied.
 
 ---
 
@@ -373,7 +373,9 @@ TerraFarm is an **npm monorepo**:
 
 ```text
 TerraFarm/
-├── web/                     Web app (React 18 + TypeScript + Vite 6, HashRouter, PWA)
+├── app-android/             Android app (Kotlin + Jetpack Compose + WebView) that packages the web app
+├── app-iphone/              iPhone app (SwiftUI + WKWebView) that packages the web app
+├── website/                 Web app (React 18 + TypeScript + Vite 6, HashRouter, PWA)
 │   ├── src/paginas/         Screens: publicas/, privadas/, auth/, admin/
 │   ├── src/componentes/     Layout, cards, charts, map, 3D farm view, settings menu…
 │   ├── src/servicios/       Data access: Supabase client, public data, auth, demo mode
@@ -381,35 +383,35 @@ TerraFarm/
 │   ├── src/idiomas/         es.ts and en.ts (every text in both languages)
 │   ├── src/temas/           crema.css (light field theme) and azul.css (dark theme)
 │   ├── src/fotos/           Photo credits (author, license, link)
-│   └── public/              Photos, district maps, service worker, manifest, icons
-├── packages/compartido/     Shared Zod schemas = the contract between extractors and database
-├── extractores/             Node.js (≥ 22.18) TypeScript extractors, one command per data source
-│   ├── src/                 clima/, humedad/, agua/, riesgos/, precios/, cultivos/, aptitud/, cargas-unicas/, comun/
-│   ├── datos/               Hand-reviewed inputs (hazards CSV, IMN/CNE templates)
-│   └── test/                100 offline tests
-├── supabase/                SQL migrations, migration runner, demo data loader
-├── android/                 Native Android shell (Kotlin + Jetpack Compose + WebView) that packages the web app
-├── ios/                     Native iOS shell (SwiftUI + WKWebView) that packages the web app
-├── video/                   Remotion project of the 28-second demo video (scenes, music, subtitles)
+│   ├── public/              Photos, district maps, service worker, manifest, icons
+│   └── test/                Offline tests of the web logic
+├── api/                     Data contract: shared Zod schemas of every public table (Supabase serves the API)
+├── backend/
+│   ├── extractores/         Node.js (≥ 22.18) TypeScript extractors, one command per data source
+│   │   ├── src/             clima/, humedad/, agua/, riesgos/, precios/, cultivos/, aptitud/, cargas-unicas/, comun/
+│   │   ├── datos/           Hand-reviewed inputs (hazards CSV, IMN/CNE templates)
+│   │   └── test/            Offline tests
+│   └── supabase/            SQL migrations, migration runner, demo data loader
 ├── docs/                    Technical documentation per topic
-└── .github/workflows/       Migrations, daily / weekly / one-time extractions, Pages deployment
+├── video/                   Remotion project of the 28-second demo video (scenes, music, subtitles)
+└── .github/workflows/       Tests, app builds, migrations, data extractions, Pages deployment
 ```
 
 | Layer | Technology | Notes |
 |---|---|---|
 | Interface | React 18, TypeScript, Vite 6, React Router (hash), CSS with theme tokens, inline SVG icons | Works as a PWA; no UI framework; charts and the 3D farm view are hand-written SVG |
 | Data access | `@supabase/supabase-js` with the **public anon key only** | No own server is needed: the database decides what each user may read or write (row-level security) |
-| Demo mode | `web/src/servicios/demo.ts` | If the web is built without the Supabase keys, it runs with sample data stored in the browser, with the same screens |
-| Shared contract | Zod schemas in `packages/compartido` | One schema per table; every extractor batch is validated before saving |
+| Demo mode | `website/src/servicios/demo.ts` | If the web is built without the Supabase keys, it runs with sample data stored in the browser, with the same screens |
+| Shared contract | Zod schemas in `api` | One schema per table; every extractor batch is validated before saving |
 | Extractors | Node.js 22+ running TypeScript directly, `@turf/turf` for polygons, `geotiff` for FAO rasters, headless Chrome + `pdftotext` for PIMA | One command per source: `npm run extraer -- <name>` |
 | Database & auth | Supabase (PostgreSQL, Auth, RLS) | 14 migrations, roles farmer / technician / admin |
 | Automation | GitHub Actions | Migrations on push, daily and weekly extractions, manual one-time loads |
 | Hosting | GitHub Pages (branch `gh-pages`) | `deploy-pages.yml` on every push to `main`; `npm run deploy` by hand |
 | Android | Kotlin, Jetpack Compose, Material 3, WebView | One web view per tab with the packaged web; same language/theme bridge as iOS; location permission, photo picker and Back button; APK built by GitHub Actions |
-| iOS | SwiftUI + WebKit | One web view per tab, shared session; `ios/preparar-web.sh` copies the built web into the app |
+| iOS | SwiftUI + WebKit | One web view per tab, shared session; `app-iphone/preparar-web.sh` copies the built web into the app |
 | Demo video | Remotion (React video), Node scripts for audio and voice cleanup | `npm run render` inside `video/` produces `out/terrafarm-demo.mp4` |
 
-**Extractor commands available** (`extractores/src/main.ts`):
+**Extractor commands available** (`backend/extractores/src/main.ts`):
 `distritos`, `clima`, `clima-historico`, `lluvia-imerg`, `humedad-open-meteo`, `humedad-power`, `agua-open-meteo`, `agua-ecostress`, `agua-historica`, `temperatura-power`, `temperatura-historica`, `temperatura-comparar`, `olas-calor`, `imn-subestacional`, `cne`, `imn`, `amenazas-estimar`, `amenazas`, `soilgrids`, `ecocrop`, `gaez`, `areas-protegidas`, `censo`, `capacidad-uso`, `precios-pima`, `cultivos`, `terreno`, `aptitud`, `capacitacion-ina-web`, `capacitacion-ina`.
 
 ---
@@ -418,7 +420,7 @@ TerraFarm/
 
 | Workflow | When (Costa Rica time) | What it runs |
 |---|---|---|
-| `migraciones.yml` | On every push that changes `supabase/migrations/` | Applies new SQL migrations |
+| `migraciones.yml` | On every push that changes `backend/supabase/migrations/` | Applies new SQL migrations |
 | `diario.yml` | Every 3 hours, only when there is new data | A first job checks in Supabase how up to date each topic is and runs only what is missing: Open-Meteo climate and water balance, Open-Meteo soil moisture (never in the same hour as climate, to respect the API's hourly limit), PIMA-CENADA prices on weekdays until today's bulletin arrives (and then the suitability score), and the IMN subseasonal forecast once a day |
 | `semanal.yml` | Mondays 02:00 | INA courses |
 | `semanal.yml` | Mondays 04:00 | NASA POWER soil moisture and temperature, heat waves, ECOSTRESS, and finally the **suitability score** |
@@ -625,11 +627,11 @@ A simple before/after change alone cannot prove that TerraFarm caused it.
 npm install                 # install every workspace
 cp .env.example .env        # fill in the keys you have (optional: without them the web runs in demo mode)
 npm run dev                 # web at http://localhost:5173  (routes like /#/sembrar)
-npm run build               # type check + production build into web/dist/
+npm run build               # type check + production build into website/dist/
 npm run preview             # serve the production build locally
 npm run test:extractores    # offline tests of the data extractors
 npm run test:web            # offline tests of the web logic (rotation, sowing season, dates)
-npm run deploy              # build and publish web/dist to gh-pages by hand (GitHub Actions also does it on every push to main)
+npm run deploy              # build and publish website/dist to gh-pages by hand (GitHub Actions also does it on every push to main)
 ```
 
 **Running an extractor:**
@@ -656,11 +658,11 @@ Recommended order for a fresh database:
 
 Never put a private key in a `VITE_*` variable: everything with that prefix ends up inside the public site.
 
-**Demo account (farmer):** `agricultor@demo.cr` / `demo1234`, with sample farms, plantings, notes, reports and drone flights. It can be loaded with `node --env-file=.env supabase/demo/cargar-demo.mjs`.
+**Demo account (farmer):** `agricultor@demo.cr` / `demo1234`, with sample farms, plantings, notes, reports and drone flights. It can be loaded with `node --env-file=.env backend/supabase/demo/cargar-demo.mjs`.
 
-**Android app:** run `android/preparar-web.sh` to copy the built web into the app, then build with Android Studio or Gradle (details in `android/README.md`).
+**Android app:** run `app-android/preparar-web.sh` to copy the built web into the app, then build with Android Studio or Gradle (details in `app-android/README.md`).
 
-**iOS app:** run `ios/preparar-web.sh` to copy the built web into the app, then open `ios/Terraformes.xcodeproj` in Xcode (details and TestFlight steps in `ios/README.md`).
+**iOS app:** run `app-iphone/preparar-web.sh` to copy the built web into the app, then open `app-iphone/Terraformes.xcodeproj` in Xcode (details and TestFlight steps in `app-iphone/README.md`).
 
 **Demo video:** `cd video && npm install && npm run dev` opens Remotion Studio; `npm run render` produces the MP4 (script and timing in `docs/video/guion.md`).
 

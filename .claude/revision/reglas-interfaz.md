@@ -86,7 +86,7 @@ Saben mucho de su cultivo, pero no de satélites, índices ni estadística.
 - Severidad: crítica | alta | media | baja
 - Tipo: error | ambiguo | responsive | accesibilidad | seguridad | datos | consistencia
 - Regla: R-xx
-- Dónde: #/ruta, ancho 360 px, tema claro · web/src/archivo.tsx:línea
+- Dónde: #/ruta, ancho 360 px, tema claro · website/src/archivo.tsx:línea
 - Qué ve el agricultor: lo que aparece en pantalla, con el texto exacto entre comillas
 - Por qué confunde o falla: en una o dos frases
 - Propuesta: el texto nuevo exacto o el cambio concreto
@@ -104,6 +104,6 @@ Saben mucho de su cultivo, pero no de satélites, índices ni estadística.
 1. Leer estas reglas.
 2. Mirar las páginas con `node .claude/herramientas/capturar.mjs --rutas=… [--entrar]` (la web debe estar en modo
    demo en el puerto 5199). Abrir los `.png` con Read y leer `reporte.json` y los `.txt`.
-3. Leer el código de las páginas y de los textos (`web/src/idiomas/es.ts` y `en.ts`) para encontrar la causa y
+3. Leer el código de las páginas y de los textos (`website/src/idiomas/es.ts` y `en.ts`) para encontrar la causa y
    los casos que no se ven en la demo (sin datos, error de red, sin cuenta, valores extremos, en inglés).
 4. Reportar solo lo comprobado. Si algo es una duda, decirlo como duda. **No cambiar archivos.**

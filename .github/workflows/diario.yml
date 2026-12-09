@@ -1,7 +1,7 @@
 # Extractores DIARIOS → Supabase, solo cuando hay datos nuevos.
 #
 # Cada 3 horas, el trabajo "revisar" mira en Supabase qué tan al día está cada tema
-# (extractores/src/comun/novedades.ts) y solo corren los extractores que tienen algo nuevo que traer; si todo
+# (backend/extractores/src/comun/novedades.ts) y solo corren los extractores que tienen algo nuevo que traer; si todo
 # está al día, no se llama a ninguna fuente. Si GitHub atrasa o se salta una corrida (le pasa a la hora en
 # punto, cuando tiene mucha carga), la siguiente revisión lo recoge. Cada corrida deja en su resumen una tabla
 # con qué se bajó y por qué.

@@ -28,10 +28,10 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md`, en especial las reg
    - tarjetas de una misma fila con alturas muy distintas, botones que no se alinean;
    - imágenes deformadas o cortadas en la parte importante;
    - gráficos, tablas y mapas que no se pueden usar con el dedo.
-4. Busca en `web/src/estilos.css` la regla que causa cada problema (selector y línea) y propone el arreglo de CSS
+4. Busca en `website/src/estilos.css` la regla que causa cada problema (selector y línea) y propone el arreglo de CSS
    concreto. Ojo: hay reglas que se pisan más abajo en el archivo (por ejemplo, el bloque "Layout amplio y
    superficies planas" cambia los radios); revisa cuál gana.
-5. La app de Android es la misma web dentro de un WebView (`android/`), con `data-nativo` en la raíz: ahí no hay
+5. La app de Android es la misma web dentro de un WebView (`app-android/`), con `data-nativo` en la raíz: ahí no hay
    menú de abajo de la web ni botón flotante. Tenlo en cuenta al proponer.
 
 ## Qué entregas

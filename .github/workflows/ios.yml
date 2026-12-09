@@ -1,7 +1,7 @@
 # App de iPhone: compila la web y la app en una Mac de GitHub (nadie del equipo necesita una Mac).
 # Por ahora sin firma, porque todavía no hay cuenta de Apple Developer: comprueba que la app compila y
 # deja la versión para el simulador como artefacto. La subida a TestFlight se agrega cuando exista la
-# cuenta (ver ios/README.md).
+# cuenta (ver app-iphone/README.md).
 #
 # Secretos opcionales (Settings > Secrets and variables > Actions):
 #   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_ALGOLIA_APP_ID, VITE_ALGOLIA_SEARCH_KEY
@@ -11,9 +11,9 @@ name: App iPhone
 on:
   push:
     branches: [dev]
-    paths: ['ios/**', 'web/**', 'packages/compartido/**', 'package-lock.json', '.github/workflows/ios.yml']
+    paths: ['app-iphone/**', 'website/**', 'api/**', 'package-lock.json', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['ios/**', 'web/**', 'packages/compartido/**', 'package-lock.json', '.github/workflows/ios.yml']
+    paths: ['app-iphone/**', 'website/**', 'api/**', 'package-lock.json', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 concurrency:
@@ -44,12 +44,12 @@ jobs:
           VITE_ALGOLIA_APP_ID: ${{ secrets.VITE_ALGOLIA_APP_ID }}
           VITE_ALGOLIA_SEARCH_KEY: ${{ secrets.VITE_ALGOLIA_SEARCH_KEY }}
 
-      # Lo mismo que ios/preparar-web.sh, sin volver a compilar la web.
-      - name: Copiar la web a ios/Web
+      # Lo mismo que app-iphone/preparar-web.sh, sin volver a compilar la web.
+      - name: Copiar la web a app-iphone/Web
         run: |
-          rm -rf ios/Web
-          cp -R web/dist ios/Web
-          find ios/Web -name '.*' -prune -exec rm -rf {} +
+          rm -rf app-iphone/Web
+          cp -R website/dist app-iphone/Web
+          find app-iphone/Web -name '.*' -prune -exec rm -rf {} +
 
       - name: Versión de Xcode
         run: xcodebuild -version
@@ -58,7 +58,7 @@ jobs:
         run: |
           LOG="$RUNNER_TEMP/xcodebuild.log"
           if ! xcodebuild build \
-              -project ios/Terraformes.xcodeproj \
+              -project app-iphone/Terraformes.xcodeproj \
               -scheme Terraformes \
               -configuration Release \
               -destination 'generic/platform=iOS Simulator' \

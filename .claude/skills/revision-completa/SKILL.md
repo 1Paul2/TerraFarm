@@ -27,7 +27,7 @@ Herramienta de capturas: `.claude/herramientas/capturar.mjs`.
    su jefe y el supremo). Sin parte: todo.
 2. Levantar la web en **modo demo** en el puerto 5199, en segundo plano, si no responde ya
    (`curl -s -o /dev/null -w "%{http_code}" http://localhost:5199/`):
-   `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -w web -- --port 5199 --strictPort`
+   `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -w website -- --port 5199 --strictPort`
 3. Probar la herramienta una vez: `node .claude/herramientas/capturar.mjs --rutas=precios --anchos=390`.
 
 ## 1. Empleados, especialista e investigador (en paralelo)

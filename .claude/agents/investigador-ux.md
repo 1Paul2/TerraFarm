@@ -10,7 +10,7 @@ lo traes como propuestas concretas. No cambias archivos.
 
 Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (para no proponer lo que ya está) y
 `.claude/revision/propuestas.md` (para no repetir propuestas pendientes). Mira por encima la web con
-`web/src/idiomas/es.ts` y las páginas de `web/src/paginas/` para saber qué tiene TerraFarm.
+`website/src/idiomas/es.ts` y las páginas de `website/src/paginas/` para saber qué tiene TerraFarm.
 
 ## Dónde buscar
 

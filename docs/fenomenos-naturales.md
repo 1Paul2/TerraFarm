@@ -11,7 +11,7 @@ Revisión del 14-nov-2026 (robots.txt y acceso real):
 | CNE · alertas | Boletín revisado a mano (`cne`) | Su `robots.txt` permite el acceso general, pero un bloqueo antibots (Cloudflare) devuelve 403 a consultas automáticas. **No se evade**: carga manual |
 | CNE · amenazas por distrito | Plantilla CSV revisada (`amenazas`) | Solo se publican mapas en PDF por cantón |
 
-### Pronóstico subestacional automático (`extractores/src/riesgos/imn-subestacional.ts`)
+### Pronóstico subestacional automático (`backend/extractores/src/riesgos/imn-subestacional.ts`)
 
 Una consulta diaria a la página. Guarda en `alertas` una fila por el periodo completo y una por cada semana:
 `fuente='imn'`, `tipo='pronostico_subestacional'`, `nivel=null` (el IMN no asigna color a un pronóstico),
@@ -57,13 +57,13 @@ Requiere Node 22.18+ (el workflow usa 24). Ejecutar desde la raíz del repositor
 
 ```powershell
 npm ci
-node --test extractores/test/riesgos.test.ts
+node --test backend/extractores/test/riesgos.test.ts
 npm run extraer -- cne --simulacion --archivo=test/fixtures/riesgos-cne.json --distritos-archivo=test/fixtures/distritos-muestra.json --distritos=CR10101,CR30110,CR50501
 npm run extraer -- imn --simulacion --archivo=test/fixtures/riesgos-imn.json --distritos-archivo=test/fixtures/distritos-muestra.json --distritos=CR10101,CR30110,CR50501
 npm run extraer -- amenazas --simulacion --archivo=test/fixtures/riesgos-amenazas.csv --distritos-archivo=test/fixtures/distritos-muestra.json --distritos=CR10101,CR30110,CR50501
 ```
 
-Las rutas de --archivo, --regiones-archivo y --distritos-archivo son relativas a extractores/ cuando se usa npm run extraer. Las muestras aparecen en extractores/salida/. **Son datos ficticios para probar código, no valores oficiales ni recomendaciones.** El JSON tiene prueba:true y el CSV fuente PRUEBA:; ambos se bloquean en carga real. La simulación no escribe en Supabase, ni siquiera en extracciones.
+Las rutas de --archivo, --regiones-archivo y --distritos-archivo son relativas a backend/extractores/ cuando se usa npm run extraer. Las muestras aparecen en backend/extractores/salida/. **Son datos ficticios para probar código, no valores oficiales ni recomendaciones.** El JSON tiene prueba:true y el CSV fuente PRUEBA:; ambos se bloquean en carga real. La simulación no escribe en Supabase, ni siquiera en extracciones.
 
 ## Preparar boletines reales
 
@@ -121,7 +121,7 @@ npm run extraer -- imn
 npm run extraer -- amenazas --archivo=datos/riesgos/amenazas.csv
 ```
 
-main.ts registra imn-subestacional → extraerImnSubestacional (automático), cne → extraerCNE, imn → extraerIMN y amenazas → cargarAmenazas. diario.yml tiene el job `imn-subestacional` (una vez al día, cuando la revisión de datos nuevos lo pide) y un job independiente con matriz cne/imn para los boletines revisados. Se habilita con la variable de repositorio RIESGOS_REVISADOS_HABILITADOS=true cuando los boletines revisados estén versionados en extractores/datos/riesgos/. El job corre una vez al día, junto con el pronóstico del IMN; no actualiza los boletines por sí solo. unica-vez.yml agrega amenazas a las opciones manuales; opciones puede contener --archivo=datos/riesgos/amenazas.csv.
+main.ts registra imn-subestacional → extraerImnSubestacional (automático), cne → extraerCNE, imn → extraerIMN y amenazas → cargarAmenazas. diario.yml tiene el job `imn-subestacional` (una vez al día, cuando la revisión de datos nuevos lo pide) y un job independiente con matriz cne/imn para los boletines revisados. Se habilita con la variable de repositorio RIESGOS_REVISADOS_HABILITADOS=true cuando los boletines revisados estén versionados en backend/extractores/datos/riesgos/. El job corre una vez al día, junto con el pronóstico del IMN; no actualiza los boletines por sí solo. unica-vez.yml agrega amenazas a las opciones manuales; opciones puede contener --archivo=datos/riesgos/amenazas.csv.
 
 ## Límites de verificación
 
