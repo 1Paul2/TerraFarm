@@ -40,6 +40,18 @@ npm run extraer -- aptitud           # resultado: cruza todo lo anterior
 | Cada cuándo | Semanal (`semanal.yml`, antes de la aptitud): baja las 6 listas más recientes. Para cargar el historial: `npm run extraer -- precios-cnp --desde=2026-01-01` |
 | Cultivos | Frijol (negro, rojo, blanco), papa, cebolla, chile, tomate, zanahoria, repollo, culantro, yuca y piña. El frijol tierno (vaina verde) no se enlaza con el frijol del catálogo |
 
+**Carga desde una computadora.** Desde el 30 de noviembre de 2026 el portal del CNP responde 403 a los servidores de
+GitHub Actions, pero contesta con normalidad a una conexión de Costa Rica. El bloqueo no se evade. Mientras siga, una
+persona del equipo corre esto una vez por semana, con `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`:
+
+```bash
+npm run extraer -- precios-cnp --simulacion   # prueba: no guarda nada
+npm run extraer -- precios-cnp                # guarda los precios
+npm run extraer -- aptitud                    # recalcula la nota de mercado con los precios nuevos
+```
+
+Correrlo varias veces no duplica datos. La pestaña CNP de Precios muestra la fecha del último dato y avisa si ya es viejo.
+
 **Todavía sin precio: maíz, arroz y café.** El maíz solo sale en el boletín de granos básicos del CNP, que desde setiembre de 2026 se publica solo en PDF (los CSV de esa carpeta son la hoja de trabajo del técnico, con notas sueltas). El arroz y el café no vienen en el CNP: sus precios oficiales son de CONARROZ e ICAFE, que no tienen un archivo que se pueda leer automáticamente.
 
 En la web, la pestaña **CNP** de Precios muestra el promedio nacional de cada producto (precio al productor si lo hay; si no, ferias, CENADA o Borbón). En la aptitud, la nota de mercado compara cada serie consigo misma y del CNP usa solo los promedios nacionales.
