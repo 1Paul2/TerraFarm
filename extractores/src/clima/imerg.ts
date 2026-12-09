@@ -17,6 +17,7 @@ import type { LluviaSatelite } from '@terraformes/compartido'
 import type { Argumentos } from '../comun/argumentos.ts'
 import { cargarDistritos } from '../comun/distritos.ts'
 import { ejecutarExtractor } from '../comun/ejecutar.ts'
+import { fetchConReintentos } from '../comun/http.ts'
 import { cantidadPuntos, puntosDentro, type Coordenada } from '../comun/puntos.ts'
 import { obtenerSupabase } from '../comun/supabase.ts'
 
@@ -69,10 +70,12 @@ export class SesionEarthdata {
   }
 
   /** GET de texto con la sesión (hasta 10 redirecciones). */
+  // Correccion - Poll: un 503 pasajero de la NASA cancelaba la carga del día; ahora cada paso se reintenta.
   async texto(direccion: string): Promise<string> {
     let url = new URL(direccion)
     for (let i = 0; i < 10; i++) {
-      const r = await fetch(url, { headers: this.cabeceras(url), redirect: 'manual', signal: AbortSignal.timeout(120_000) })
+      const destino = url
+      const r = await fetchConReintentos(destino, () => ({ headers: this.cabeceras(destino), redirect: 'manual', signal: AbortSignal.timeout(120_000) }))
       this.guardar(url, r)
       if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
         url = new URL(r.headers.get('location')!, url)
