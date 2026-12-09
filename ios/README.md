@@ -68,7 +68,7 @@ TestFlight interno no lo pide, pero la App Store sí:
 
 - **Borrar la cuenta desde la app** (norma 5.1.1(v) de Apple): toda app que permite crear cuenta debe dejar
   eliminarla adentro.
-- **Política de privacidad** en una dirección pública (`docs/privacidad.md` está vacío) y el cuestionario
+- **Política de privacidad** en una dirección pública (`docs/privacidad.md` es un borrador) y el cuestionario
   *App Privacy* (correo, ubicación aproximada, fotos de plagas).
 - Capturas de pantalla para iPhone de 6,9 pulgadas, descripción y correo de contacto.
 - Apple rechaza las apps que son solo una página web envuelta (norma 4.2); las pestañas nativas, el
