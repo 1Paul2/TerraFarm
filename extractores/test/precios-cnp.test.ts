@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import * as XLSX from 'xlsx'
 import { Precio } from '@terraformes/compartido'
-import { fechaDelBoletin, leerListaComparativa } from '../src/precios/cnp.ts'
+import { explicarRechazo, fechaDelBoletin, leerListaComparativa } from '../src/precios/cnp.ts'
 import { clasificarProducto } from '../src/comun/productos.ts'
 import { notasDeMercado } from '../src/aptitud/calcular.ts'
 
@@ -136,5 +136,17 @@ describe('Productos compartidos (PIMA y CNP)', () => {
     assert.deepEqual(clasificarProducto('Piña - grande'), { producto: 'pina', variedad: 'grande', cultivo_id: 'pina' })
     assert.deepEqual(clasificarProducto('Maíz blanco'), { producto: 'maiz', variedad: 'blanco', cultivo_id: 'maiz' })
     assert.deepEqual(clasificarProducto('Frijol tierno'), { producto: 'frijol tierno', variedad: '', cultivo_id: null })
+  })
+})
+
+describe('CNP · consulta rechazada', () => {
+  it('un 403 dice qué hacer en vez de mostrar la página HTML', () => {
+    const e = explicarRechazo(new Error('HTTP 403: <!DOCTYPE html><html>…')) as Error
+    assert.match(e.message, /rechazó la consulta.*computadora del equipo/)
+    assert.doesNotMatch(e.message, /DOCTYPE/)
+  })
+  it('los demás errores quedan igual', () => {
+    const e = new Error('HTTP 500: caído')
+    assert.equal(explicarRechazo(e), e)
   })
 })
