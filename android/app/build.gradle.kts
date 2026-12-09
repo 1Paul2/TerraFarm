@@ -32,9 +32,11 @@ android {
         applicationId = "cr.terrafarm.app"
         minSdk = 26
         targetSdk = 35
-        // Cada compilación de GitHub lleva un número mayor (el de la corrida del flujo); así la app sabe si el APK
-        // publicado es más nuevo que el instalado (Actualizador.kt). Compilada en la computadora: 1.
-        val numero = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        // Cada compilación de GitHub lleva un número mayor (lo calcula .github/workflows/android.yml); así la app sabe
+        // si el APK publicado es más nuevo que el instalado (Actualizador.kt). Compilada en la computadora: 1.
+        // Correccion - Poll: se usaba el número de la corrida, que volvió a empezar en 1 al migrar el repositorio, y
+        // Android no instala una versión menor encima de otra (la última del repositorio anterior fue la 37).
+        val numero = System.getenv("TERRAFARM_VERSION")?.toIntOrNull() ?: 1
         versionCode = numero
         versionName = "1.0.$numero"
     }
