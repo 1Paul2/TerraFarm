@@ -202,4 +202,4 @@ Usuarios de demo (mientras no esté Supabase): `agricultor@demo.cr` y `admin@dem
 - ✅ Algolia y Supabase creados, llaves listas.
 - ✅ Migración `009_datos_extraidos.sql` y esquemas Zod (`packages/compartido/src/esquemas/datos.ts`).
 - ✅ Interfaz web con datos de ejemplo (`web/src/datos-ejemplo/`).
-- ⏳ Extractores de cada punto, tablas de usuarios `001`–`008`, fuentes de plagas y mercado internacional, `seed.sql`, definición exacta de los índices de Algolia.
+- ⏳ Extractores de cada punto, tablas de usuarios `001`–`008`, fuentes de plagas y mercado internacional, definición exacta de los índices de Algolia.
