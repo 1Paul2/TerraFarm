@@ -753,14 +753,14 @@ The team used AI assistants during development and documentation: **Claude (incl
 ## Live deployment
 
 <h1 align="center">
-  🌱 <a href="https://magiant.github.io/TerraFarm/">magiant.github.io/TerraFarm</a>
+  🌱 <a href="https://1paul2.github.io/TerraFarm/">1paul2.github.io/TerraFarm</a>
 </h1>
 
 <h2 align="center">
-  👉 <a href="https://magiant.github.io/TerraFarm/">OPEN TERRAFARM</a> 👈
+  👉 <a href="https://1paul2.github.io/TerraFarm/">OPEN TERRAFARM</a> 👈
 </h2>
 
-<p align="center"><b>https://magiant.github.io/TerraFarm/</b></p>
+<p align="center"><b>https://1paul2.github.io/TerraFarm/</b></p>
 
 <h3 align="center">
   📱 <a href="https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk">Download the Android app (APK)</a>
