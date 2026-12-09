@@ -30,21 +30,34 @@ const mesNum = (nombre: string) => {
 const iso = (a: number, m: number, d: number) => `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
 /**
- * Rango de fechas en español: "16 al 22 de noviembre de 2026", "30 de noviembre- 6 de diciembre de 2026",
- * "7-13 de diciembre de 2026", "16 de noviembre - 13 de diciembre 2026". Si el mes inicial es mayor que
- * el final (dic → ene), el inicio es del año anterior.
+ * Día [de mes [[de] año]] (al | -) día [de] mes [de] año. El (?<!\d) evita tomar el final de un año como día
+ * ("2026-3 enero" no es el día 26).
  */
+const RANGO = String.raw`(?<!\d)(\d{1,2})(?:\s+(?:de\s+)?([a-záéíóú]+)(?:\s+(?:del?\s+)?(\d{4}))?)?\s*(?:al|-|–)\s*(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)\s+(?:del?\s+)?(\d{4})`
+
+/**
+ * Rango de fechas en español: "16 al 22 de noviembre de 2026", "30 de noviembre- 6 de diciembre de 2026",
+ * "7-13 de diciembre de 2026", "16 de noviembre - 13 de diciembre 2026", "7 de diciembre 2026-3 enero de 2027".
+ * Si la fecha inicial no trae año y su mes es mayor que el final (dic → ene), el inicio es del año anterior.
+ */
+// Correccion - Poll: cuando el periodo cruza de año, el IMN escribe tambien el año de la primera fecha y a veces omite
+// el "de" ("7 de diciembre 2026-3 enero de 2027"); no se podia leer y el pronostico dejaba de actualizarse.
 export function rangoFechas(texto: string): { inicio: string; fin: string } | null {
-  const m = /(\d{1,2})(?:\s+de\s+([a-záéíóú]+))?\s*(?:al|-|–)\s*(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de(?:l)?\s+)?(\d{4})/i.exec(texto)
+  const m = new RegExp(RANGO, 'i').exec(texto)
   if (!m) return null
-  const mesFin = mesNum(m[4])
-  const mesIni = m[2] ? mesNum(m[2]) : mesFin
-  const anioFin = Number(m[5])
-  const anioIni = mesIni > mesFin ? anioFin - 1 : anioFin
-  return { inicio: iso(anioIni, mesIni, Number(m[1])), fin: iso(anioFin, mesFin, Number(m[3])) }
+  const [, diaIni, nombreIni, anioEscrito, diaFin, nombreFin, anio] = m
+  const mesFin = mesNum(nombreFin)
+  const mesIni = nombreIni ? mesNum(nombreIni) : mesFin
+  const anioFin = Number(anio)
+  const anioIni = anioEscrito ? Number(anioEscrito) : mesIni > mesFin ? anioFin - 1 : anioFin
+  return { inicio: iso(anioIni, mesIni, Number(diaIni)), fin: iso(anioFin, mesFin, Number(diaFin)) }
 }
 
+/** Título y texto de una semana: "4. Pronóstico del 28 de diciembre de 2026 - 3 enero 2027 Durante la última…". */
+const SEMANA = new RegExp(String.raw`(?:^|\s)(\d)\.\s*Pron[óo]stico del\s+(${RANGO})\s+(.*)$`, 'i')
+
 /** Lee la página del pronóstico subestacional y devuelve las filas de `alertas`. */
+// Correccion - Poll: si el titulo de una semana traia dos años, se cortaba en el primero y esa semana se perdia sin avisar.
 export function leerSubestacional(html: string, url = URL_SUBESTACIONAL): Alerta[] {
   const texto = textoDeHtml(html)
   const iValido = texto.search(/V[áa]lido del/i)
@@ -62,10 +75,10 @@ export function leerSubestacional(html: string, url = URL_SUBESTACIONAL): Alerta
   const semanas: Array<{ n: number; inicio: string; fin: string; texto: string }> = []
   let extremos = ''
   for (const s of secciones) {
-    const sem = /(?:^|\s)(\d)\.\s*Pron[óo]stico del\s+(.+?\d{4})\s+(.*)$/i.exec(s)
+    const sem = SEMANA.exec(s)
     if (sem) {
       const r = rangoFechas(sem[2])
-      if (r) semanas.push({ n: Number(sem[1]), ...r, texto: sem[3].trim() })
+      if (r) semanas.push({ n: Number(sem[1]), ...r, texto: sem[sem.length - 1].trim() })
       continue
     }
     const ext = /Pron[óo]stico de potenciales eventos extremos[^.]*?\d{4}\s*(.*)$/i.exec(s)

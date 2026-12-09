@@ -56,6 +56,37 @@ test('IMN: fechas en los formatos que usa la página', () => {
   assert.deepEqual(rangoFechas('del 1 al 7 de setiembre de 2026'), { inicio: '2026-09-01', fin: '2026-09-07' })
 })
 
+// Correccion - Poll: el IMN cambio la forma de escribir las fechas cuando el periodo cruza de año.
+test('IMN: fechas que cruzan de año, con el año en las dos partes y sin el "de"', () => {
+  const cruce = { inicio: '2026-12-07', fin: '2027-01-03' }
+  assert.deepEqual(rangoFechas('Válido del 7 de diciembre 2026-3 enero de 2027 (4 semanas)'), cruce)
+  assert.deepEqual(rangoFechas('7 de diciembre de 2026 al 3 de enero de 2027'), cruce)
+  assert.deepEqual(rangoFechas('28 de diciembre de 2026- 3 enero 2027'), { inicio: '2026-12-28', fin: '2027-01-03' })
+  assert.deepEqual(rangoFechas('7-13 diciembre de 2026'), { inicio: '2026-12-07', fin: '2026-12-13' })
+  // El final de un año no es un día: "2026-3 enero" solo, sin fecha inicial, no es un rango.
+  assert.equal(rangoFechas('2026-3 enero de 2027'), null)
+})
+
+test('IMN: página real de diciembre 2026 (cruza de año): periodo completo + las 4 semanas', () => {
+  const filas = leerSubestacional(leer('imn-subestacional-cruce-anio.html'))
+  assert.deepEqual(filas.map((f) => [f.id_externo, f.inicio!.slice(0, 10), f.fin!.slice(0, 10)]), [
+    ['subestacional-2026-12-07_2027-01-03', '2026-12-07', '2027-01-03'],
+    ['subestacional-2026-12-07_2027-01-03-semana-1', '2026-12-07', '2026-12-13'],
+    ['subestacional-2026-12-07_2027-01-03-semana-2', '2026-12-14', '2026-12-20'],
+    ['subestacional-2026-12-07_2027-01-03-semana-3', '2026-12-21', '2026-12-27'],
+    ['subestacional-2026-12-07_2027-01-03-semana-4', '2026-12-28', '2027-01-03'],
+  ])
+  assert.match(filas[4].descripcion!, /^Durante la última semana/)
+  assert.ok(Alerta.array().safeParse(filas).success)
+})
+
+// Si el IMN separa las fechas con espacios, la semana que cruza de año tampoco se pierde.
+test('IMN: la semana que cruza de año se lee también con espacios alrededor del guion', () => {
+  const html = leer('imn-subestacional-cruce-anio.html').replace(/de 2026- 3 enero 2027/, 'de 2026 - 3 de enero de 2027')
+  assert.match(html, /de 2026 - 3 de enero de 2027/)
+  assert.equal(leerSubestacional(html).length, 5)
+})
+
 test('IMN: periodo completo + 4 semanas, ids estables, nivel null y alcance nacional', () => {
   const filas = leerSubestacional(leer('imn-subestacional.html'))
   assert.equal(filas.length, 5)
