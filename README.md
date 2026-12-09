@@ -627,7 +627,8 @@ cp .env.example .env        # fill in the keys you have (optional: without them 
 npm run dev                 # web at http://localhost:5173  (routes like /#/sembrar)
 npm run build               # type check + production build into web/dist/
 npm run preview             # serve the production build locally
-npm run test:extractores    # 100 offline tests
+npm run test:extractores    # offline tests of the data extractors
+npm run test:web            # offline tests of the web logic (rotation, sowing season, dates)
 npm run deploy              # build and publish web/dist to gh-pages by hand (GitHub Actions also does it on every push to main)
 ```
 

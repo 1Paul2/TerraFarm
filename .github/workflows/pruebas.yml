@@ -1,0 +1,40 @@
+# Pruebas: corre en cada PR y en main. Si algo falla, el PR queda en rojo y se ve antes de unirlo.
+# No usa secretos ni consulta las fuentes de datos: todas las pruebas corren sin red.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # tsc + vite build: revisa los tipos y que la web compile
+      - name: Compilar la web
+        run: npm run build
+
+      - name: Pruebas de la web
+        if: ${{ !cancelled() }}
+        run: npm run test:web
+
+      - name: Pruebas de los extractores
+        if: ${{ !cancelled() }}
+        run: npm run test:extractores
