@@ -14,6 +14,7 @@
     "preview": "npm run preview -w web",
     "extraer": "npm run extraer -w extractores --",
     "test:extractores": "npm test -w extractores",
+    "test:web": "npm test -w web",
     "deploy": "npm run deploy -w web"
   }
 }
