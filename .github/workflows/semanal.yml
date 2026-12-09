@@ -79,8 +79,11 @@ jobs:
 
       # Tema 3 · Precios nacionales semanales del CNP (Excel "Lista comparativa": frijol, papa, cebolla… por región).
       # Va antes de Aptitud para que la nota de mercado use la semana nueva. Son ≈ 8 consultas al portal del CNP.
+      # Correccion - Poll: el CNP rechaza a los servidores de GitHub (HTTP 403) y eso dejaba en rojo toda la corrida
+      # semanal, escondiendo otros fallos. El aviso sigue visible en el resumen, pero ya no marca la corrida como fallida.
       - name: Precios CNP
         if: ${{ !cancelled() }}
+        continue-on-error: true
         run: npm run extraer -- precios-cnp
 
       # Resultado · Aptitud distrito × cultivo con todo lo anterior (sin APIs; también lee precios y amenazas)

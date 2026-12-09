@@ -180,6 +180,16 @@ async function bajarLibro(url: string): Promise<XLSX.WorkBook> {
   throw ultimo
 }
 
+/**
+ * El portal del CNP contesta 403 a los servidores de GitHub Actions y con normalidad a una conexión de Costa Rica.
+ * Ese bloqueo no se evade (política del proyecto): se explica cómo hacer la carga desde una computadora del equipo.
+ */
+export function explicarRechazo(e: unknown): unknown {
+  if (!/^HTTP 403:/.test((e as Error)?.message ?? '')) return e
+  return new Error('El portal del CNP rechazó la consulta (HTTP 403), como hace con los servidores de GitHub. Los precios guardados no cambian. Para actualizarlos, corra "npm run extraer -- precios-cnp" desde una computadora del equipo (docs/temas-3-5-8-9.md).')
+}
+
+// Correccion - Poll: cuando el CNP rechazaba la consulta, el error era una página HTML completa y no decía qué hacer.
 export async function extraerCNP(a: Argumentos) {
   const fallos: string[] = []
   async function* lotes() {
@@ -187,7 +197,7 @@ export async function extraerCNP(a: Argumentos) {
       yield leerListaComparativa(XLSX.read(readFileSync(a.archivo)), a.archivo)
       return
     }
-    const archivos = await listasDisponibles(a.desde)
+    const archivos = await listasDisponibles(a.desde).catch((e) => { throw explicarRechazo(e) })
     console.log(`  CNP: ${archivos.length} listas comparativas por revisar`)
     for (const [i, f] of archivos.entries()) {
       if (i) await esperar(2_000) // pausa entre descargas (política del proyecto)
