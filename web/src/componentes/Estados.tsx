@@ -1,13 +1,24 @@
 import { Icono } from './Iconos';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useT } from '../contexto/PreferenciasContext';
 import { fecha } from '../utilidades';
 
+/** Segundos de espera tras los que "Cargando" avisa que está tardando. */
+const SEGUNDOS_LENTO = 8;
+
+// Correccion - Poll: con mala senal la pagina se quedaba con el esqueleto de carga para siempre, sin decir nada; ahora,
+// si pasan 8 segundos, avisa que esta tardando y que revise la senal.
 export function Cargando({ texto }: { texto?: string }) {
   const t = useT();
+  const [lento, setLento] = useState(false);
+  useEffect(() => {
+    const reloj = setTimeout(() => setLento(true), SEGUNDOS_LENTO * 1000);
+    return () => clearTimeout(reloj);
+  }, []);
   return (
     <div className="esqueleto-cargando" role="status" aria-busy="true">
       <span className="oculto">{texto ?? t.comun.cargando}</span>
+      {lento && <p className="aviso">{t.comun.tardando}</p>}
       <span className="esqueleto-bloque esqueleto-cargando-titulo" aria-hidden="true" />
       <span className="esqueleto-bloque esqueleto-cargando-linea" aria-hidden="true" />
       <div className="esqueleto-cargando-tarjetas" aria-hidden="true">

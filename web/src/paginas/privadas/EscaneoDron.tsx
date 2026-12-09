@@ -256,13 +256,13 @@ export default function EscaneoDron() {
           <div className="ficha">
             <span className="ficha-icono" aria-hidden><Icono nombre="alertas" tam={24} /></span>
             <span className="ficha-titulo">{td.areaEstres}</span>
-            <strong className="ficha-valor">{v.area_estres_pct} %</strong>
+            <strong className="ficha-valor">{v.area_estres_pct}{'\u00A0'}%</strong>
             <span className="ficha-detalle">{td.parcelasRevisar(revisar.length, cultivables)}</span>
           </div>
           <div className="ficha">
             <span className="ficha-icono" aria-hidden><Icono nombre="montana" tam={24} /></span>
             <span className="ficha-titulo">{td.pendiente}</span>
-            <strong className="ficha-valor">{v.pendiente_pct} %</strong>
+            <strong className="ficha-valor">{v.pendiente_pct}{'\u00A0'}%</strong>
             {/* Correccion - Poll: "12 % — Suave" no decia que significa ni desde cuanto es fuerte. */}
             {/* Correccion - Poll: solo habia "suave" y "fuerte": 25 % decia "Suave"; ahora hay un nivel moderado. */}
             <span className="ficha-detalle">

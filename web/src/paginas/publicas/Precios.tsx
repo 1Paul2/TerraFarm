@@ -62,7 +62,14 @@ function FilaPrecio({ p, fechaFuente }: { p: RegistroPrecio; fechaFuente?: strin
           ) : historico.datos.length < 2 ? (
             <p className="ayuda">{t.precios.sinHistorial}</p>
           ) : (
-            <GraficoLinea puntos={historico.datos} formato={colones} etiqueta={p.producto} />
+            // Correccion - Poll: el grafico mostraba una linea con montos sin decir de que unidad ni de que fechas;
+            // ahora arriba dice, por ejemplo, "Precio por saco de 45 kg, del 15-10-2026 al 13-11-2026."
+            <>
+              <p className="ayuda">
+                {t.precios.graficoDe(porUnidad(t, p.unidad), fecha(historico.datos[0].fecha), fecha(historico.datos[historico.datos.length - 1].fecha))}
+              </p>
+              <GraficoLinea puntos={historico.datos} formato={colones} etiqueta={p.producto} />
+            </>
           )}
           <p className="ayuda">
             {p.mercado}

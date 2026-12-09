@@ -3,21 +3,28 @@ import { mensajeError } from '../../errores';
 import { useAvisar, useAvisoSinGuardar } from '../../componentes/Confirmar';
 import { Tx } from '../../componentes/Iconos';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import SelectorUbicacion from '../../componentes/SelectorUbicacion';
 import { useAuth } from '../../contexto/AuthContext';
 import { useT } from '../../contexto/PreferenciasContext';
 import { datos } from '../../servicios/supabase';
 import type { Finca, FuenteAgua } from '../../tipos';
+import { catalogo } from '../../servicios/algolia';
+import { nombreCultivo } from '../../utilidades';
 
+// Correccion - Poll: si se llegaba desde "Sembrar en mi finca" sin tener finca, al guardarla se perdia el cultivo elegido;
+// ahora el distrito viene de la recomendacion y, al guardar, sigue directo a la siembra de ese cultivo.
 export default function NuevaFinca() {
   const t = useT();
   const tn = t.nuevaFinca;
   const { usuario } = useAuth();
   const navegar = useNavigate();
+  const [params] = useSearchParams();
+  const cultivoId = params.get('cultivo');
+  const cultivo = cultivoId ? catalogo.cultivo(cultivoId) : undefined;
   const avisar = useAvisar();
   const [nombre, setNombre] = useState('');
-  const [distrito, setDistrito] = useState<string | null>(usuario?.codigo_distrito ?? null);
+  const [distrito, setDistrito] = useState<string | null>(params.get('zona') ?? usuario?.codigo_distrito ?? null);
   const [areaHa, setAreaHa] = useState<number | null>(null);
   // Correccion - Poll: solo se podía elegir una fuente de agua ("¿y si saco agua de varias?"). Ahora se marcan todas.
   const [agua, setAgua] = useState<FuenteAgua[]>(['lluvia']);
@@ -42,7 +49,7 @@ export default function NuevaFinca() {
         nombre: nombre.trim(), codigo_distrito: distrito, area_ha: areaHa,
         fuente_agua: agua[0], fuentes_agua: agua, riego, suelo,
       });
-      navegar(`/siembras/nueva?finca=${f.id}`, { replace: true });
+      navegar(`/siembras/nueva?finca=${f.id}${cultivo ? `&cultivo=${cultivo.id}` : ''}`, { replace: true });
     } catch (err) {
       avisar({ titulo: t.avisos.noSeGuardo, texto: mensajeError(t, err), tono: 'error' });
       setEnviando(false);
@@ -53,6 +60,7 @@ export default function NuevaFinca() {
     <section className="formulario-centrado">
       <h1>{tn.titulo}</h1>
       <p className="ayuda"><Tx>{tn.privado}</Tx></p>
+      {cultivo && <p className="aviso">{tn.despues(nombreCultivo(t, cultivo.id, cultivo.nombre).toLowerCase())}</p>}
       <form className="formulario" onSubmit={enviar}>
         <label>
           {tn.nombre}

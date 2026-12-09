@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexto/AuthContext';
 import { useT } from '../contexto/PreferenciasContext';
 import type { Textos } from '../idiomas';
 import { mesesDeSiembra, proximaSiembra } from '../logica/temporada';
@@ -57,9 +58,13 @@ export function DesgloseNotas({ notas }: { notas: Notas }) {
 
 // Correccion - Poll: el aviso de mucha siembra vecina ("Ojo: ya hay 64 ha de tomate") salia suelto bajo la lista y no se
 // ligaba con el cultivo; ahora la tarjeta lo muestra dentro (aviso).
+// Correccion - Poll: desde un cultivo recomendado no se podia pasar a sembrarlo; ahora los que se dan bien (Excelente o
+// Bueno) traen el boton "Sembrar en mi finca", que abre la nueva siembra con el cultivo y la zona ya elegidos.
 export default function TarjetaCultivo({ a, posicion, aviso }: { a: RegistroAptitud; posicion?: number; aviso?: string }) {
   const t = useT();
+  const { usuario } = useAuth();
   const c = catalogo.cultivo(a.cultivo_id);
+  const sePuedeSembrar = a.nivel === 'excelente' || a.nivel === 'bueno';
   const plagas = (c?.plagas ?? []).filter((id) => a.plagas_zona.includes(catalogo.plaga(id)?.nombre ?? ''));
   return (
     <article className={`tarjeta tarjeta-cultivo nivel-${a.nivel}`}>
@@ -116,6 +121,18 @@ export default function TarjetaCultivo({ a, posicion, aviso }: { a: RegistroApti
             <DesgloseNotas notas={a.notas} />
             {a.estimado && <p className="ayuda">{t.tarjeta.estimado}</p>}
           </details>
+          {sePuedeSembrar && (
+            <Link to={`/siembras/nueva?cultivo=${a.cultivo_id}&zona=${a.codigo_distrito}`} className="boton boton-pequeno tc-sembrar">
+              <Icono nombre="sembrar" tam={18} />
+              <span>{t.tarjeta.sembrar}<span className="oculto"> · {nombreCultivo(t, a.cultivo_id, a.cultivo)}</span></span>
+              {!usuario && (
+                <>
+                  <Icono nombre="candado" tam={14} />
+                  <span className="oculto">{t.comun.pideEntrar.replace('🔒', '')}</span>
+                </>
+              )}
+            </Link>
+          )}
         </>
       )}
       </div>

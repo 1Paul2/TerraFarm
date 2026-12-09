@@ -601,6 +601,9 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .calendario > span { display: flex; flex-direction: column; align-items: center; line-height: 1.2; white-space: nowrap; }
 .calendario > span { padding: 8px 2px; text-align: center; border-radius: 8px; background: var(--superficie-2); color: var(--texto-suave); font-size: 0.9rem; text-transform: capitalize; }
 .calendario .mes-si { background: var(--exc-fondo); color: var(--exc); font-weight: 800; box-shadow: inset 0 0 0 2px var(--exc); }
+/* Correccion - Poll: el mes actual se marca con un borde por fuera y la etiqueta "Este mes" debajo. */
+.calendario .mes-actual { outline: 3px solid var(--mesa-primario, var(--acento)); outline-offset: 2px; color: var(--texto); }
+.calendario .mes-actual-etiqueta { font-size: 0.66rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
 
 .lista-simple { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .lista-control { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -661,6 +664,8 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 }
 .grafico-dato strong { color: var(--texto); font-size: 1.02rem; }
 .grafico figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--texto-suave); }
+/* Correccion - Poll: las fechas de los extremos del grafico no se parten ("15-10-202 / 6"): van completas en su linea. */
+.contenido .grafico figcaption > span:first-child, .contenido .grafico figcaption > span:last-child { flex: none; white-space: nowrap; overflow-wrap: normal; }
 .grafico-pista { margin: 6px 0 0; color: var(--texto-suave); font-size: 0.78rem; }
 .grafico-tabla { margin-top: 8px; }
 .grafico-tabla .tabla-envoltura { max-height: 260px; overflow-y: auto; }
@@ -744,14 +749,7 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .estado-red { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 .estado-red-ok { background: var(--exc-fondo); color: var(--exc); }
 .estado-red-sin { background: var(--bue-fondo); color: var(--bue); }
-/* Botón de acción rápida: reportar una plaga sin buscarla, grande para dedos con guantes. */
-.boton-flotante {
-  position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25;
-  display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 22px; border-radius: 999px;
-  background: var(--primario); color: var(--primario-texto); font-weight: 800; text-decoration: none; box-shadow: var(--sombra-fuerte);
-}
-.boton-flotante:active { transform: scale(0.96); }
-@media (min-width: 900px) { .boton-flotante { display: none; } }
+
 @media (max-width: 599px) {
   .estado-red { padding: 0 10px; font-size: 0.78rem; }
   .boton-idioma-texto { display: none; }
@@ -773,7 +771,7 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
   --vidrio-borde: color-mix(in srgb, #fff 18%, transparent);
   --vidrio-brillo: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), inset 0 -1px 0 color-mix(in srgb, #000 30%, transparent);
 }
-.pestanas, .boton-flotante, .encabezado, .menu-idioma-lista, .menu-cuenta-panel, .estado-red {
+.pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel, .estado-red {
   -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
 }
 .encabezado { background: var(--vidrio-fondo); border-bottom: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo); }
@@ -788,30 +786,22 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .pestanas a { min-height: 64px; font-weight: 700; color: var(--texto); }
 .pestanas a.active { box-shadow: none; background: color-mix(in srgb, var(--primario) 16%, transparent); color: var(--primario); border-radius: 24px; margin: 4px; }
 .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.boton-flotante {
-  bottom: calc(100px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--primario) 82%, transparent); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo), var(--sombra-fuerte);
-}
 .estado-red-ok { background: color-mix(in srgb, var(--exc-fondo) 78%, transparent); }
 .estado-red-sin { background: color-mix(in srgb, var(--bue-fondo) 78%, transparent); }
 @media (min-width: 900px) { .app { padding-bottom: 0; } }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .boton-flotante { background: var(--primario); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .estado-red-ok { background: var(--exc-fondo); } .estado-red-sin { background: var(--bue-fondo); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); }
-  .boton-flotante { background: var(--primario); }
 }
 
 /* Dentro de las apps de iPhone y Android (data-nativo lo pone la app): la app dibuja la barra de pestañas
-   y el botón "Reportar una plaga" nativos (vidrio líquido en iOS, Material 3 en Android), así que se
-   ocultan los de la web. En Android el botón flota sobre la página: se deja espacio para leer lo último. */
-[data-nativo] .pestanas, [data-nativo] .boton-flotante { display: none; }
+   nativa (vidrio líquido en iOS, Material 3 en Android), así que se oculta la de la web. */
+[data-nativo] .pestanas { display: none; }
 [data-nativo] .app { padding-bottom: 24px; }
-[data-nativo='android'] .app { padding-bottom: 96px; }
 
 /* ================= Ajustes (como la pantalla de Ajustes del teléfono) ================= */
 .ajustes { max-width: 640px; margin: 0 auto; }
@@ -928,8 +918,7 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 }
 .seccion-fondo p { margin: 0 0 20px; color: rgb(255 255 255 / 0.9); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.18rem); line-height: 1.55; }
 .seccion-fondo .boton { box-shadow: 0 8px 26px rgb(0 0 0 / 0.3); }
-.seccion-fondo .boton-nota { display: block; width: 100%; font-size: 0.75rem; font-weight: 600; opacity: 0.85; color: inherit; }
-.seccion-fondo .boton:has(.boton-nota) { flex-wrap: wrap; }
+
 .seccion-fondo-credito {
   position: absolute; right: 12px; bottom: 8px; max-width: calc(100% - 24px);
   font-size: 0.68rem; font-weight: 500; color: rgb(255 255 255 / 0.72); text-decoration: none;
@@ -1015,15 +1004,13 @@ body::before {
   -webkit-mask: url('/imagenes/topografia.svg') center / cover no-repeat; mask: url('/imagenes/topografia.svg') center / cover no-repeat;
 }
 .pie .pie-interior { display: grid; gap: 28px; padding-top: 40px; padding-bottom: 28px; justify-content: stretch; }
-@media (min-width: 900px) { .pie .pie-interior { grid-template-columns: 2fr 1fr 1.4fr; } }
+
 .pie .marca { color: #fff; }
 .pie p { margin: 10px 0 0; max-width: 34rem; }
 .pie-aviso { font-size: 0.8rem; color: rgb(255 255 255 / 0.6); }
-.pie-columna { display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
-.pie-columna strong { color: #fff; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.pie-columna a { color: rgb(255 255 255 / 0.78); text-decoration: none; font-weight: 500; }
-.pie-columna a:hover { color: #fff; text-decoration: underline; }
 .pie-final { border-top: 1px solid rgb(255 255 255 / 0.12); padding: 14px 16px; text-align: center; font-size: 0.78rem; color: rgb(255 255 255 / 0.55); }
+.pie-final a { color: rgb(255 255 255 / 0.78); display: inline-flex; align-items: center; min-height: 32px; }
+.pie-final a:hover { color: #fff; }
 
 /* ================= Mesa verde (tema crema): fondo verde bosque, tarjetas crema ================= */
 /* Lo que tiene fondo propio (tarjetas, fichas, formularios…) sigue con texto oscuro; todo lo que va
@@ -1150,7 +1137,7 @@ body::before {
   .formulario-centrado.formulario > :is(fieldset, button, .aviso, .subir-foto, .vista-foto, figure, p, div, .acciones, label:has(textarea)) { grid-column: 1 / -1; }
 }
 
-.boton, .boton-volver, .boton-icono, .boton-idioma, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button, .boton-flotante { border-radius: var(--radio-chico); }
+.boton, .boton-volver, .boton-icono, .boton-idioma, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button { border-radius: var(--radio-chico); }
 .tarjeta, .ficha, .alerta, .plegable, .tabla-envoltura, .fila-precio, .linea-tiempo li, .pasos-control > li, .ajustes-lista, .acceso,
 .formulario-centrado, .vacio, .panel-ajustes, .menu-cuenta-panel, .menu-idioma-lista {
   border-radius: 0; box-shadow: none;
@@ -1185,7 +1172,6 @@ body::before {
 .pestanas { inset: auto 0 0 0; border-radius: 0; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgb(0 0 0 / 0.08); }
 .pestanas a.active { border-radius: 0; margin: 0; box-shadow: inset 0 3px 0 var(--primario); }
 .app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-.boton-flotante { bottom: calc(82px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .app { padding-bottom: 0; } }
 
 @media (min-width: 1000px) { .columnas.columnas-mitad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1446,7 +1432,6 @@ body::before {
   .nav-principal { display: none; }
   .pestanas { display: grid; }
   .app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-  .boton-flotante { display: inline-flex; }
 }
 
 /* Marca TerraFarm: nombre con su lema debajo. En celular solo se ve el ícono (ver .marca span). */
@@ -1773,16 +1758,6 @@ body::before {
 .creditos ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 0.95rem; }
 .creditos a { overflow-wrap: anywhere; }
 
-/* Correccion - Poll: el boton flotante "Reportar una plaga" (unos 245 x 56 px) tapaba botones y texto en el
-   celular, y el espacio de abajo de la pagina no alcanzaba. En pantallas chicas queda un circulo de 56 px con
-   solo el icono (el nombre sigue para el lector de pantalla) y la pagina deja espacio para leer lo ultimo. */
-@media (max-width: 599px) {
-  .boton-flotante { width: 56px; padding: 0; justify-content: center; }
-  .boton-flotante-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-@media (max-width: 1199px) {
-  :root:not([data-nativo]) .app:has(.boton-flotante) { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
-}
 
 /* Correccion - Poll: en "Nueva siembra" las tarjetas de 2 columnas dejaban unos 70 px al nombre y la palabra se
    partia letra por letra ("Exc / el / en / te"); ahora la foto va arriba y el nombre y la insignia debajo. */
@@ -1832,7 +1807,7 @@ body::before {
 /* Correccion - Poll: los enlaces del pie median 22 px de alto, la marca 34 px y los botones de texto (cuentas demo,
    "¿Olvido su contrasena?") 32 px: faciles de errar con el dedo. Ahora todos llegan a 44 px de alto. */
 /* Solo en pantallas tactiles chicas: en computadora el alto de 44 px separaba demasiado los enlaces del pie. */
-@media (max-width: 899px) { .pie-columna a, .pie nav a { display: inline-flex; align-items: center; min-height: 44px; } .pie-columna { gap: 0; } }
+@media (max-width: 899px) { .pie-final a { min-height: 44px; } }
 .enlace { min-height: 44px; padding: 10px 0; }
 .marca { min-height: 44px; min-width: 44px; }
 
@@ -1857,16 +1832,13 @@ body::before {
 /* Correccion - Poll: candado SVG en "Mi finca" (barra de abajo, menu de computadora y pie). */
 .pestana-candado { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
   background: var(--superficie); color: var(--texto); box-shadow: 0 0 0 1px var(--borde); font-size: inherit; }
-.nav-principal .pestana-candado, .pie-columna .pestana-candado { position: static; margin-left: 4px; background: none; box-shadow: none; }
-.pie .pestana-candado { color: inherit; }
+.nav-principal .pestana-candado { position: static; margin-left: 4px; background: none; box-shadow: none; }
+
 
 /* Correccion - Poll: a 768 px (3 tarjetas por fila) "Clima", "Agua" y "Suelo" se partian en dos lineas en el desglose
    del puntaje; ahora el desglose va en columna hasta 1099 px. */
 @media (max-width: 1099px) { .rejilla-productos .desglose-fila { flex-direction: column; gap: 0; } }
 
-/* Correccion - Poll: el boton flotante redondo todavia tapaba a ratos el boton de la columna derecha; se pega mas a la
-   esquina en el celular. */
-@media (max-width: 599px) { .boton-flotante { right: 8px; } }
 
 /* Correccion - Poll: a 360 px las filas de Precios quedaban apretadas (nombre, unidad, precio y tendencia en dos
    columnas angostas); en pantallas chicas el precio y la tendencia pasan debajo del nombre. */
@@ -1898,9 +1870,7 @@ body::before {
 
 .boton-volver .icono-svg, .boton-volver svg { transform: scaleX(-1); }
 
-/* Correccion - Poll: en computadora los enlaces del pie median 22 px de alto (menos del minimo de 24 px para tocar con
-   el dedo en tabletas); 32 px los deja tocables sin separarlos demasiado. */
-@media (min-width: 900px) { .pie-columna a, .pie nav a { display: inline-flex; align-items: center; min-height: 32px; } .pie-columna { gap: 0; } }
+
 
 /* Correccion - Poll: el boton "Volver" desaparecia al bajar por la pagina; ahora se queda pegado justo debajo del
    encabezado (que ya es fijo) mientras se desplaza, por encima del contenido pero debajo del encabezado y sus menus. */
@@ -1908,3 +1878,44 @@ body::before {
 /* Correccion - Poll: en los formularios el boton pegado tapaba campos y el boton de enviar; ahi se queda en su lugar
    (encima de la foto de portada, por eso conserva un z-index). Antes habia otra regla .boton-volver que esta pisaba. */
 .boton-volver.boton-volver-quieto { position: relative; top: auto; z-index: 3; }
+/* Correccion - Poll: en el celular el "Volver" pegado tambien tapaba contenido en las paginas de lectura (el boton
+   "Sembrar frijol en mi finca" de la ficha, las pestanas 3D/Plano del dron, el nombre de un cultivo en Zona). En
+   pantallas chicas se queda en su lugar; para volver estan la barra de abajo y el boton Atras del telefono. */
+@media (max-width: 899px) { .boton-volver { position: relative; top: auto; z-index: 3; } }
+
+/* Correccion - Poll: revision "Antes de sembrar" (Nueva siembra) y boton "Sembrar en mi finca" de cada cultivo.
+   Cada punto lleva su icono y su color: verde bien, ambar ojo, gris dato. El texto va completo, sin cortar palabras. */
+.formulario-centrado.formulario > .revision-siembra { grid-column: 1 / -1; }
+.revision-siembra { display: grid; gap: 10px; }
+.revision-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.revision-cabecera h2 { margin: 0; font-size: 1.2rem; }
+.revision-resumen { margin: 0; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--exc-fondo); font-weight: 600; }
+.revision-resumen-ojo { background: var(--bue-fondo); }
+.revision-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.revision-punto { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--borde); }
+.revision-punto:first-child { border-top: 0; }
+.revision-punto strong { display: block; font-size: 0.95rem; }
+.revision-punto p { margin: 2px 0 0; font-size: 0.92rem; color: var(--texto-suave); overflow-wrap: normal; }
+.revision-punto p a { font-weight: 700; white-space: nowrap; }
+.revision-icono { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.revision-ok .revision-icono { background: var(--exc-fondo); color: var(--exc); }
+.revision-ojo .revision-icono { background: var(--bue-fondo); color: var(--bue); }
+.revision-info .revision-icono, .revision-cargando .revision-icono { background: var(--superficie-2); color: var(--texto-suave); }
+.revision-ojo p { color: var(--texto); }
+
+/* El boton va al pie de la tarjeta; en las tarjetas angostas del celular el texto puede ir en dos lineas. */
+.tc-sembrar { margin-top: 4px; width: 100%; justify-content: center; gap: 6px; text-align: center; white-space: normal; line-height: 1.2; }
+.cultivo-sembrar { display: grid; gap: 6px; margin: 16px 0 8px; }
+.cultivo-sembrar .boton { justify-self: start; }
+@media (max-width: 599px) { .cultivo-sembrar .boton { justify-self: stretch; justify-content: center; } }
+
+/* Correccion - Poll: en el aviso "Ojo: ya hay 64 ha…" de la tarjeta, el icono se encogia hasta ser un punto cuando el
+   texto ocupaba varias lineas; ahora mantiene su tamano. */
+.tc-aviso .icono-svg { flex: none; margin-top: 2px; }
+/* Correccion - Poll: a 320 px en ingles el nombre del dia del pronostico se partia ("Tod / ay") y en la barra de abajo
+   "Weather" y "Courses" quedaban pegados y "My farm" en dos lineas. En pantallas muy angostas la letra es un poco menor
+   y las palabras no se cortan. */
+@media (max-width: 359px) {
+  .pronostico-dia-nombre { font-size: 0.7rem; overflow-wrap: normal; word-break: keep-all; }
+  .pestanas a { font-size: 0.68rem; padding-left: 0; padding-right: 0; white-space: nowrap; letter-spacing: -0.01em; }
+}
