@@ -4,17 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "workspaces": [
-    "web",
-    "packages/compartido",
-    "extractores"
+    "website",
+    "api",
+    "backend/extractores"
   ],
   "scripts": {
-    "dev": "npm run dev -w web",
-    "build": "npm run build -w web",
-    "preview": "npm run preview -w web",
-    "extraer": "npm run extraer -w extractores --",
-    "test:extractores": "npm test -w extractores",
-    "test:web": "npm test -w web",
-    "deploy": "npm run deploy -w web"
+    "dev": "npm run dev -w website",
+    "build": "npm run build -w website",
+    "preview": "npm run preview -w website",
+    "extraer": "npm run extraer -w backend/extractores --",
+    "test:extractores": "npm test -w backend/extractores",
+    "test:web": "npm test -w website",
+    "deploy": "npm run deploy -w website"
   }
 }

@@ -4,7 +4,7 @@
 // imágenes sin descripción, errores de la consola).
 //
 // Necesita la web corriendo en modo demo (datos de ejemplo, sin tocar Supabase):
-//   VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -w web -- --port 5199 --strictPort
+//   VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -w website -- --port 5199 --strictPort
 //
 // Uso:
 //   node .claude/herramientas/capturar.mjs --rutas=sembrar,precios,zona/CR30101 [--anchos=360,390,768,1280]

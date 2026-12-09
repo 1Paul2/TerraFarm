@@ -15,17 +15,17 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (reglas R-xx, format
 - **Páginas:** `node .claude/herramientas/capturar.mjs --rutas=sembrar,zona/CR30101,cultivo/frijol,cultivo/papa --anchos=360,390,768,1280`
   (repetir con `--tema=azul` y con `--idioma=en` para revisar el tema oscuro y el inglés).
 - **Código:**
-  - `web/src/paginas/publicas/Sembrar.tsx`
-  - `web/src/paginas/publicas/Zona.tsx`
-  - `web/src/paginas/publicas/Cultivo.tsx`
-  - `web/src/componentes/SelectorUbicacion.tsx`
-  - `web/src/componentes/MapaUbicacion.tsx`
-  - `web/src/componentes/CultivosPorTemporada.tsx`
-  - `web/src/componentes/TarjetaCultivo.tsx`
-  - `web/src/componentes/InsigniaNivel.tsx`
-  - `web/src/logica/recomendacion.ts`
-  - `web/src/logica/temporada.ts`
-  - Sus textos en `web/src/idiomas/es.ts` y `web/src/idiomas/en.ts`.
+  - `website/src/paginas/publicas/Sembrar.tsx`
+  - `website/src/paginas/publicas/Zona.tsx`
+  - `website/src/paginas/publicas/Cultivo.tsx`
+  - `website/src/componentes/SelectorUbicacion.tsx`
+  - `website/src/componentes/MapaUbicacion.tsx`
+  - `website/src/componentes/CultivosPorTemporada.tsx`
+  - `website/src/componentes/TarjetaCultivo.tsx`
+  - `website/src/componentes/InsigniaNivel.tsx`
+  - `website/src/logica/recomendacion.ts`
+  - `website/src/logica/temporada.ts`
+  - Sus textos en `website/src/idiomas/es.ts` y `website/src/idiomas/en.ts`.
 
 ## En qué fijarte especialmente
 

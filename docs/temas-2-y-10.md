@@ -25,7 +25,7 @@ Cada archivo exporta `TABLA`, `FUENTE` (y `COLUMNAS` si la tabla es compartida) 
 
 Usan la base común del tema 1 (rama `feat/base-extractores-clima`): `ejecutarExtractor()` de `comun/ejecutar.ts`, `cargarDistritos()` de `comun/distritos.ts` y `obtenerSupabase()`. **Se conectan después de que esa rama esté en `dev`.**
 
-`extractores/src/main.ts`: agregar al objeto `EXTRACTORES` (Node ≥ 22.18 corre los `.ts` tal cual):
+`backend/extractores/src/main.ts`: agregar al objeto `EXTRACTORES` (Node ≥ 22.18 corre los `.ts` tal cual):
 
 ```ts
   // Temas 2 y 10 · Humedad del suelo y compatibilidad del sector (docs/temas-2-y-10.md)
@@ -61,7 +61,7 @@ Workflows (pasos, con el comando del tema 1):
 - run: npm run extraer -- humedad-open-meteo
 # semanal.yml
 - run: npm run extraer -- humedad-power
-# unica-vez.yml (el actions/cache sobre extractores/.cache/ evita volver a bajar los mapas de SoilGrids)
+# unica-vez.yml (el actions/cache sobre backend/extractores/.cache/ evita volver a bajar los mapas de SoilGrids)
 - run: npm run extraer -- soilgrids
 - run: npm run extraer -- ecocrop
 - run: npm run extraer -- gaez
@@ -72,14 +72,14 @@ Workflows (pasos, con el comando del tema 1):
 
 Probar sin Supabase: agregar `--simulacion --distritos-archivo=test/fixtures/distritos-muestra.json`.
 
-Dependencias que faltan en `extractores/package.json` (`@turf/turf` ya está):
+Dependencias que faltan en `backend/extractores/package.json` (`@turf/turf` ya está):
 
 ```json
 "geotiff": "^2.1.3",
 "xlsx": "file:vendor/xlsx-0.20.3.tgz"
 ```
 
-SheetJS recomienda instalarlo desde su CDN, no desde npm (la versión de npm está desactualizada y tiene fallas de seguridad). npm 12 no instala URLs remotas: bajar `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` (sha256 `8dc73fc3…99fe8`) a `extractores/vendor/` y usar la ruta `file:`.
+SheetJS recomienda instalarlo desde su CDN, no desde npm (la versión de npm está desactualizada y tiene fallas de seguridad). npm 12 no instala URLs remotas: bajar `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` (sha256 `8dc73fc3…99fe8`) a `backend/extractores/vendor/` y usar la ruta `file:`.
 
 Variables de entorno nuevas: `WDPA_API_TOKEN` (token gratis en <https://api.protectedplanet.net/request>), solo para `areas-protegidas`.
 
@@ -134,7 +134,7 @@ npm run test:extractores
 Probar el suelo con los 3 distritos de ejemplo, sin Supabase:
 
 ```bash
-cd extractores && node --input-type=module -e "import { extraerSuelos } from './src/cargas-unicas/soilgrids.ts'; import d from './test/fixtures/distritos-muestra.json' with { type: 'json' }; console.log(await extraerSuelos(d))"
+cd backend/extractores && node --input-type=module -e "import { extraerSuelos } from './src/cargas-unicas/soilgrids.ts'; import d from './test/fixtures/distritos-muestra.json' with { type: 'json' }; console.log(await extraerSuelos(d))"
 ```
 
 ## Para el líder

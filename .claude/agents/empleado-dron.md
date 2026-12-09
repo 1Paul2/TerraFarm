@@ -15,10 +15,10 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (reglas R-xx, format
 - **Páginas:** `node .claude/herramientas/capturar.mjs --rutas=dron --entrar --anchos=360,390,768,1280`
   (repetir con `--tema=azul` y con `--idioma=en` para revisar el tema oscuro y el inglés).
 - **Código:**
-  - `web/src/paginas/privadas/EscaneoDron.tsx`
-  - `web/src/componentes/MapaFinca3D.tsx`
-  - `web/src/logica/elementosFinca.ts`
-  - Sus textos en `web/src/idiomas/es.ts` y `web/src/idiomas/en.ts`.
+  - `website/src/paginas/privadas/EscaneoDron.tsx`
+  - `website/src/componentes/MapaFinca3D.tsx`
+  - `website/src/logica/elementosFinca.ts`
+  - Sus textos en `website/src/idiomas/es.ts` y `website/src/idiomas/en.ts`.
 
 ## En qué fijarte especialmente
 

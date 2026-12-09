@@ -15,11 +15,11 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (reglas R-xx, format
 - **Páginas:** `node .claude/herramientas/capturar.mjs --rutas=precios --anchos=360,390,768,1280`
   (repetir con `--tema=azul` y con `--idioma=en` para revisar el tema oscuro y el inglés).
 - **Código:**
-  - `web/src/paginas/publicas/Precios.tsx`
-  - `web/src/componentes/GraficoLinea.tsx`
-  - `web/src/componentes/ListaSugerencias.tsx`
-  - `web/src/utilidades.ts`
-  - Sus textos en `web/src/idiomas/es.ts` y `web/src/idiomas/en.ts`.
+  - `website/src/paginas/publicas/Precios.tsx`
+  - `website/src/componentes/GraficoLinea.tsx`
+  - `website/src/componentes/ListaSugerencias.tsx`
+  - `website/src/utilidades.ts`
+  - Sus textos en `website/src/idiomas/es.ts` y `website/src/idiomas/en.ts`.
 
 ## En qué fijarte especialmente
 

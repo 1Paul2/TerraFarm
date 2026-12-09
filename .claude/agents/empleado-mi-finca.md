@@ -15,17 +15,17 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (reglas R-xx, format
 - **Páginas:** `node .claude/herramientas/capturar.mjs --rutas=mi-finca,fincas/nueva,siembras/nueva,siembras/s1,siembras/s1/cerrar,historial,reportar-plaga --entrar --anchos=360,390,768,1280`
   (repetir con `--tema=azul` y con `--idioma=en` para revisar el tema oscuro y el inglés).
 - **Código:**
-  - `web/src/paginas/privadas/MisFincas.tsx`
-  - `web/src/paginas/privadas/NuevaFinca.tsx`
-  - `web/src/paginas/privadas/NuevaSiembra.tsx`
-  - `web/src/paginas/privadas/MiSiembra.tsx`
-  - `web/src/paginas/privadas/CerrarSiembra.tsx`
-  - `web/src/paginas/privadas/MiHistorial.tsx`
-  - `web/src/paginas/privadas/ReportarPlaga.tsx`
-  - `web/src/componentes/CampoArea.tsx`
-  - `web/src/servicios/supabase.ts`
-  - `web/src/servicios/demo.ts`
-  - Sus textos en `web/src/idiomas/es.ts` y `web/src/idiomas/en.ts`.
+  - `website/src/paginas/privadas/MisFincas.tsx`
+  - `website/src/paginas/privadas/NuevaFinca.tsx`
+  - `website/src/paginas/privadas/NuevaSiembra.tsx`
+  - `website/src/paginas/privadas/MiSiembra.tsx`
+  - `website/src/paginas/privadas/CerrarSiembra.tsx`
+  - `website/src/paginas/privadas/MiHistorial.tsx`
+  - `website/src/paginas/privadas/ReportarPlaga.tsx`
+  - `website/src/componentes/CampoArea.tsx`
+  - `website/src/servicios/supabase.ts`
+  - `website/src/servicios/demo.ts`
+  - Sus textos en `website/src/idiomas/es.ts` y `website/src/idiomas/en.ts`.
 
 ## En qué fijarte especialmente
 

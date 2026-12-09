@@ -8,12 +8,12 @@ encajaba con la base de los extractores. Aquí se conservó lo que **no existía
 
 | Archivo | Qué hace |
 |---|---|
-| `extractores/src/clima/termico.ts` | Funciones puras: umbrales por mes (percentil), **olas de calor**, cobertura de datos, **evaluación térmica de cultivos** y **de plagas**, validación de perfiles de plaga. |
-| `extractores/src/clima/olas.ts` | Extractor `olas-calor`: lee `clima_diario` (sin APIs), detecta las olas y las guarda en `olas_calor`. Corre semanal después de `temperatura-power`. |
-| `extractores/src/comun/geometria.ts` | `puntoRepresentativo()`: un punto que siempre cae **dentro** del distrito (el centroide puede caer en otro distrito si la forma es de "C", tiene huecos o islas). Para el tema 0. |
-| `supabase/migrations/013_olas_calor.sql` | Tabla `olas_calor` con lectura pública. Se aplica sola al llegar a `dev` (ver `docs/migraciones.md`). |
-| `packages/compartido/src/esquemas/datos.ts` | Esquema Zod `OlaCalor` y su entrada en `TABLAS`. |
-| `extractores/test/termico.test.ts` | 14 pruebas sin red, adaptadas de las del prototipo. |
+| `backend/extractores/src/clima/termico.ts` | Funciones puras: umbrales por mes (percentil), **olas de calor**, cobertura de datos, **evaluación térmica de cultivos** y **de plagas**, validación de perfiles de plaga. |
+| `backend/extractores/src/clima/olas.ts` | Extractor `olas-calor`: lee `clima_diario` (sin APIs), detecta las olas y las guarda en `olas_calor`. Corre semanal después de `temperatura-power`. |
+| `backend/extractores/src/comun/geometria.ts` | `puntoRepresentativo()`: un punto que siempre cae **dentro** del distrito (el centroide puede caer en otro distrito si la forma es de "C", tiene huecos o islas). Para el tema 0. |
+| `backend/supabase/migrations/013_olas_calor.sql` | Tabla `olas_calor` con lectura pública. Se aplica sola al llegar a `dev` (ver `docs/migraciones.md`). |
+| `api/src/esquemas/datos.ts` | Esquema Zod `OlaCalor` y su entrada en `TABLAS`. |
+| `backend/extractores/test/termico.test.ts` | 14 pruebas sin red, adaptadas de las del prototipo. |
 
 ## Reglas
 
@@ -46,5 +46,5 @@ tabla propia.
 
 ```bash
 npm run extraer -- olas-calor --simulacion --distritos=CR30101,CR30501
-node --test extractores/test/termico.test.ts
+node --test backend/extractores/test/termico.test.ts
 ```

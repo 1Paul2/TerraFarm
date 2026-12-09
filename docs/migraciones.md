@@ -1,7 +1,7 @@
 # Migraciones de Supabase (automáticas)
 
 Las tablas se crean solas con GitHub Actions: cada vez que se sube a `main` o `dev` un archivo nuevo en
-`supabase/migrations/`, el workflow **Migraciones de Supabase** (`.github/workflows/migraciones.yml`)
+`backend/supabase/migrations/`, el workflow **Migraciones de Supabase** (`.github/workflows/migraciones.yml`)
 lo aplica a la base. Nadie tiene que pegar SQL a mano.
 
 ## Configuración (una sola vez, la hace quien es dueño del proyecto de Supabase)
@@ -24,7 +24,7 @@ GitHub necesita una cadena de conexión a la base para poder crear tablas.
 
 ## Cómo agregar una migración
 
-1. Crear `supabase/migrations/0NN_nombre.sql` con el siguiente número (`010_plagas.sql`, `011_...`).
+1. Crear `backend/supabase/migrations/0NN_nombre.sql` con el siguiente número (`010_plagas.sql`, `011_...`).
    Nombre en minúsculas, con `_`.
 2. Usar `create table if not exists`, `create index if not exists`, etc.
 3. Subirla a `dev` (o `main`): el workflow la aplica sola.
@@ -42,5 +42,5 @@ Con `psql` instalado y la cadena en el `.env` como `SUPABASE_DB_URL`:
 
 ```bash
 set -a; source .env; set +a
-bash supabase/aplicar-migraciones.sh
+bash backend/supabase/aplicar-migraciones.sh
 ```

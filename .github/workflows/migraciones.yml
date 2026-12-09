@@ -1,4 +1,4 @@
-# Aplica a Supabase las migraciones nuevas de supabase/migrations/ (ver docs/migraciones.md).
+# Aplica a Supabase las migraciones nuevas de backend/supabase/migrations/ (ver docs/migraciones.md).
 # Corre solo cuando se sube un cambio en esa carpeta a main o dev, o a mano desde la pestaña Actions.
 # Secreto necesario (Settings > Secrets and variables > Actions): SUPABASE_DB_URL
 name: Migraciones de Supabase
@@ -7,8 +7,8 @@ on:
   push:
     branches: [main, dev]
     paths:
-      - 'supabase/migrations/**'
-      - 'supabase/aplicar-migraciones.sh'
+      - 'backend/supabase/migrations/**'
+      - 'backend/supabase/aplicar-migraciones.sh'
   workflow_dispatch:
 
 # Nunca dos a la vez sobre la misma base.
@@ -36,4 +36,4 @@ jobs:
         run: command -v psql || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
 
       - name: Aplicar migraciones nuevas
-        run: bash supabase/aplicar-migraciones.sh
+        run: bash backend/supabase/aplicar-migraciones.sh

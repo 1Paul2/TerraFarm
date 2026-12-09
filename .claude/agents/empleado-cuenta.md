@@ -15,20 +15,20 @@ Antes de empezar, lee `.claude/revision/reglas-interfaz.md` (reglas R-xx, format
 - **Páginas:** `node .claude/herramientas/capturar.mjs --rutas=,ingresar,registrarse,ajustes,creditos --anchos=360,390,768,1280`
   (repetir con `--tema=azul` y con `--idioma=en` para revisar el tema oscuro y el inglés).
 - **Código:**
-  - `web/src/paginas/publicas/Inicio.tsx`
-  - `web/src/paginas/auth/Ingresar.tsx`
-  - `web/src/paginas/auth/Registrarse.tsx`
-  - `web/src/paginas/publicas/Ajustes.tsx`
-  - `web/src/paginas/publicas/Creditos.tsx`
-  - `web/src/componentes/Plantilla.tsx`
-  - `web/src/componentes/MenuAjustes.tsx`
-  - `web/src/componentes/MarcoCuenta.tsx`
-  - `web/src/componentes/Confirmar.tsx`
-  - `web/src/componentes/Estados.tsx`
-  - `web/src/componentes/DescargarApp.tsx`
-  - `web/src/componentes/AvisoActualizado.tsx`
-  - `web/src/App.tsx`
-  - Sus textos en `web/src/idiomas/es.ts` y `web/src/idiomas/en.ts`.
+  - `website/src/paginas/publicas/Inicio.tsx`
+  - `website/src/paginas/auth/Ingresar.tsx`
+  - `website/src/paginas/auth/Registrarse.tsx`
+  - `website/src/paginas/publicas/Ajustes.tsx`
+  - `website/src/paginas/publicas/Creditos.tsx`
+  - `website/src/componentes/Plantilla.tsx`
+  - `website/src/componentes/MenuAjustes.tsx`
+  - `website/src/componentes/MarcoCuenta.tsx`
+  - `website/src/componentes/Confirmar.tsx`
+  - `website/src/componentes/Estados.tsx`
+  - `website/src/componentes/DescargarApp.tsx`
+  - `website/src/componentes/AvisoActualizado.tsx`
+  - `website/src/App.tsx`
+  - Sus textos en `website/src/idiomas/es.ts` y `website/src/idiomas/en.ts`.
 
 ## En qué fijarte especialmente
 

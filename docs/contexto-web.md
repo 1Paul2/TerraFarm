@@ -36,7 +36,7 @@ Plataforma web para **agricultores de Costa Rica** que recomienda **qué cultiva
 | Datos públicos (búsqueda rápida) | **Algolia** |
 | Usuarios, login y datos privados | **Supabase** (PostgreSQL + Auth + RLS) |
 | Extracción de datos | Extractores en TypeScript corridos por **GitHub Actions** (diario/semanal) |
-| Validación | **Zod**, esquemas compartidos en `packages/compartido` |
+| Validación | **Zod**, esquemas compartidos en `api` |
 | Monorepo | **npm workspaces** |
 
 ### Configuración obligatoria para GitHub Pages
@@ -122,7 +122,7 @@ Ejemplo de registro de `aptitud` (valores inventados):
 Niveles de aptitud: `excelente` (≥80), `bueno` (60–79), `no_recomendado` (<60), `descartado` (con `motivo_descarte`).
 
 ### Tablas de Supabase con datos extraídos (lectura pública)
-Definidas en `supabase/migrations/009_datos_extraidos.sql`:
+Definidas en `backend/supabase/migrations/009_datos_extraidos.sql`:
 `distritos`, `clima_diario`, `humedad_suelo`, `precios_historico`, `agua_zona`, `suelos_zona`, `terreno_zona`, `cobertura_zona`, `amenazas_zona`, `alertas`, `cultivos`, `requisitos_cultivo`, `secuencias`, `gaez_zona`, `censo_canton`, `capacitaciones`, `aptitud`, `extracciones`.
 
 Las series largas (gráficos de clima, histórico de precios) se leen de Supabase; los resúmenes, de Algolia.
@@ -200,6 +200,6 @@ Usuarios de demo (mientras no esté Supabase): `agricultor@demo.cr` y `admin@dem
 ## 10. Estado actual
 
 - ✅ Algolia y Supabase creados, llaves listas.
-- ✅ Migración `009_datos_extraidos.sql` y esquemas Zod (`packages/compartido/src/esquemas/datos.ts`).
-- ✅ Interfaz web con datos de ejemplo (`web/src/datos-ejemplo/`).
+- ✅ Migración `009_datos_extraidos.sql` y esquemas Zod (`api/src/esquemas/datos.ts`).
+- ✅ Interfaz web con datos de ejemplo (`website/src/datos-ejemplo/`).
 - ⏳ Extractores de cada punto, tablas de usuarios `001`–`008`, fuentes de plagas y mercado internacional, definición exacta de los índices de Algolia.

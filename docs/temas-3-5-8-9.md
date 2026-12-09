@@ -79,7 +79,7 @@ Las secuencias de rotación se generan con reglas (CUL-01 a CUL-06), no a mano:
 
 ## Tema 8 · Amenazas estimadas (`riesgos/estimar-amenazas.ts`)
 
-La CNE solo publica sus mapas de amenazas en PDF por cantón. Mientras alguien los revisa a mano, `amenazas-estimar` escribe `extractores/datos/riesgos/amenazas.csv` con estimaciones. Cada fila dice en `fuente` de dónde sale y empieza con `estimado:`.
+La CNE solo publica sus mapas de amenazas en PDF por cantón. Mientras alguien los revisa a mano, `amenazas-estimar` escribe `backend/extractores/datos/riesgos/amenazas.csv` con estimaciones. Cada fila dice en `fuente` de dónde sale y empieza con `estimado:`.
 
 | Tipo | Regla |
 |---|---|

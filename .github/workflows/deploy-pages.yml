@@ -12,7 +12,7 @@ name: Página web
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'packages/compartido/**', 'package.json', 'package-lock.json', '.github/workflows/deploy-pages.yml']
+    paths: ['website/**', 'api/**', 'package.json', 'package-lock.json', '.github/workflows/deploy-pages.yml']
   workflow_dispatch:
 
 # Una publicación a la vez; si llegan dos cambios seguidos, el segundo espera y publica lo último.
@@ -51,7 +51,7 @@ jobs:
       - name: Compilar la web
         run: npm run build
 
-      # La herramienta gh-pages (la misma de `npm run deploy`) sube web/dist a la rama gh-pages. En GitHub hay que
+      # La herramienta gh-pages (la misma de `npm run deploy`) sube website/dist a la rama gh-pages. En GitHub hay que
       # darle la llave temporal de la corrida en la dirección del repo para que pueda subir.
       # El autor de la publicación va en la configuración de git y no en la opción -u de gh-pages: esa opción no
       # acepta los corchetes de "github-actions[bot]" ("Could not parse name and email from user option").
@@ -62,7 +62,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://git:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          cd web
+          cd website
           npx gh-pages -d dist --nojekyll -m "Publicar la web (${GITHUB_SHA::7})"
 
       - name: Resumen

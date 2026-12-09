@@ -1,6 +1,6 @@
 # Modelo de la base de datos (Supabase)
 
-Resumen de las tablas y de quién puede leer o cambiar cada una. La definición exacta está en `supabase/migrations/`;
+Resumen de las tablas y de quién puede leer o cambiar cada una. La definición exacta está en `backend/supabase/migrations/`;
 cómo aplicarlas se explica en [migraciones.md](migraciones.md).
 
 ## La llave que une todo

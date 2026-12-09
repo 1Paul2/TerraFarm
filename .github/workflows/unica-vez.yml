@@ -52,7 +52,7 @@ jobs:
       # Guarda los mapas de SoilGrids y GAEZ ya bajados para no volver a descargarlos.
       - uses: actions/cache@v6
         with:
-          path: extractores/.cache
+          path: backend/extractores/.cache
           key: extractores-cache-${{ inputs.extractor }}-${{ github.run_id }}
           restore-keys: extractores-cache-${{ inputs.extractor }}-
       - name: Carga ${{ inputs.extractor }}

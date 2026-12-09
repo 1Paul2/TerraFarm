@@ -28,7 +28,7 @@ ejemplo `…/Agropecuario.aspx#agricultura-capacitacion-cultivo-de-cafe`. Así l
 (un mismo título en dos pestañas recibe anclas distintas) y apunta a la página donde aparece el curso.
 La página general **sin** ancla sigue rechazándose, porque no identifica un curso.
 
-## Extractor automático (`extractores/src/capacitacion/ina-web.ts`)
+## Extractor automático (`backend/extractores/src/capacitacion/ina-web.ts`)
 
 Por cada curso guarda:
 
@@ -79,20 +79,20 @@ Si se confirma cobertura nacional, indicar `CR1|CR2|CR3|CR4|CR5|CR6|CR7`.
 npm ci
 ```
 ```bash
-node --test extractores/test/capacitacion-ina.test.ts extractores/test/temas-6-y-8.test.ts
+node --test backend/extractores/test/capacitacion-ina.test.ts backend/extractores/test/temas-6-y-8.test.ts
 ```
 ```bash
 npm run extraer -- capacitacion-ina-web --simulacion
 ```
 ```bash
-npm run extraer -- capacitacion-ina --archivo=../docs/capacitacion/ejemplo-prueba.csv --simulacion
+npm run extraer -- capacitacion-ina --archivo=../../docs/capacitacion/ejemplo-prueba.csv --simulacion
 ```
 
 - `capacitacion-ina-web --simulacion` baja la página real y muestra cuántos cursos leyó por tema, sin escribir.
   Con `--archivo=test/fixtures/ina-nucleo-agropecuario.html` usa la copia guardada (sin red).
 - `ejemplo-prueba.csv` tiene tres cursos con URLs de `example.invalid`: solo valen en simulación.
 - Sin `--simulacion` guarda en Supabase. Necesita en `.env` (raíz) `SUPABASE_URL` (o `VITE_SUPABASE_URL`) y
-  `SUPABASE_SERVICE_ROLE_KEY`. Las rutas de `--archivo` son relativas a `extractores/`.
+  `SUPABASE_SERVICE_ROLE_KEY`. Las rutas de `--archivo` son relativas a `backend/extractores/`.
 
 ## Detalles del guardado
 
