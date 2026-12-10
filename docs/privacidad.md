@@ -48,7 +48,8 @@ TerraFarm no usa herramientas de publicidad ni de seguimiento.
 | Open-Meteo | Las coordenadas del distrito consultado, para el pronóstico |
 | NASA GIBS | El recuadro del mapa que se está viendo, para el relieve |
 | Google Fonts | La solicitud de las letras que usa la página |
-| GitHub | La solicitud de la página y, en Android, la revisión de versiones nuevas |
+| Vercel | La solicitud de la página, en https://terrafarm-zeta.vercel.app |
+| GitHub | La solicitud de la página, en la copia de GitHub Pages, y, en Android, la revisión de versiones nuevas |
 
 Como cualquier sitio web, estos servicios ven la dirección IP de quien se conecta.
 
