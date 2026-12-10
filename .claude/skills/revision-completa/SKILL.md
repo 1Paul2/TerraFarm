@@ -48,8 +48,7 @@ avisos de que terminaron; no inventar resultados mientras tanto.
 
 ## 4. Entregar
 
-1. Guardar el informe del supremo en `.claude/revision/informes/AAAA-MM-DD.md` (y, si se quiere, los informes de
-   cada agente en la misma carpeta con su nombre).
+1. Guardar el informe del supremo en `.claude/revision/informes/AAAA-MM-DD.md`. Los de cada agente no se guardan.
 2. Mostrar al usuario el resumen, la tabla "Arreglar primero" y las reglas nuevas recomendadas.
 3. Preguntar qué arreglar. Las reglas nuevas se pasan a `reglas-interfaz.md` solo si el usuario las aprueba.
 4. Al arreglar, seguir las instrucciones del usuario (CLAUDE.md): comentario `// Correccion - Poll: …` en cada
