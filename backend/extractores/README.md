@@ -13,7 +13,6 @@ Reglas completas: el PDF "Terraformes — prompts para los extractores". Columna
 | `distritos.ts` | Lee los distritos de Supabase (o de `--distritos-archivo` para probar sin base). |
 | `puntos.ts` | "Promedio dentro del polígono": regla única **PTS-01** para todos los temas (5 + 1 por cada 25 km², máx. 20), rejilla regular dentro del distrito (siempre los mismos puntos). |
 | `power.ts` | NASA POWER **por celda** (≈ 30 celdas para todo el país), con la altitud de cada celda. |
-| `appeears.ts` | AppEEARS (NASA): login con usuario y contraseña de Earthdata, tarea por puntos, espera y lectura del CSV. Para ECOSTRESS, SMAP, SRTM y MODIS. |
 | `elevacion.ts` | Altitud real de puntos: `terreno_zona` (tema 9) o la Elevation API de Open-Meteo. |
 | `http.ts` | GET de JSON con reintentos y espera ante 429/5xx. |
 | `argumentos.ts` | Opciones de línea de comandos comunes. |
@@ -67,8 +66,6 @@ poco margen para la carga histórica del clima.
   atraso) en `clima_diario` con `fuente = 'nasa-power'`.
 - `src/cargas-unicas/temperatura-historica.ts` → **una vez**: por defecto desde 2021
   (`--desde=2001-01-01` para más años; ≈ 180 000 filas por año: revisar el espacio de Supabase).
-- `src/clima/comparar.ts` → `npm run extraer -- temperatura-comparar`: diferencia POWER − Open-Meteo
-  en CR30110, CR21101 y CR10501 (montaña). Solo lee.
 - `backend/supabase/migrations/012_vistas_clima.sql`: vistas `clima_mensual`, `clima_normales`,
   `clima_anomalias` y `clima_records` (probadas en Postgres con PGlite).
 
@@ -82,11 +79,5 @@ sin corregir). POWER no publica ET0 FAO: `evapotranspiracion_ref_mm` = null en e
 | Comando | Cada cuánto | Qué hace |
 |---|---|---|
 | `agua-open-meteo` | diario, después de `clima` | Suma por semana (lunes) y mes la lluvia y la ET0 que **ya están en `clima_diario`**: cero llamadas a Open-Meteo |
-| `agua-ecostress` | semanal | ECOSTRESS por AppEEARS: ET real (`ECO_L3T_JET.002/ETdaily`, mm/día; ALEXI no cubre Costa Rica) y estrés (`ECO_L4T_ESI.002/ESI`), sin nubes ni agua |
-| `agua-historica` | una vez | Agrega todo `clima_diario` (open-meteo y nasa-power), año por año |
 
-- `balance_mm = lluvia − ET real` si hay ECOSTRESS para ese periodo; si no, `lluvia − ET0`.
-- ET real del periodo = ET diaria media de las pasadas de ECOSTRESS × días del periodo. ECOSTRESS no
-  pasa todos los días y hay mucha nube: muchos periodos quedan en null (correcto).
-- AppEEARS **no acepta el token de Earthdata** (probado: 403); usa `EARTHDATA_USERNAME` y
-  `EARTHDATA_PASSWORD` (login → token de ~48 h en cada corrida).
+- `balance_mm = lluvia − ET0`; si falta alguna de las dos, queda en null.

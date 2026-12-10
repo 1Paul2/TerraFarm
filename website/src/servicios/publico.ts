@@ -7,8 +7,6 @@ import { guardar, leer } from './almacen';
 import { datosDe, supa } from './cliente';
 
 const db = () => supa!;
-// Correccion - Poll: habia cinco copias de la funcion que da la fecha de hoy; ahora todas usan la de utilidades.ts.
-import { hoy } from '../utilidades';
 const haceDias = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const prom = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -143,23 +141,6 @@ export async function zonaReal(base: RegistroZona): Promise<RegistroZona> {
   z.riesgos = (datosDe<{ tipo: string; nivel: NivelRiesgo }[]>(amenazas, 'Leer amenazas') ?? [])
     .map((r) => ({ tipo: NOMBRE_AMENAZA[r.tipo] ?? r.tipo, nivel: r.nivel }));
   return z;
-}
-
-/** Clima del mes actual de todos los distritos (vista clima_mensual), para comparar zonas. */
-export async function climaMensualDeTodos(): Promise<Map<string, { temp: number | null; lluvia: number | null }>> {
-  const mes = hoy().slice(0, 8) + '01';
-  const filas = datosDe<{ codigo_distrito: string; fuente: string; temp_media_c: number | null; lluvia_mm: number | null; dias: number }[]>(
-    await db().from('clima_mensual').select('codigo_distrito,fuente,temp_media_c,lluvia_mm,dias').eq('mes', mes), 'Leer clima mensual');
-  const r = new Map<string, { temp: number | null; lluvia: number | null }>();
-  for (const f of filas.sort((a, b) => (a.fuente === 'open-meteo' ? 1 : -1) - (b.fuente === 'open-meteo' ? 1 : -1))) {
-    r.set(f.codigo_distrito, { temp: f.temp_media_c, lluvia: f.lluvia_mm === null || !f.dias ? null : Math.round((f.lluvia_mm * 30) / f.dias) });
-  }
-  return r;
-}
-
-export async function suelosDeTodos(): Promise<Map<string, number | null>> {
-  const filas = datosDe<{ codigo_distrito: string; ph: number | null }[]>(await db().from('suelos_zona').select('codigo_distrito,ph'), 'Leer suelos');
-  return new Map(filas.map((f) => [f.codigo_distrito, f.ph]));
 }
 
 /** Alertas vigentes (CNE e IMN). */

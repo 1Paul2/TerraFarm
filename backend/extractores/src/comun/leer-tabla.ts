@@ -1,6 +1,6 @@
 // Lee una tabla completa de Supabase, en páginas de 1000 filas.
 // La usan los extractores que dependen de lo que otro tema ya guardó
-// (por ejemplo, ecocrop y gaez necesitan `cultivos`; capacidad-uso necesita `terreno_zona` y `suelos_zona`).
+// (por ejemplo, ecocrop y gaez necesitan `cultivos`).
 import type { NombreTabla } from '@terraformes/compartido'
 import { obtenerSupabase } from './supabase.ts'
 

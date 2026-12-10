@@ -124,7 +124,7 @@ export default function Plantilla() {
               ultima linea, porque sus licencias piden nombrar a los autores. */}
         </div>
         <div className="pie-final">
-          © 2026 TerraFarm · Together we grow · NASA Space Apps Challenge · Costa Rica · <Link to="/creditos">{t.creditos.enlace}</Link>
+          © 2026 TerraFarm · Together we grow · Costa Rica · <Link to="/creditos">{t.creditos.enlace}</Link>
         </div>
       </footer>
 

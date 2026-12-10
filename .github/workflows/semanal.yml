@@ -1,13 +1,12 @@
 # Extractores SEMANALES → Supabase. Cada tema agrega su paso en el job que le toca.
 # Secretos necesarios (Settings > Secrets and variables > Actions):
-#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (+ los de cada fuente que los necesite):
-#   ECOSTRESS (AppEEARS) necesita EARTHDATA_USERNAME y EARTHDATA_PASSWORD (AppEEARS rechaza el token).
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 name: Extractores semanales
 
 on:
   schedule:
     - cron: '0 8 * * 1'    # lunes 02:00 Costa Rica (UTC-6): capacitación INA
-    - cron: '0 10 * * 1'   # lunes 04:00 Costa Rica: humedad, temperatura y ECOSTRESS
+    - cron: '0 10 * * 1'   # lunes 04:00 Costa Rica: humedad, temperatura, precios del CNP y aptitud
   workflow_dispatch:
 
 permissions:
@@ -24,7 +23,7 @@ env:
 
 jobs:
   # Tema 6 · Capacitación del agricultor (docs/capacitacion/README.md):
-  # cursos de la página del Núcleo Agropecuario del INA + el CSV revisado a mano (otros cursos o instituciones).
+  # cursos de la página del Núcleo Agropecuario del INA.
   capacitacion-ina:
     if: github.event.schedule == '0 8 * * 1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -39,14 +38,11 @@ jobs:
       - run: node --test backend/extractores/test/capacitacion-ina.test.ts backend/extractores/test/temas-6-y-8.test.ts
       - name: Cursos de la página del INA
         run: npm run extraer -- capacitacion-ina-web
-      - name: Cargar CSV revisado del INA
-        if: ${{ !cancelled() }}
-        run: npm run extraer -- capacitacion-ina --archivo=../../docs/capacitacion/plantilla.csv
 
   extraer:
     if: github.event.schedule == '0 10 * * 1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 240   # ECOSTRESS espera a que AppEEARS procese (hasta 90 min por tarea)
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -63,19 +59,6 @@ jobs:
       - name: Temperatura NASA POWER
         if: ${{ !cancelled() }}
         run: npm run extraer -- temperatura-power
-
-      # Tema 7 · Olas de calor: lee clima_diario (sin APIs) y guarda olas_calor
-      - name: Olas de calor
-        if: ${{ !cancelled() }}
-        run: npm run extraer -- olas-calor
-
-      # Tema 4 · ECOSTRESS (ET real y estrés hídrico) vía AppEEARS
-      - name: Agua ECOSTRESS
-        if: ${{ !cancelled() }}
-        env:
-          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
-          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
-        run: npm run extraer -- agua-ecostress
 
       # Tema 3 · Precios nacionales semanales del CNP (Excel "Lista comparativa": frijol, papa, cebolla… por región).
       # Va antes de Aptitud para que la nota de mercado use la semana nueva. Son ≈ 8 consultas al portal del CNP.

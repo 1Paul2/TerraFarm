@@ -35,13 +35,16 @@ Los llenan los extractores; cualquiera los puede leer y nadie los puede cambiar 
 | Tema | Tablas |
 |---|---|
 | Ubicación | `distritos` |
-| Clima | `clima_diario`, `olas_calor`, `lluvia_satelite` |
-| Agua y suelo | `humedad_suelo`, `agua_zona`, `suelos_zona`, `terreno_zona`, `cobertura_zona` |
-| Cultivos | `cultivos`, `requisitos_cultivo`, `secuencias` (rotación), `gaez_zona`, `censo_canton` |
+| Clima | `clima_diario` |
+| Agua y suelo | `humedad_suelo`, `agua_zona`, `suelos_zona`, `terreno_zona` |
+| Cultivos | `cultivos`, `requisitos_cultivo`, `secuencias` (rotación), `gaez_zona` |
 | Mercado | `precios_historico` |
 | Riesgos | `amenazas_zona`, `alertas` |
 | Cursos | `capacitaciones` |
 | Resultado | `aptitud`: el puntaje de cada cultivo en cada distrito |
+
+La base conserva cuatro tablas que ya nadie llena ni lee: `olas_calor`, `lluvia_satelite`, `cobertura_zona` y
+`censo_canton`.
 
 `extracciones` registra cada corrida de los extractores y solo la ven los administradores.
 

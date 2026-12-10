@@ -23,8 +23,8 @@ El flujo `.github/workflows/ios.yml` compila la web y la app en una Mac de GitHu
 - En un **PR** y en **dev** comprueba que compila, revisa que la app lleve los textos de permisos y la web, y
   deja `TerraFarm-simulador.zip` como artefacto (sirve en el simulador de una Mac, no en un iPhone).
 - También se puede correr a mano desde la pestaña **Actions** (App iPhone → Run workflow).
-- Usa los mismos secretos opcionales que Android (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
-  `VITE_ALGOLIA_APP_ID`, `VITE_ALGOLIA_SEARCH_KEY`); sin ellos la app abre en modo demo.
+- Usa los mismos secretos opcionales que Android (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`);
+  sin ellos la app abre en modo demo.
 
 Por ahora no se firma: para instalarla en un iPhone hace falta la cuenta de Apple Developer (ver abajo).
 

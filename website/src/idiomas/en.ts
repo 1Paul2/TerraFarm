@@ -5,7 +5,6 @@ const num = (n: number, max = 1) => n.toLocaleString('en-US', { maximumFractionD
 
 export const en: Textos = {
   codigo: 'en',
-  nombreIdioma: 'English',
   locale: 'en-US',
 
   comun: {
@@ -18,7 +17,6 @@ export const en: Textos = {
     guardando: 'Saving…',
     noEncontrada: 'We could not find that page',
     irInicio: 'Go home',
-    datosEjemplo: 'Test version: data shown is sample data.',
     demoAislado: 'Demo mode: farms and reports are examples; changes are saved only on this device.',
     datosReales: 'Real data: climate (NASA, Open-Meteo), soil (SoilGrids), terrain (SRTM), crops (FAO, MAG) and prices (PIMA-CENADA). Hazards are estimated and pest sheets are for reference.',
     sinDato: 'No data',
@@ -32,8 +30,6 @@ export const en: Textos = {
     sinAccesoTexto: 'This section is only for the administration team.',
     volverInicio: 'Back to home',
     pideEntrar: '🔒 Needs an account',
-    temaClaro: 'Cream theme',
-    temaOscuro: 'Dark blue theme',
     cambiarIdioma: 'Change language',
     idioma: 'Language',
     pie: 'Data: NASA, Open-Meteo (forecast), PIMA (prices at CENADA, the wholesale market), CNP (National Production Council), IMN (National Weather Institute), CNE (National Emergency Commission), SoilGrids and GAEZ (soils and crops), INA (National Learning Institute).',
@@ -140,7 +136,6 @@ export const en: Textos = {
     administracion: 'Admin',
     entrar: 'Sign in',
     salir: 'Sign out',
-    miCuenta: 'My account',
     misFincas: 'My farms',
     miHistorial: 'My history',
     secciones: 'Sections',
@@ -206,7 +201,6 @@ export const en: Textos = {
     cuidado: 'Watch out for:',
     porQue: 'Why this score?',
     sembrar: 'Plant on my farm',
-    sembrarAria: (c) => `Plant ${c} on my farm`,
     quePuntaje: (n) =>
       `${n}/100 says how well this crop grows in this district. It counts climate (30\u00A0%), water (25\u00A0%), soil (20\u00A0%), risks (15\u00A0%) and market price (10\u00A0%). 85 or more: Excellent · 65 to 84: Good · under 65: Not recommended. It does not count what your neighbors already planted: if there is a warning note, keep it in mind.`,
     estimado: 'Approximate calculation: we do not have the full study of this district yet.',
@@ -329,8 +323,6 @@ export const en: Textos = {
     noConviene: (n) => `Crops not advisable here (${n})`,
     reportar: 'Report a pest',
     dron: 'Drone scan',
-    eligeZona: 'Choose an area to see what to plant',
-    eligeZonaTexto: 'Use your location or choose province, canton and district.',
     sinDatos: (d: string) => `We do not have crop recommendations for ${d} yet. We are loading data for every district.`,
   },
 
@@ -650,7 +642,6 @@ export const en: Textos = {
     cultivo: 'Crop',
     eligeCultivo: 'Choose a crop',
     cambiar: 'Change',
-    noRecomienda: (m) => `⚠️ Not recommended: ${m}. You can continue, but the pest risk is higher.`,
     area: 'Planted area',
     areaMax: (finca, ha) => `The farm “${finca}” measures ${ha} ha: the planting can take up to that.`,
     faltaArea: 'Type how much you will plant (a number greater than 0).',
