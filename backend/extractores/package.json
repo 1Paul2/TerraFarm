@@ -16,7 +16,7 @@
     "@supabase/supabase-js": "^2.45.0",
     "@terraformes/compartido": "*",
     "@turf/turf": "^7.1.0",
-    "geotiff": "^2.1.3",
+    "geotiff": "^3.0.5",
     "xlsx": "file:vendor/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   }
