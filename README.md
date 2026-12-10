@@ -120,7 +120,7 @@ Legumes such as beans return nitrogen to the soil. Repeating the same family (po
 | Real data loaded | Climate, temperature, soil moisture, water balance, soils, terrain, hazards, crop requirements, FAO suitability, wholesale prices, IMN forecasts and INA courses for all 492 districts. | Row counts in [The database today](#the-database-today) |
 | Recommendation engine | Rotation rules, crop suitability scoring per district and per crop, sowing month. | `backend/extractores/src/cultivos/catalogo.ts`, `backend/extractores/src/aptitud/calcular.ts` |
 | Tests | Automated tests for the extractors and the web logic (no internet needed). | `backend/extractores/test/`, `website/test/` |
-| Deployment | Public site on GitHub Pages, published automatically on every change to `main` (or by hand with `npm run deploy`). | `.github/workflows/deploy-pages.yml` → branch `gh-pages` |
+| Deployment | Public site on Vercel, with a second copy on GitHub Pages published automatically on every change to `main` (or by hand with `npm run deploy`). | [terrafarm-zeta.vercel.app](https://terrafarm-zeta.vercel.app/); `.github/workflows/deploy-pages.yml` → branch `gh-pages` |
 | Mobile apps | Native Android shell (APK built and published by GitHub Actions) and native iOS shell. | `app-android/`, `app-iphone/`, `.github/workflows/android.yml`, `.github/workflows/ios.yml` |
 | Next stage | Agronomic validation, maize/rice/coffee prices, real users. | [Next steps](#development-status-and-next-steps) |
 
@@ -392,7 +392,7 @@ TerraFarm/
 | Extractors | Node.js 22+ running TypeScript directly, `@turf/turf` for polygons, `geotiff` for FAO rasters, headless Chrome + `pdftotext` for PIMA | One command per source: `npm run extraer -- <name>` |
 | Database & auth | Supabase (PostgreSQL, Auth, RLS) | 14 migrations, roles farmer / technician / admin |
 | Automation | GitHub Actions | Migrations on push, daily and weekly extractions, manual one-time loads |
-| Hosting | GitHub Pages (branch `gh-pages`) | `deploy-pages.yml` on every push to `main`; `npm run deploy` by hand |
+| Hosting | Vercel, plus a copy on GitHub Pages (branch `gh-pages`) | Vercel: build `npm run build`, output `website/dist`, variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. GitHub Pages: `deploy-pages.yml` on every push to `main`; `npm run deploy` by hand |
 | Android | Kotlin, Jetpack Compose, Material 3, WebView | One web view per tab with the packaged web; same language/theme bridge as iOS; location permission, photo picker and Back button; APK built by GitHub Actions |
 | iOS | SwiftUI + WebKit | One web view per tab, shared session; `app-iphone/preparar-web.sh` copies the built web into the app |
 
@@ -719,14 +719,16 @@ The team used AI assistants during development and documentation: **Claude (incl
 ## Live deployment
 
 <h1 align="center">
-  🌱 <a href="https://1paul2.github.io/TerraFarm/">1paul2.github.io/TerraFarm</a>
+  🌱 <a href="https://terrafarm-zeta.vercel.app/">terrafarm-zeta.vercel.app</a>
 </h1>
 
 <h2 align="center">
-  👉 <a href="https://1paul2.github.io/TerraFarm/">OPEN TERRAFARM</a> 👈
+  👉 <a href="https://terrafarm-zeta.vercel.app/">OPEN TERRAFARM</a> 👈
 </h2>
 
-<p align="center"><b>https://1paul2.github.io/TerraFarm/</b></p>
+<p align="center"><b>https://terrafarm-zeta.vercel.app/</b></p>
+
+<p align="center">Second copy on GitHub Pages: <a href="https://1paul2.github.io/TerraFarm/">1paul2.github.io/TerraFarm</a></p>
 
 <h3 align="center">
   📱 <a href="https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk">Download the Android app (APK)</a>

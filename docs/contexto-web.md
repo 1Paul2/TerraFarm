@@ -32,7 +32,7 @@ Plataforma web para **agricultores de Costa Rica** que recomienda **qué cultiva
 | Lenguaje | **TypeScript en todo** (no Python) |
 | Web | **React + Vite + TypeScript**, como **PWA** (instalable en el celular) |
 | Futuro app | Empaquetar la misma web con **Capacitor** |
-| Hosting web | **GitHub Pages** (sitio estático, sin servidor propio) |
+| Hosting web | **Vercel** (https://terrafarm-zeta.vercel.app) y una copia en **GitHub Pages** (sitio estático, sin servidor propio) |
 | Datos públicos, usuarios, login y datos privados | **Supabase** (PostgreSQL + Auth + RLS) |
 | Extracción de datos | Extractores en TypeScript corridos por **GitHub Actions** (diario/semanal) |
 | Validación | **Zod**, esquemas compartidos en `api` |
@@ -53,7 +53,7 @@ Fuentes (NASA, Open-Meteo, PIMA, CNP, IMN, CNE, SoilGrids, GAEZ, EcoCrop, INA…
 Supabase (fuente de verdad de TODO)
    │  aptitud/calcular.ts calcula zona × cultivo
    ▼
-Web (React en GitHub Pages)
+Web (React en Vercel y GitHub Pages)
    ├── lee los datos públicos (llave anon)
    └── login + datos del usuario (llave anon + RLS)
 ```
