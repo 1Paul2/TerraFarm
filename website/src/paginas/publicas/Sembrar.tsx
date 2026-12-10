@@ -55,7 +55,7 @@ export default function Sembrar() {
       <section className="portada con-mapa">
         <img className="portada-foto" src="./imagenes/cr-colinas.jpg" alt="" aria-hidden />
         <div className="portada-texto">
-          <span className="portada-sello"><Icono nombre="globo" tam={16} /> NASA Space Apps · Costa Rica</span>
+          <span className="portada-sello"><Icono nombre="globo" tam={16} /> Costa Rica</span>
           <h1>{t.inicio.titulo}</h1>
           <p>{t.inicio.subtitulo}</p>
         </div>

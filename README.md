@@ -1,8 +1,6 @@
 # TerraFarm — Together We Grow
 
 **Team:** Terraformers
-**Event:** NASA Space Apps Challenge 2026
-**Challenge:** Field Shift — *Cambio en el campo: adaptación de granjas agrícolas mediante datos de la NASA*
 **Pilot country:** Costa Rica (492 districts)
 **Project status:** Working web prototype connected to a real database with real NASA and Costa Rican data; some integrations and the agronomic validation are still pending (listed below)
 **Documentation date:** November 15, 2026
@@ -16,7 +14,7 @@
 ## Table of contents
 
 1. [About TerraFarm](#about-terrafarm)
-2. [The challenge we address](#the-challenge-we-address)
+2. [The problem we address](#the-problem-we-address)
 3. [Project story and development history](#project-story-and-development-history)
 4. [What TerraFarm does — screen by screen](#what-terrafarm-does--screen-by-screen)
 5. [How a recommendation is built](#how-a-recommendation-is-built)
@@ -30,7 +28,7 @@
 13. [Development status and next steps](#development-status-and-next-steps)
 14. [Local development](#local-development)
 15. [Team](#team)
-16. [Declaration of Super Intelligence (SI) / AI assistance](#declaration-of-super-intelligence-si--ai-assistance)
+16. [Use of AI assistance](#use-of-ai-assistance)
 17. [References](#references)
 18. [Live deployment](#live-deployment)
 
@@ -62,15 +60,13 @@ TerraFarm is available in three ways, all showing the same screens and data:
 - **Android app** (`app-android/`, Kotlin + Jetpack Compose). It packages the web app with native Material 3 tabs, works without internet, and is built automatically by GitHub Actions. The APK can be downloaded from the web ("Download the app" button) or directly: [TerraFarm.apk](https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk). It is **not on Google Play**.
 - **iOS app** (`app-iphone/`, SwiftUI + WebKit), with native tabs. GitHub Actions builds it in the cloud (no Mac needed), but it is **not yet on TestFlight or the App Store** (steps in `app-iphone/README.md`).
 
-A **28-second demo video** for the judges is produced in code with Remotion (`video/`).
-
 TerraFarm is meant to **support** a farmer's own experience, laboratory soil tests, local agronomists (MAG/INTA technicians) and official warnings. It does not replace any of them. Every screen says where its data comes from and what is estimated.
 
 ---
 
-## The challenge we address
+## The problem we address
 
-NASA's 2026 *Field Shift* challenge asks teams to combine NASA Earth observations with local soil information, crop characteristics and farmer priorities. The goal is rotation strategies that protect soil health and strengthen resilience. TerraFarm applies that challenge to a practical workflow, instead of showing satellite readings as isolated charts.
+TerraFarm combines climate, soil and market data with crop characteristics and farmer priorities. The goal is rotation strategies that protect soil health and strengthen resilience, presented as a practical workflow instead of isolated charts.
 
 Agricultural decisions depend on factors that interact with each other:
 
@@ -126,7 +122,6 @@ Legumes such as beans return nitrogen to the soil. Repeating the same family (po
 | Tests | 100 automated tests for the extractors (no internet needed). | `backend/extractores/test/` |
 | Deployment | Public site on GitHub Pages, published automatically on every change to `main` (or by hand with `npm run deploy`). | `.github/workflows/deploy-pages.yml` → branch `gh-pages` |
 | Mobile apps | Native Android shell (APK built and published by GitHub Actions) and native iOS shell. | `app-android/`, `app-iphone/`, `.github/workflows/android.yml`, `.github/workflows/ios.yml` |
-| Demo video | 28-second video: map zoom, drone scan, real app footage, storm alert, globe; subtitles and an "AI-assisted" watermark. | `video/`, `docs/video/guion.md` |
 | Next stage | Agronomic validation, maize/rice/coffee prices, NDVI, census, real users. | [Next steps](#development-status-and-next-steps) |
 
 The Git history of this repository starts on **November 14, 2026**. No earlier founding date, completed farmer pilot, award, institutional partnership or measured yield increase is claimed.
@@ -393,7 +388,6 @@ TerraFarm/
 │   │   └── test/            Offline tests
 │   └── supabase/            SQL migrations, migration runner, demo data loader
 ├── docs/                    Technical documentation per topic
-├── video/                   Remotion project of the 28-second demo video (scenes, music, subtitles)
 └── .github/workflows/       Tests, app builds, migrations, data extractions, Pages deployment
 ```
 
@@ -409,7 +403,6 @@ TerraFarm/
 | Hosting | GitHub Pages (branch `gh-pages`) | `deploy-pages.yml` on every push to `main`; `npm run deploy` by hand |
 | Android | Kotlin, Jetpack Compose, Material 3, WebView | One web view per tab with the packaged web; same language/theme bridge as iOS; location permission, photo picker and Back button; APK built by GitHub Actions |
 | iOS | SwiftUI + WebKit | One web view per tab, shared session; `app-iphone/preparar-web.sh` copies the built web into the app |
-| Demo video | Remotion (React video), Node scripts for audio and voice cleanup | `npm run render` inside `video/` produces `out/terrafarm-demo.mp4` |
 
 **Extractor commands available** (`backend/extractores/src/main.ts`):
 `distritos`, `clima`, `clima-historico`, `lluvia-imerg`, `humedad-open-meteo`, `humedad-power`, `agua-open-meteo`, `agua-ecostress`, `agua-historica`, `temperatura-power`, `temperatura-historica`, `temperatura-comparar`, `olas-calor`, `imn-subestacional`, `cne`, `imn`, `amenazas-estimar`, `amenazas`, `soilgrids`, `ecocrop`, `gaez`, `areas-protegidas`, `censo`, `capacidad-uso`, `precios-pima`, `cultivos`, `terreno`, `aptitud`, `capacitacion-ina-web`, `capacitacion-ina`.
@@ -591,7 +584,6 @@ A simple before/after change alone cannot prove that TerraFarm caused it.
 | Web interface (public, private and admin screens, ES/EN, two themes, offline) | ✅ Working |
 | Android app (APK) | ✅ Built automatically and downloadable |
 | iOS app | 🟡 Builds in GitHub Actions; not on TestFlight yet (needs an Apple Developer account) |
-| 28-second demo video | ✅ Produced (Remotion) |
 | Accounts, roles and personal records in a real database | ✅ Working |
 | NASA POWER climate, temperature and soil moisture | ✅ Loaded and updated automatically |
 | SRTM terrain and slope | ✅ Loaded |
@@ -664,8 +656,6 @@ Never put a private key in a `VITE_*` variable: everything with that prefix ends
 
 **iOS app:** run `app-iphone/preparar-web.sh` to copy the built web into the app, then open `app-iphone/Terraformes.xcodeproj` in Xcode (details and TestFlight steps in `app-iphone/README.md`).
 
-**Demo video:** `cd video && npm install && npm run dev` opens Remotion Studio; `npm run render` produces the MP4 (script and timing in `docs/video/guion.md`).
-
 **More documentation:** `docs/migraciones.md` (database migrations), `docs/temas-2-y-10.md` (soil moisture and compatibility), `docs/temas-3-5-8-9.md` (prices, crops, hazards, terrain and suitability), `docs/fenomenos-naturales.md` (IMN and CNE), `docs/temperatura-termica.md` (altitude correction and heat waves), `docs/capacitacion/` (INA courses), `docs/contexto-web.md` (web design rules).
 
 ---
@@ -683,11 +673,9 @@ Never put a private key in a `VITE_*` variable: everything with that prefix ends
 | Santiago Portuguez Henández |
 | Kenni González Blandón |
 
-Names should be checked against the team registration before submission.
-
 ---
 
-## Declaration of Super Intelligence (SI) / AI assistance
+## Use of AI assistance
 
 The team used AI assistants during development and documentation: **Claude (including Claude Code, by Anthropic), Codex, Gemini, GitHub Copilot and ChatGPT**.
 
@@ -709,23 +697,13 @@ The team used AI assistants during development and documentation: **Claude (incl
 - AI-generated text and code are not a substitute for NASA data, government statistics or agronomic verification.
 - **All the data shown in TerraFarm comes from the sources listed above, not from an AI model.**
 - The crop and pest photos are real photographs from Wikimedia Commons, not AI-generated images.
-- **Demo video:** its music and sound effects are generated, and the video carries a visible **"AI-assisted" watermark**. The voice-over is a real voice recorded with a phone, cleaned with audio filters (`video/scripts/voz.mjs`).
-
-**Disclosure checklist for the 2026 submission:**
-
-- **Text / documentation:** AI-assisted writing is acknowledged here and in the submission notes.
-- **Code and data:** AI-assisted code is acknowledged in this section; the team reviewed it and the automated tests pass. No test or review is claimed that did not happen.
-- **Images and video:** the team must add a visible "AI-generated" watermark to any SI-generated image or video used in the presentation, and must not put NASA logos, flags or mission identifiers in generated assets.
-- **Audio:** if any is SI-generated, disclose it in the description and metadata.
-- **Form:** select every SI-use category that actually applies; do not select "I did not use SI".
 
 ---
 
 ## References
 
-### Competition and scientific context
+### Scientific context
 
-- [NASA Space Apps Challenge 2026: Field Shift](https://www.spaceappschallenge.org/2026/challenges/field-shift-adapting-farms-with-nasa-data/) — challenge goal and intended use of NASA data.
 - [NASA POWER — Parameters](https://power.larc.nasa.gov/parameters/) and [Daily API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) — meteorological and soil-wetness data used by TerraFarm.
 - [SRTM](https://www.earthdata.nasa.gov/data/instruments/srtm) and [OpenTopoData](https://www.opentopodata.org/) — terrain data used by TerraFarm.
 - [ECOSTRESS](https://ecostress.jpl.nasa.gov/data), [MODIS MOD13Q1](https://lpdaac.usgs.gov/products/mod13q1v061/), [GPM](https://gpm.nasa.gov/data), [SMAP L4](https://nsidc.org/data/spl4smgp/versions/8) — NASA products researched or prepared for the next stage.

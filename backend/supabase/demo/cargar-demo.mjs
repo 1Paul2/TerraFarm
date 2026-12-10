@@ -1,4 +1,4 @@
-// Crea las cuentas de demostración para los jueces y les carga fincas, siembras, notas, reportes y
+// Crea las cuentas de demostración y les carga fincas, siembras, notas, reportes y
 // vuelos de dron en la base REAL. Se puede correr varias veces: no duplica nada.
 //
 //   node --env-file=.env backend/supabase/demo/cargar-demo.mjs

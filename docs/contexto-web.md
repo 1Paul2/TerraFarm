@@ -6,12 +6,12 @@
 
 Plataforma web para **agricultores de Costa Rica** que recomienda **qué cultivar en cada zona** (provincia → cantón → distrito), cruzando clima, suelo, agua, mercado, riesgos naturales, plagas e historial de siembras.
 
-- Proyecto de **hackathon**, equipo de **6 personas**.
+- Equipo de **6 personas**.
 - Los usuarios finales son agricultores: muchos usan **celular**, con **mala señal** y poca experiencia con tecnología.
-- Debe poder **presentarse a jueces** con usuarios de demostración.
+- Debe poder **mostrarse** con usuarios de demostración.
 - La web debe poder convertirse en **app** más adelante.
 
-### Los 11 puntos del enunciado
+### Los 11 temas que cubre
 
 1. Clima
 2. Humedad del suelo
@@ -186,7 +186,7 @@ Las series largas (gráficos de clima, histórico de precios) se leen de Supabas
 - **Funcionar con mala señal:** guardar datos consultados y poner en cola los reportes hechos sin conexión.
 - **Accesible:** buen contraste y elementos táctiles grandes.
 
-## 9. Demo para los jueces
+## 9. Recorrido de demostración
 
 1. Elegir una zona y ver los mejores cultivos.
 2. Iniciar sesión como agricultor y crear una finca.

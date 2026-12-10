@@ -35,7 +35,7 @@ export default function Inicio() {
       <section className="portada portada-inicio">
         <img className="portada-foto" src="./imagenes/cr-colinas.jpg" alt="" aria-hidden />
         <div className="portada-texto">
-          <span className="portada-sello"><Icono nombre="globo" tam={16} /> NASA Space Apps · Costa Rica</span>
+          <span className="portada-sello"><Icono nombre="globo" tam={16} /> Costa Rica</span>
           <h1>{t.portal.titulo}</h1>
           <p>{t.portal.subtitulo}</p>
           {zona && (
