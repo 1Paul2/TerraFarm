@@ -10,7 +10,6 @@ npm run extraer -- cultivos          # tema 5: cultivos + secuencias
 npm run extraer -- ecocrop           # tema 10: requisitos_cultivo (FAO EcoCrop)
 npm run extraer -- gaez              # tema 10: gaez_zona (FAO GAEZ)
 npm run extraer -- terreno           # tema 9: altitud y pendiente
-npm run extraer -- capacidad-uso     # tema 10: usa la pendiente
 npm run extraer -- precios-pima      # tema 3: boletines PIMA-CENADA
 npm run extraer -- amenazas-estimar  # tema 8: escribe datos/riesgos/amenazas.csv (solo si no hay uno revisado)
 npm run extraer -- amenazas          # tema 8: carga el CSV
@@ -75,7 +74,7 @@ Las secuencias de rotación se generan con reglas (CUL-01 a CUL-06), no a mano:
 - **Altitud:** media, mínima y máxima de los mismos 5–20 puntos por distrito que usan clima y suelo.
 - **Pendiente:** en cada punto se piden las alturas 100 m al este, oeste, norte y sur en OpenTopoData (SRTM 90 m) y se calcula con diferencias centrales. Se guarda el promedio del distrito.
 - **Fuente de las alturas:** todas salen del mismo modelo y no gastan cupo de Open-Meteo (`soloOpenTopoData`, ELE-03).
-- **Columnas:** solo escribe las suyas. `area_protegida_pct` y `capacidad_uso_clase` son de otros extractores.
+- **Columnas:** solo escribe las suyas. `area_protegida_pct` es del extractor `areas-protegidas`.
 
 ## Tema 8 · Amenazas estimadas (`riesgos/estimar-amenazas.ts`)
 

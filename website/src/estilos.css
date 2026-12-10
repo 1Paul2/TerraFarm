@@ -57,51 +57,14 @@ img { max-width: 100%; }
 .nav-principal a.active { color: var(--primario); background: var(--primario-suave); }
 
 .herramientas { display: flex; align-items: center; gap: 8px; }
-.boton-icono {
-  display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px;
-  border: 1px solid var(--borde); border-radius: 999px; background: var(--superficie);
-  color: var(--texto); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
-}
-.boton-icono:hover { border-color: var(--borde-fuerte); background: var(--superficie-2); }
-.menu-idioma { position: relative; }
-.boton-idioma {
-  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px;
-  border: 1px solid var(--borde); border-radius: 999px; background: var(--superficie);
-  color: var(--texto); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
-}
-.boton-idioma:hover, .boton-idioma[aria-expanded='true'] { border-color: var(--borde-fuerte); background: var(--superficie-2); }
 .flecha { font-size: 0.8rem; transition: transform 0.15s; }
-.flecha-arriba { transform: rotate(180deg); }
-.menu-idioma-lista {
-  position: absolute; right: 0; top: 52px; z-index: 40; min-width: 190px; margin: 0; padding: 6px; list-style: none;
-  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-chico); box-shadow: var(--sombra-fuerte);
-}
-.menu-idioma-lista button {
-  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px;
-  border: 0; border-radius: 8px; background: none; color: var(--texto); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
-}
-.menu-idioma-lista button:hover { background: var(--superficie-2); }
-.menu-idioma-lista button[aria-checked='true'] { background: var(--primario-suave); color: var(--primario); }
-.marca-elegido { margin-left: auto; }
 .bandera { display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
 .icono-svg { display: inline-block; vertical-align: -0.12em; }
 .enlace-admin { display: none; }
-
-.menu-cuenta { position: relative; }
-.menu-cuenta summary { list-style: none; cursor: pointer; }
-.menu-cuenta summary::-webkit-details-marker { display: none; }
 .avatar {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   background: var(--primario); color: var(--primario-texto); font-weight: 800; font-size: 1.05rem;
 }
-.menu-cuenta-panel {
-  position: absolute; right: 0; top: 54px; width: min(300px, calc(100vw - 32px));
-  display: flex; flex-direction: column; gap: 4px; padding: 14px;
-  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra-fuerte);
-}
-.menu-cuenta-panel a { padding: 10px 8px; border-radius: 8px; text-decoration: none; }
-.menu-cuenta-panel a:hover { background: var(--superficie-2); }
-.menu-cuenta-panel small { word-break: break-all; }
 
 .pestanas {
   position: fixed; inset: auto 0 0 0; z-index: 30;
@@ -117,7 +80,6 @@ img { max-width: 100%; }
 
 .banda { margin: 0; padding: 8px 16px; font-size: 0.9rem; text-align: center; }
 .banda-sin-senal { background: var(--bue-fondo); font-weight: 600; }
-.banda-ok { background: var(--exc-fondo); cursor: pointer; }
 .banda-ejemplo { background: var(--superficie-2); color: var(--texto-suave); font-size: 0.8rem; padding: 4px 16px; }
 
 .esqueleto-bloque {
@@ -214,7 +176,6 @@ img { max-width: 100%; }
   .marca span { display: none; }
   .herramientas { gap: 6px; }
   .herramientas .boton-pequeno { padding: 6px 12px; }
-  .boton-idioma { padding: 0 10px; }
 }
 
 /* ================= Botones y formularios ================= */
@@ -315,9 +276,6 @@ select:disabled { opacity: 0.55; }
 .aviso-error { background: var(--nor-fondo); }
 .aviso-ok { background: var(--exc-fondo); font-weight: 600; }
 /* "No encontramos su ubicación": tiene que verse, no es un texto de ayuda */
-.aviso-ubicacion { display: grid; gap: 4px; border-left: 5px solid var(--error); color: var(--texto); }
-.aviso-ubicacion p { margin: 0; }
-.aviso-ubicacion-titulo { display: flex; align-items: center; gap: 8px; color: var(--error); }
 .actualizado { font-size: 0.85rem; color: var(--texto-suave); margin: 4px 0 12px; }
 .cargando { display: flex; align-items: center; gap: 10px; color: var(--texto-suave); padding: 16px 0; }
 .girando { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--borde); border-top-color: var(--primario); animation: girar 0.8s linear infinite; }
@@ -493,7 +451,6 @@ select:disabled { opacity: 0.55; }
 /* Tarjeta de cultivo (vertical, sirve en columnas angostas) */
 .tarjeta-cultivo { display: flex; flex-direction: column; gap: 8px; }
 .tc-enlace { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: var(--texto); text-decoration: none; }
-.tc-arriba { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; }
 .tc-nombre { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; line-height: 1.25; }
 .tc-posicion {
   display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
@@ -687,19 +644,12 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .linea-tiempo li a { color: var(--texto); }
 
 /* ================= Dron ================= */
-.mapa-dron { margin: 8px 0; max-width: 820px; }
-.mapa-cuadricula { display: grid; gap: 3px; padding: 8px; border-radius: var(--radio); background: var(--tierra); }
-.celda { aspect-ratio: 1; border-radius: 4px; display: grid; place-items: center; font-weight: 900; color: #fff; }
-.celda-sana { background: #2f8a3e; }
-.celda-estres { background: #d9a400; }
-.celda-critica { background: #c0391b; }
 .leyenda { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.85rem; }
 .leyenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; }
 
 /* ================= Movimiento (Campo) =================
    Todo es opcional: si el aparato pide menos movimiento, o el navegador no soporta
    animaciones ligadas al scroll, la página se ve igual, solo sin animar. */
-.config { margin-top: 32px; max-width: 560px; }
 .boton, .acceso, .chip, .interruptor button, .opciones-cara button { transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.15s, box-shadow 0.15s, border-color 0.15s; }
 .boton:active, .acceso:active, .chip:active, .opciones-cara button:active { transform: scale(0.96); }
 .pestanas a.active svg { animation: salto 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
@@ -734,14 +684,9 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .portada > :not(.portada-foto) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .portada-foto { animation: fondo linear both; animation-timeline: scroll(root); animation-range: 0 600px; } @keyframes fondo { to { transform: translateY(9%); } } } }
 
-/* Alertas: toda la tarjeta es el botón (el primer lugar la cubre); otros lugares quedan por encima como enlaces propios. */
+/* Alertas */
 .alerta { position: relative; transition: transform 0.14s, box-shadow 0.15s; }
 .alerta:hover { box-shadow: var(--sombra-fuerte); transform: translateY(-2px); }
-.alerta:has(.alerta-enlace) { cursor: pointer; }
-.alerta-enlace::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio); }
-.alerta-enlace:focus-visible { outline: none; }
-.alerta-enlace:focus-visible::after { outline: 3px solid var(--primario); outline-offset: 2px; }
-.alerta a:not(.alerta-enlace) { position: relative; z-index: 1; }
 .icono-cultivo svg { width: 78%; height: 78%; }
 
 /* ================= Celular (uso en el campo) ================= */
@@ -752,7 +697,6 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 
 @media (max-width: 599px) {
   .estado-red { padding: 0 10px; font-size: 0.78rem; }
-  .boton-idioma-texto { display: none; }
   /* Celular: cultivos de 2 en 2 (las reglas compactas de .rejilla-productos están arriba). */
   .contenido { padding-bottom: 96px; }
 }
@@ -771,11 +715,10 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
   --vidrio-borde: color-mix(in srgb, #fff 18%, transparent);
   --vidrio-brillo: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), inset 0 -1px 0 color-mix(in srgb, #000 30%, transparent);
 }
-.pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel, .estado-red {
+.pestanas, .encabezado, .estado-red {
   -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
 }
 .encabezado { background: var(--vidrio-fondo); border-bottom: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo); }
-.menu-idioma-lista, .menu-cuenta-panel { background: color-mix(in srgb, var(--superficie) 80%, transparent); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-brillo), var(--sombra-fuerte); }
 
 /* Barra de pestañas flotante, como la de iOS 26: una cápsula separada de los bordes. */
 .pestanas {
@@ -791,11 +734,11 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 @media (min-width: 900px) { .app { padding-bottom: 0; } }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pestanas, .encabezado { background: var(--superficie); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .estado-red-ok { background: var(--exc-fondo); } .estado-red-sin { background: var(--bue-fondo); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .pestanas, .encabezado, .menu-idioma-lista, .menu-cuenta-panel { background: var(--superficie); }
+  .pestanas, .encabezado { background: var(--superficie); }
 }
 
 /* Dentro de las apps de iPhone y Android (data-nativo lo pone la app): la app dibuja la barra de pestañas
@@ -877,8 +820,6 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 .portada-cultivo-texto h1 { margin: 0; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
 .portada-cultivo-texto p { margin: 4px 0 0; color: rgb(255 255 255 / 0.9); }
 @media (min-width: 700px) { .portada-cultivo-texto { padding: 60px 32px 26px; } }
-.credito-foto { margin: 6px 4px 0; font-size: 0.75rem; color: var(--texto-suave); }
-.credito-foto a { color: inherit; font-weight: 600; }
 
 /* Título con foto pequeña redonda (Mi siembra) y cultivo elegido (Nueva siembra) */
 .titulo-con-foto { display: flex; align-items: center; gap: 14px; }
@@ -918,13 +859,6 @@ button.chip-cultivo { font: inherit; cursor: pointer; }
 }
 .seccion-fondo p { margin: 0 0 20px; color: rgb(255 255 255 / 0.9); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.18rem); line-height: 1.55; }
 .seccion-fondo .boton { box-shadow: 0 8px 26px rgb(0 0 0 / 0.3); }
-
-.seccion-fondo-credito {
-  position: absolute; right: 12px; bottom: 8px; max-width: calc(100% - 24px);
-  font-size: 0.68rem; font-weight: 500; color: rgb(255 255 255 / 0.72); text-decoration: none;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.seccion-fondo-credito:hover { color: #fff; text-decoration: underline; }
 @media (min-width: 900px) {
   .seccion-fondo { margin: 56px calc(50% - 50vw); }
   .seccion-fondo-contenido { padding: 72px 32px; }
@@ -1028,7 +962,7 @@ body::before {
 :root[data-tema='crema'] .contenido .separador:not(:is(.tarjeta, .formulario-centrado, .portada) *)::after { background: var(--mesa-borde); }
 
 /* Enlaces y botones sobre el verde */
-:root[data-tema='crema'] .contenido a:not(.boton, .boton-volver, .tarjeta, .acceso, .alerta-corta, .tarjeta-cta, .seccion-fondo-credito):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces, .fila-precio, .alerta, .aviso, .tabla-envoltura, .linea-tiempo li, .portada, .ajustes-lista) *) { color: var(--mesa-primario); }
+:root[data-tema='crema'] .contenido a:not(.boton, .boton-volver, .tarjeta, .acceso, .alerta-corta, .tarjeta-cta):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .lista-enlaces, .fila-precio, .alerta, .aviso, .tabla-envoltura, .linea-tiempo li, .portada, .ajustes-lista) *) { color: var(--mesa-primario); }
 :root[data-tema='crema'] .contenido .boton:not(.boton-secundario):not(:is(.tarjeta, .ficha, .formulario-centrado, .plegable, .alerta, .aviso, .portada, .ajustes-lista, .elegido) *) {
   background: var(--mesa-primario); border-color: var(--mesa-primario); color: var(--mesa-primario-texto);
 }
@@ -1126,7 +1060,7 @@ body::before {
 .contenido :is(h1, h2, h3, p, li, dd, dt, td, th, strong, span, a, small, summary, figcaption, label) { overflow-wrap: anywhere; }
 .contenido :is(.tarjeta, .ficha, .linea-tiempo li, .alerta, .plegable, .fila-precio) { min-width: 0; }
 
-.filtros, .interruptor, .interruptor-4, .buscador, .linea-tiempo, .mapa-dron, .campo-suelto, .config, .ajustes { max-width: none; }
+.filtros, .interruptor, .interruptor-4, .buscador, .linea-tiempo, .campo-suelto, .ajustes { max-width: none; }
 .formulario-centrado, .vacio { max-width: none; }
 .formulario-centrado { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 @media (min-width: 900px) {
@@ -1137,9 +1071,8 @@ body::before {
   .formulario-centrado.formulario > :is(fieldset, button, .aviso, .subir-foto, .vista-foto, figure, p, div, .acciones, label:has(textarea)) { grid-column: 1 / -1; }
 }
 
-.boton, .boton-volver, .boton-icono, .boton-idioma, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button { border-radius: var(--radio-chico); }
-.tarjeta, .ficha, .alerta, .plegable, .tabla-envoltura, .fila-precio, .linea-tiempo li, .pasos-control > li, .ajustes-lista, .acceso,
-.formulario-centrado, .vacio, .panel-ajustes, .menu-cuenta-panel, .menu-idioma-lista {
+.boton, .boton-volver, .boton-ajustes, .chip, .estado-red, .insignia, .interruptor, .interruptor button { border-radius: var(--radio-chico); }
+.tarjeta, .ficha, .alerta, .plegable, .tabla-envoltura, .fila-precio, .linea-tiempo li, .pasos-control > li, .ajustes-lista, .acceso, .formulario-centrado, .vacio, .panel-ajustes {
   border-radius: 0; box-shadow: none;
 }
 .tarjeta:hover, .alerta:hover, .acceso:hover { transform: none; box-shadow: none; }
@@ -1242,7 +1175,6 @@ body::before {
   .alerta-fuente { font-size: 0.65rem; }
   .alerta-cuerpo :is(h2, h3) { font-size: 1rem; }
   .alerta-descripcion { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 0.88rem; }
-  .alerta-detalles { font-size: 0.82rem; }
   .alerta-pie { gap: 8px; padding-top: 12px; }
   .alerta-fechas, .alerta-ubicaciones { gap: 4px; font-size: 0.72rem; }
   .alerta-fechas .icono-svg, .alerta-ubicaciones .icono-svg { flex: none; width: 14px; height: 14px; }

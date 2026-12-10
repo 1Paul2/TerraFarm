@@ -17,8 +17,3 @@ export function obtenerSupabase(): SupabaseClient {
   cliente = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
   return cliente
 }
-
-/** Compatibilidad con código que importaba `supabase` directamente (p. ej. verificar-servicios.ts). */
-export const supabase = new Proxy({} as SupabaseClient, {
-  get: (_objetivo, propiedad) => Reflect.get(obtenerSupabase(), propiedad),
-})

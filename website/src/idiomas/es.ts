@@ -8,7 +8,6 @@ const num = (n: number, max = 1) => n.toLocaleString('es-CR', { maximumFractionD
 
 export const es = {
   codigo: 'es',
-  nombreIdioma: 'Español',
   locale: 'es-CR',
 
   comun: {
@@ -21,7 +20,6 @@ export const es = {
     guardando: 'Guardando…',
     noEncontrada: 'No encontramos esa página',
     irInicio: 'Ir al inicio',
-    datosEjemplo: 'Versión de prueba: los datos son de ejemplo.',
     demoAislado: 'Modo demo: las fincas y reportes son de ejemplo; los cambios se guardan solo en este dispositivo.',
     datosReales: 'Datos reales: clima (NASA, Open-Meteo), suelo (SoilGrids), terreno (SRTM), cultivos (FAO, MAG) y precios (PIMA-CENADA). Las amenazas son estimadas y las fichas de plagas, de referencia.',
     sinDato: 'Sin dato',
@@ -36,8 +34,6 @@ export const es = {
     volverInicio: 'Volver al inicio',
     // Correccion - Poll: "Pide entrar" parecia una accion o un pedido de la pagina; ahora dice lo que hace falta.
     pideEntrar: '🔒 Necesita cuenta',
-    temaClaro: 'Tema crema',
-    temaOscuro: 'Tema azul oscuro',
     cambiarIdioma: 'Cambiar idioma',
     idioma: 'Idioma',
     // Correccion - Poll: las siglas del pie no se explicaban; ahora cada una dice que es.
@@ -151,7 +147,6 @@ export const es = {
     administracion: 'Administración',
     entrar: 'Entrar',
     salir: 'Salir',
-    miCuenta: 'Mi cuenta',
     misFincas: 'Mis fincas',
     miHistorial: 'Mi historial',
     secciones: 'Secciones',
@@ -219,7 +214,6 @@ export const es = {
     cuidado: 'Cuidado con:',
     porQue: '¿Por qué este puntaje?',
     sembrar: 'Sembrar en mi finca',
-    sembrarAria: (c: string) => `Sembrar ${c} en mi finca`,
     quePuntaje: (n: number) =>
       `${n}/100 dice qué tan bien se da este cultivo en este distrito. Cuenta el clima (30\u00A0%), el agua (25\u00A0%), el suelo (20\u00A0%), los riesgos (15\u00A0%) y el precio en el mercado (10\u00A0%). 85 o más: Excelente · 65 a 84: Bueno · menos de 65: No recomendado. No cuenta lo que ya sembraron sus vecinos: si aparece un aviso «Ojo», téngalo en cuenta.`,
     estimado: 'Cálculo aproximado: todavía no tenemos el estudio completo de este distrito.',
@@ -344,8 +338,6 @@ export const es = {
     noConviene: (n: number) => `Cultivos que no conviene sembrar aquí (${n})`,
     reportar: 'Reportar una plaga',
     dron: 'Escaneo con dron',
-    eligeZona: 'Elija una zona para ver qué sembrar',
-    eligeZonaTexto: 'Use su ubicación o elija provincia, cantón y distrito.',
     sinDatos: (d: string) => `Todavía no tenemos los cultivos recomendados para ${d}. Estamos cargando los datos de todos los distritos.`,
   },
 
@@ -683,7 +675,6 @@ export const es = {
     cultivo: 'Cultivo',
     eligeCultivo: 'Elija un cultivo',
     cambiar: 'Cambiar',
-    noRecomienda: (m: string) => `⚠️ No se recomienda: ${m}. Puede seguir, pero hay más riesgo de plagas.`,
     area: 'Área sembrada',
     areaMax: (finca: string, ha: string) => `La finca «${finca}» mide ${ha} ha: la siembra puede ocupar hasta eso.`,
     faltaArea: 'Escriba cuánto va a sembrar (un número mayor que 0).',

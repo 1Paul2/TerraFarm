@@ -5,8 +5,7 @@
 // TER-02  Pendiente: en cada punto se pide la altura 100 m al este, oeste, norte y sur (OpenTopoData, SRTM 90 m)
 //         y se calcula la pendiente con diferencias centrales: √((Δz/Δx)² + (Δz/Δy)²) × 100. Se guarda el promedio
 //         del distrito en %. Todas las alturas de la pendiente salen del mismo modelo (ver ELE-03 en elevacion.ts).
-// TER-03  Solo escribe sus columnas: `area_protegida_pct` (WDPA) y `capacidad_uso_clase` (capacidad-uso) son de otros
-//         extractores. Después de esta carga se puede correr `capacidad-uso`, que usa la pendiente.
+// TER-03  Solo escribe sus columnas: `area_protegida_pct` es del extractor `areas-protegidas`.
 import type { Argumentos } from '../comun/argumentos.ts'
 import { cargarDistritos } from '../comun/distritos.ts'
 import { elevacionDePuntos } from '../comun/elevacion.ts'

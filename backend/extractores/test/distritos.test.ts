@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Distrito } from '@terraformes/compartido'
 import { aDistrito, aligerar, armarDistritos, type FeaturePoligono, type FeaturePunto } from '../src/cargas-unicas/distritos.ts'
+import { contienePunto, puntoRepresentativo } from '../src/comun/geometria.ts'
 
 const cuadro = (x: number, y: number, l = 0.1) => [[x, y], [x + l, y], [x + l, y + l], [x, y + l], [x, y]]
 const props = (codigo: string, extra: Record<string, unknown> = {}) => ({
@@ -44,4 +45,20 @@ test('aligerar: quita vértices casi alineados y redondea a 5 decimales', () => 
 test('armar: exige los 492 distritos y rechaza códigos repetidos', () => {
   assert.throws(() => armarDistritos([poligono('CR10101')], []), /492/)
   assert.throws(() => armarDistritos([poligono('CR10101'), poligono('CR10101')], []), /repetidos/)
+})
+
+test('geometría: un centroide en un hueco o entre partes se reemplaza por un punto interior', () => {
+  const exterior = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]
+  const hueco = [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]
+  const conHueco = puntoRepresentativo({ type: 'Polygon', coordinates: [exterior, hueco] })
+  assert.equal(conHueco.metodo, 'punto_interior_parte_mayor')
+  assert.equal(contienePunto(conHueco.punto, [exterior, hueco]), true)
+
+  const isla = [[20, 0], [21, 0], [21, 1], [20, 1], [20, 0]]
+  const separado = puntoRepresentativo({ type: 'MultiPolygon', coordinates: [[exterior], [isla]] })
+  assert.equal(contienePunto(separado.punto, [exterior]), true) // cae en la parte grande, no en la isla
+
+  const forma_c = [[0, 0], [10, 0], [10, 2], [2, 2], [2, 8], [10, 8], [10, 10], [0, 10], [0, 0]]
+  const c = puntoRepresentativo({ type: 'Polygon', coordinates: [forma_c] })
+  assert.equal(contienePunto(c.punto, [forma_c]), true)
 })

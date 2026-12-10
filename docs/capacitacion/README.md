@@ -5,9 +5,7 @@ Dos formas de cargar la tabla `capacitaciones`, con el mismo validador y el mism
 | Comando | Cada cuánto | Qué hace |
 | --- | --- | --- |
 | `capacitacion-ina-web` | semanal (lunes 02:00) | Lee automáticamente los cursos de la página del Núcleo Agropecuario del INA |
-| `capacitacion-ina` | a mano o semanal | Carga un CSV revisado por el equipo (cursos de otras páginas o instituciones: INTA, MAG…) |
-
-No se escribe en Algolia.
+| `capacitacion-ina` | a mano | Carga un CSV revisado por el equipo (cursos de otras páginas o instituciones: INTA, MAG…) |
 
 ## Fuente y decisión (revisión del 14-nov-2026)
 

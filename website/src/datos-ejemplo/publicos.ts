@@ -1,4 +1,4 @@
-// DATOS DE EJEMPLO — valores inventados con la forma de los índices de Algolia.
+// DATOS DE EJEMPLO — valores inventados con la forma de los datos públicos.
 // Se reemplazan cuando los extractores publiquen los datos reales.
 import type {
   Extraccion, Nivel, RegistroAlerta, RegistroAptitud, RegistroCapacitacion, RegistroCultivo,

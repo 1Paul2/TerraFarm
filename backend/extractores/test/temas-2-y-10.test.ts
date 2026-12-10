@@ -98,12 +98,10 @@ describe('SoilGrids → suelos_zona', () => {
   })
 })
 
-// ---------------------------------------------------------------- Tema 10: cultivos, GAEZ, decreto, WDPA, censo
+// ---------------------------------------------------------------- Tema 10: cultivos, GAEZ, WDPA
 import * as ecocrop from '../src/cargas-unicas/ecocrop-requisitos.ts'
 import * as gaez from '../src/cargas-unicas/gaez.ts'
-import * as cu from '../src/cargas-unicas/capacidad-uso.ts'
 import { porcentajeProtegido } from '../src/cargas-unicas/areas-protegidas.ts'
-import * as censo from '../src/cargas-unicas/censo.ts'
 
 const cultivo = (id: string, nombre: string, nombre_cientifico: string, ecocrop_id: string | null = null) =>
   ({ id, nombre, nombre_cientifico, ecocrop_id }) as any
@@ -145,28 +143,6 @@ describe('GAEZ → gaez_zona', () => {
   })
 })
 
-describe('Capacidad de uso (Decreto 41960)', () => {
-  it('reproduce el ejemplo práctico del decreto en los factores que tenemos: 12 % + FAL + fertilidad baja → IV', () => {
-    // Decreto, sección 6: pendiente 12 % (III), textura FAL (II), fertilidad baja (IV) → clase IV.
-    expect(cu.claseIndicativa(12, { textura: 'franco arcillo limosa', arcilla_pct: 30, ph: 5.0 })).toBe(4)
-  })
-  it('rangos de pendiente del Cuadro 1', () => {
-    expect([0, 3, 4, 8, 12, 16, 30, 31, 55, 56, 75, 80].map(cu.clasePorPendiente)).toEqual([1, 1, 2, 2, 3, 4, 4, 6, 6, 7, 7, 8])
-  })
-  it('textura gruesa es clase V; arcillosa > 60 % arcilla es "muy fina"', () => {
-    expect(cu.clasePorTextura(cu.categoriaTextura('arenosa', 5)!)).toBe(5)
-    expect(cu.categoriaTextura('arcillosa', 65)).toBe('muy fina')
-  })
-  it('la fertilidad no se aplica con pendiente ≥ 55 %; sin pendiente no se clasifica', () => {
-    expect(cu.claseIndicativa(60, { textura: 'franca', arcilla_pct: 20, ph: 4.0 })).toBe(7)
-    expect(cu.claseIndicativa(null, { textura: 'franca', arcilla_pct: 20, ph: 6.8 })).toBeNull()
-  })
-  it('Llano Grande con su suelo real y una pendiente de ejemplo de 20 %', () => {
-    const [fila] = cu.calcularCapacidadUso([{ codigo_distrito: 'CR30110', pendiente_pct: 20 }], [{ codigo_distrito: 'CR30110', textura: 'franco arcillosa', arcilla_pct: 28.1, ph: 5.42 } as any])
-    expect(fila).toEqual({ codigo_distrito: 'CR30110', capacidad_uso_clase: 4 })
-  })
-})
-
 describe('Áreas protegidas (WDPA)', () => {
   const cuadro = (x: number, y: number, l: number) => ({ type: 'Polygon' as const, coordinates: [[[x, y], [x + l, y], [x + l, y + l], [x, y + l], [x, y]]] })
   it('mide el % cubierto y no cuenta dos veces áreas que se traslapan', () => {
@@ -175,29 +151,6 @@ describe('Áreas protegidas (WDPA)', () => {
     expect(porcentajeProtegido(distrito, [cuadro(-84, 10, 0.05)])).toBeCloseTo(25, 0)
     expect(porcentajeProtegido(distrito, [cuadro(-84, 10, 0.05), cuadro(-84, 10, 0.05)])).toBeCloseTo(25, 0)
     expect(porcentajeProtegido(distrito, [cuadro(-85, 9, 3)])).toBe(100)
-  })
-})
-
-describe('Censo 2014 → censo_canton', () => {
-  const distritosCanton = [{ codigo_canton: 'CR210', canton: 'San Carlos' }, { codigo_canton: 'CR301', canton: 'Cartago' }]
-  const cultivos = [cultivo('papa', 'Papa', 'Solanum tuberosum'), cultivo('pina', 'Piña', 'Ananas comosus')]
-  it('encuentra el encabezado, une cantón y cultivo sin importar tildes o mayúsculas', () => {
-    const tabla = [
-      ['Cuadro 12. Superficie sembrada por cultivo según cantón'],
-      ['Cantón', 'Cultivo', 'Superficie (ha)', 'Fincas'],
-      ['SAN CARLOS', 'Piña', '12 345,5', '210'],
-      ['Cartago', 'papa', 1500, 320],
-      ['Cartago', 'Chayote', 90, 15],
-      ['Atlantis', 'Papa', 1, 1],
-    ]
-    const r = censo.aFilas(tabla, distritosCanton, cultivos)
-    expect(r.filas).toEqual([
-      { codigo_canton: 'CR210', cultivo_id: 'pina', area_ha: 12345.5, fincas: 210 },
-      { codigo_canton: 'CR301', cultivo_id: 'papa', area_ha: 1500, fincas: 320 },
-    ])
-    expect(r.sinCultivo).toEqual(['Chayote'])
-    expect(r.sinCanton).toEqual(['Atlantis'])
-    expect(valida('censo_canton', r.filas)).toBe(true)
   })
 })
 

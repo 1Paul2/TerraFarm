@@ -63,20 +63,4 @@ export function textoDeHtml(html: string): string {
     .replace(/\s+/g, ' ').replace(/\s+([.,;:])/g, '$1').trim()
 }
 
-/** ¿Error pasajero del servidor? 429 = muchas consultas; 502, 503 y 504 = caído o saturado por un rato. */
-export const esPasajero = (estado: number) => [429, 502, 503, 504].includes(estado)
-
-/**
- * fetch que repite la consulta si el servidor está caído un momento. Devuelve la última respuesta, buena o mala:
- * quien llama decide el mensaje de error. El cuerpo de las respuestas malas se descarta antes de reintentar.
- */
-export async function fetchConReintentos(url: string | URL, init: () => RequestInit | Promise<RequestInit>, intentos = 4, esperaMs = 5_000): Promise<Response> {
-  for (let i = 0; ; i++) {
-    const r = await fetch(url, await init())
-    if (!esPasajero(r.status) || i >= intentos - 1) return r
-    await r.body?.cancel()
-    await esperar(esperaMs * 2 ** i)
-  }
-}
-
 export { esperar }

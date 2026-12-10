@@ -51,7 +51,7 @@ Secretos opcionales del repo (Settings → Secrets and variables → Actions):
 
 | Secreto | Para qué |
 |---|---|
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ALGOLIA_APP_ID`, `VITE_ALGOLIA_SEARCH_KEY` | Llaves públicas de la web: la app abre con datos reales. Sin ellas, en modo demo. |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Llaves públicas de la web: la app abre con datos reales. Sin ellas, en modo demo. |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Llave de firma del equipo: versión optimizada que se actualiza sin desinstalar. Sin ella se firma con una llave de prueba y no se publica: solo queda como artefacto. |
 
 Crear la llave una sola vez (guardarla bien: sin ella no se pueden publicar actualizaciones):
@@ -60,8 +60,8 @@ y guardar en `ANDROID_KEYSTORE_BASE64` el resultado de `base64 -w0 terrafarm.jks
 
 ## Notas
 
-- **Llaves**: la web se compila con las variables `VITE_*` del `.env` de la raíz (llaves públicas de Supabase
-  y Algolia). Sin `.env`, la app abre en modo demo con las cuentas de prueba.
+- **Llaves**: la web se compila con las variables `VITE_*` del `.env` de la raíz (llaves públicas de Supabase).
+  Sin `.env`, la app abre en modo demo con las cuentas de prueba.
 - **Depurar la web**: en una compilación de depuración, abrir `chrome://inspect` en la computadora con el
   teléfono conectado.
 - **Origen**: la web se sirve bajo `https://appassets.androidplatform.net/` (WebViewAssetLoader). Es un

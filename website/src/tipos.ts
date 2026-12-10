@@ -1,5 +1,5 @@
 // Formas de los datos que usa la web.
-// Públicos: registros de los índices de Algolia (ver docs/contexto-web.md §5).
+// Públicos: lo que la página lee sin iniciar sesión (tablas y vistas de Supabase).
 // Privados: tablas de usuario en Supabase (todavía por definir en detalle).
 
 export type Nivel = 'excelente' | 'bueno' | 'no_recomendado' | 'descartado';

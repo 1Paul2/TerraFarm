@@ -152,14 +152,6 @@ export const TerrenoZona = z.object({
   capacidad_uso_clase: z.number().int().min(1).max(8).nullable(),
 });
 
-export const CoberturaZona = z.object({
-  codigo_distrito: CodigoDistrito,
-  fecha,
-  ndvi: rango(-1, 1),
-  n_puntos: entero(),
-  fuente: z.string().default("modis-mod13q1"),
-});
-
 // ---------------------------------------------------------------------
 // 8. Fenómenos naturales
 // ---------------------------------------------------------------------
@@ -245,13 +237,6 @@ export const GaezZona = z.object({
   duracion_ciclo_dias: entero(),
 });
 
-export const CensoCanton = z.object({
-  codigo_canton: CodigoCanton,
-  cultivo_id: CultivoId,
-  area_ha: rango(0, 1e7),
-  fincas: entero(),
-});
-
 // ---------------------------------------------------------------------
 // 6. Capacitación
 // ---------------------------------------------------------------------
@@ -284,33 +269,6 @@ export const Aptitud = z.object({
 });
 
 // ---------------------------------------------------------------------
-// 7. Olas de calor (013_olas_calor.sql, calculadas sobre clima_diario)
-// ---------------------------------------------------------------------
-export const OlaCalor = z.object({
-  codigo_distrito: CodigoDistrito,
-  fuente: z.enum(["open-meteo", "nasa-power"]),
-  inicio: fecha,
-  fin: fecha,
-  dias: z.number().int().min(1),
-  temp_max_media_c: rango(-10, 50),
-  temp_max_pico_c: rango(-10, 50),
-  umbral_c: rango(-10, 50),
-  abierta: z.boolean().default(false), // la regla fin >= inicio la revisa la base (check en 013)
-});
-
-// ---------------------------------------------------------------------
-// 8. Lluvia por satélite (016_lluvia_satelite.sql, NASA GPM IMERG)
-// ---------------------------------------------------------------------
-export const LluviaSatelite = z.object({
-  codigo_distrito: CodigoDistrito,
-  fecha, // día UTC de IMERG
-  fuente: z.enum(["imerg"]),
-  producto: z.enum(["early", "late", "final"]),
-  lluvia_mm: rango(0, 1000),
-  celdas: z.number().int().positive(),
-});
-
-// ---------------------------------------------------------------------
 // Tabla de Supabase ↔ esquema, y su llave para el upsert.
 // ejecutarExtractor() usa esto para no equivocarse de tabla ni de llave.
 // ---------------------------------------------------------------------
@@ -322,18 +280,14 @@ export const TABLAS = {
   agua_zona:          { esquema: AguaZona,         claveUnica: "codigo_distrito,periodo,tipo_periodo,fuente" },
   suelos_zona:        { esquema: SueloZona,        claveUnica: "codigo_distrito" },
   terreno_zona:       { esquema: TerrenoZona,      claveUnica: "codigo_distrito" },
-  cobertura_zona:     { esquema: CoberturaZona,    claveUnica: "codigo_distrito,fecha,fuente" },
   amenazas_zona:      { esquema: AmenazaZona,      claveUnica: "codigo_distrito,tipo" },
   alertas:            { esquema: Alerta,           claveUnica: "fuente,id_externo" },
   cultivos:           { esquema: Cultivo,          claveUnica: "id" },
   requisitos_cultivo: { esquema: RequisitoCultivo, claveUnica: "cultivo_id" },
   secuencias:         { esquema: Secuencia,        claveUnica: "cultivo_anterior,cultivo_siguiente" },
   gaez_zona:          { esquema: GaezZona,         claveUnica: "codigo_distrito,cultivo_id" },
-  censo_canton:       { esquema: CensoCanton,      claveUnica: "codigo_canton,cultivo_id" },
   capacitaciones:     { esquema: Capacitacion,     claveUnica: "url" },
   aptitud:            { esquema: Aptitud,          claveUnica: "codigo_distrito,cultivo_id" },
-  olas_calor:         { esquema: OlaCalor,         claveUnica: "codigo_distrito,fuente,inicio" },
-  lluvia_satelite:    { esquema: LluviaSatelite,   claveUnica: "codigo_distrito,fecha,fuente" },
 } as const;
 
 export type NombreTabla = keyof typeof TABLAS;
@@ -346,15 +300,11 @@ export type Precio = z.infer<typeof Precio>;
 export type AguaZona = z.infer<typeof AguaZona>;
 export type SueloZona = z.infer<typeof SueloZona>;
 export type TerrenoZona = z.infer<typeof TerrenoZona>;
-export type CoberturaZona = z.infer<typeof CoberturaZona>;
 export type AmenazaZona = z.infer<typeof AmenazaZona>;
 export type Alerta = z.infer<typeof Alerta>;
 export type Cultivo = z.infer<typeof Cultivo>;
 export type RequisitoCultivo = z.infer<typeof RequisitoCultivo>;
 export type Secuencia = z.infer<typeof Secuencia>;
 export type GaezZona = z.infer<typeof GaezZona>;
-export type CensoCanton = z.infer<typeof CensoCanton>;
 export type Capacitacion = z.infer<typeof Capacitacion>;
 export type Aptitud = z.infer<typeof Aptitud>;
-export type OlaCalor = z.infer<typeof OlaCalor>;
-export type LluviaSatelite = z.infer<typeof LluviaSatelite>;

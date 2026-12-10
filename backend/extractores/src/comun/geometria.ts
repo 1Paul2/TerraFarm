@@ -1,7 +1,7 @@
 // Punto representativo de un distrito: un punto que SIEMPRE cae dentro del polígono.
 // El centroide no sirve en distritos con forma de "C", con huecos o con islas: puede caer fuera
 // (en otro distrito o en el mar) y entonces el clima consultado sería de otro lugar.
-// Adaptado del prototipo "clima NASA por distrito" (ver docs/temperatura-termica.md). Útil para el tema 0.
+// Lo usa la carga de distritos (cargas-unicas/distritos.ts).
 import { area, booleanPointInPolygon, centroid, polygon } from '@turf/turf'
 
 type Anillo = number[][]
