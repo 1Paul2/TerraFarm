@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { useT } from '../contexto/PreferenciasContext';
 import type { Textos } from '../idiomas';
 import type { Evitado, Motivo, Razon, Sugerencia } from '../logica/recomendacion';
-import { catalogo } from '../servicios/algolia';
 import { nombreCultivo, nombrePlaga } from '../utilidades';
 import InsigniaNivel from './InsigniaNivel';
 import { FotoCultivo, Icono } from './Iconos';

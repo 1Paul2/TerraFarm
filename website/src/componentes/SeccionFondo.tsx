@@ -7,12 +7,11 @@ import type { Fondo } from '../fotos/creditos-fondos';
  * animation-timeline) y se queda quieta si el teléfono tiene activado "reducir movimiento".
  */
 export default function SeccionFondo({
-  foto, titulo, children, etiquetaCredito, alto = 'normal',
+  foto, titulo, children, alto = 'normal',
 }: {
   foto: Fondo;
   titulo: string;
   children?: ReactNode;
-  etiquetaCredito: string;
   alto?: 'normal' | 'bajo';
 }) {
   const seccion = useRef<HTMLElement>(null);

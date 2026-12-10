@@ -124,7 +124,7 @@ export default function Sembrar() {
         </section>
       )}
 
-      <SeccionFondo foto="cafetal" titulo={t.fondos.cafetal.titulo} etiquetaCredito={t.fondos.credito} alto="bajo">
+      <SeccionFondo foto="cafetal" titulo={t.fondos.cafetal.titulo} alto="bajo">
         <p>{t.fondos.cafetal.texto}</p>
       </SeccionFondo>
     </>
