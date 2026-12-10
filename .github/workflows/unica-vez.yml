@@ -13,18 +13,15 @@ on:
           - distritos              # tema 0 · HDX/INEC: CORRER PRIMERO (todo depende de esta tabla)
           - clima-historico        # tema 1 · Open-Meteo (cupo limitado, reanudable)
           - temperatura-historica  # tema 7 · NASA POWER (por defecto desde 2021)
-          - agua-historica         # tema 4 · agrega clima_diario (correr después de los dos anteriores)
           - cultivos               # tema 5 · catálogo + reglas de rotación: ANTES de ecocrop, gaez y aptitud
-          - terreno                # tema 9 · altitud y pendiente (OpenTopoData): ANTES de capacidad-uso
+          - terreno                # tema 9 · altitud y pendiente (OpenTopoData): ANTES de aptitud
           - amenazas               # tema 8 · amenazas por distrito desde datos/riesgos/amenazas.csv
           # Tema 10 · Compatibilidad del sector. Orden recomendado:
-          # soilgrids → ecocrop, gaez, areas-protegidas → capacidad-uso (al final).
-          # El censo se corre en local con el Excel del INEC (CENSO_EXCEL=ruta.xlsx npm run extraer -- censo).
+          # soilgrids → ecocrop, gaez, areas-protegidas.
           - soilgrids
           - ecocrop
           - gaez
           - areas-protegidas
-          - capacidad-uso
           - aptitud                # resultado · recalcular a mano (también corre cada lunes)
           # Los demás temas agregan aquí su carga única (distritos, elevacion...).
       opciones:

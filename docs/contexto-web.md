@@ -75,7 +75,7 @@ Niveles de aptitud: `excelente` (≥80), `bueno` (60–79), `no_recomendado` (<6
 
 ### Tablas de Supabase con datos extraídos (lectura pública)
 Definidas en `backend/supabase/migrations/009_datos_extraidos.sql`:
-`distritos`, `clima_diario`, `humedad_suelo`, `precios_historico`, `agua_zona`, `suelos_zona`, `terreno_zona`, `cobertura_zona`, `amenazas_zona`, `alertas`, `cultivos`, `requisitos_cultivo`, `secuencias`, `gaez_zona`, `censo_canton`, `capacitaciones`, `aptitud`, `extracciones`.
+`distritos`, `clima_diario`, `humedad_suelo`, `precios_historico`, `agua_zona`, `suelos_zona`, `terreno_zona`, `amenazas_zona`, `alertas`, `cultivos`, `requisitos_cultivo`, `secuencias`, `gaez_zona`, `capacitaciones`, `aptitud`, `extracciones`.
 
 ### Tablas de usuarios en Supabase (privadas, con RLS) — por definir en detalle
 | Tabla | Qué guarda |
@@ -112,7 +112,7 @@ Definidas en `backend/supabase/migrations/009_datos_extraidos.sql`:
 ## 7. Lógica que la web debe reflejar
 
 ### Recomendación de cultivo
-1. **Filtro:** se descartan cultivos que no aguantan la temperatura, el agua o el suelo de la zona, que están en área protegida, que no permite la capacidad de uso de la tierra o que no se siembran en el cantón según el Censo.
+1. **Filtro:** se descartan cultivos que no aguantan la temperatura, el agua o el suelo de la zona, o la altitud de la zona.
 2. **Puntaje (0–100):** suelo + mercado + sanidad − riesgo, con pesos.
 3. **Nivel:** excelente / bueno / no recomendado.
 4. **Calendario:** el mes de siembra viene de GAEZ.

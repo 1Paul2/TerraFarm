@@ -9,7 +9,6 @@ De dónde sale cada dato, qué programa lo trae y cada cuánto. El detalle de ca
 | [HDX / INEC](https://data.humdata.org/) | Los 492 distritos, con sus límites | `distritos` | Una vez |
 | [Open-Meteo](https://open-meteo.com/) | Clima, humedad del suelo y balance de agua | `clima`, `humedad-open-meteo`, `agua-open-meteo` | Diaria |
 | [NASA POWER](https://power.larc.nasa.gov/) | Temperatura y humedad del suelo | `temperatura-power`, `humedad-power` | Semanal, y de respaldo si falla Open-Meteo |
-| [NASA GPM IMERG](https://gpm.nasa.gov/data) | Lluvia medida por satélite; por ahora solo se compara con Open-Meteo | `lluvia-imerg` | Diaria |
 | [SRTM / OpenTopoData](https://www.opentopodata.org/) | Altitud y pendiente | `terreno` | Una vez |
 | [SoilGrids / ISRIC](https://soilgrids.org/) | pH, textura y nutrientes del suelo | `soilgrids` | Una vez |
 | [FAO EcoCrop](https://github.com/OpenCLIM/ecocrop) | Temperatura, lluvia y pH que necesita cada cultivo | `ecocrop` | Una vez |
@@ -24,10 +23,7 @@ De dónde sale cada dato, qué programa lo trae y cada cuánto. El detalle de ca
 
 | Fuente | Qué falta |
 |---|---|
-| [ECOSTRESS](https://ecostress.jpl.nasa.gov/data) (`agua-ecostress`) | Que termine una carga completa con la cuenta de Earthdata |
-| [MODIS NDVI](https://lpdaac.usgs.gov/products/mod13q1v061/) | El extractor; la tabla `cobertura_zona` ya existe |
 | [CNE](https://www.cne.go.cr/) | Cargar los boletines a mano: su sitio bloquea el acceso automático. Mientras tanto, las amenazas son estimadas |
-| [INEC, Censo Agropecuario 2014](https://www.inec.cr/) (`censo`) | Bajar el Excel a mano |
 | [Protected Planet](https://www.protectedplanet.net/) (`areas-protegidas`) | Un token gratuito |
 
 ## Reglas para usar una fuente
@@ -41,6 +37,5 @@ De dónde sale cada dato, qué programa lo trae y cada cuánto. El detalle de ca
 
 - [Precios, cultivos, amenazas, terreno y puntaje](temas-3-5-8-9.md)
 - [Humedad del suelo y compatibilidad del sector](temas-2-y-10.md)
-- [Temperatura y olas de calor](temperatura-termica.md)
 - [Pronósticos del IMN y avisos de la CNE](fenomenos-naturales.md)
 - [Cursos del INA](capacitacion/README.md)

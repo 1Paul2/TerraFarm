@@ -28,7 +28,6 @@ Fuentes consultadas:
 - https://www.imn.ac.cr/pronostico-subestacional
 - https://www.imn.ac.cr/avisos-meteorologicos/-/asset_publis
 - https://www.cne.go.cr/reduccion_riesgo/mapas_amenzas/mapas_de_amaneza/cartago/Cartago.pdf
-- https://gpm.nasa.gov/data (GPM pospuesto).
 
 No se confirmaron cuotas, parámetros de API ni claves para CNE/IMN. Como estos módulos leen archivos, no hacen consultas HTTP a dichas fuentes ni necesitan pausas o reintentos de scraping. Si se implementa ese acceso después, verificar robots/términos y rutas; usar consultas secuenciales, pausa inicial de 3 segundos como política propia y reintentos limitados para red/429/5xx respetando Retry-After. No reintentar 403/410 como si fueran errores temporales.
 
@@ -109,7 +108,7 @@ codigo_distrito,tipo,nivel,meses_riesgo,fuente
 
 Tipos: inundacion, deslizamiento, sequia, huracan, volcan, sismo, otro. Niveles: bajo, medio, alto, muy_alto. Meses: 1 a 12 separados por punto y coma (9;10), o vacío para null. fuente debe identificar el documento, enlace y criterio de clasificación aprobado. Los mapas cantonales no justifican por sí solos asignar un nivel a todo un distrito ni meses de mayor riesgo. Si no hay nivel respaldado, no crear la fila: el esquema no permite nivel null. Una zona en blanco del mapa no equivale a riesgo bajo. El cargador rechaza nivel vacío, meses inválidos y claves duplicadas.
 
-SMAP/lluvia: no se calcula todavía un riesgo temporal de sequía ni se sobrescribe la amenaza estática. Falta acordar umbrales, ventana temporal y tratamiento de datos faltantes con temas 1, 2 y 4. No se consulta GPM. El promedio de puntos Turf no aplica a estas cargas documentales.
+Lluvia: no se calcula todavía un riesgo temporal de sequía ni se sobrescribe la amenaza estática. Falta acordar umbrales, ventana temporal y tratamiento de datos faltantes con temas 1, 2 y 4. El promedio de puntos Turf no aplica a estas cargas documentales.
 
 ## Carga real y GitHub Actions
 

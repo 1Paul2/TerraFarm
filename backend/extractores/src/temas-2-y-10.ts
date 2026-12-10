@@ -2,7 +2,7 @@
 // con la base común: cada función carga lo que necesita, llama al extractor y entrega las filas a
 // ejecutarExtractor() (validar con Zod → upsert por lotes → registrar en `extracciones`).
 // Detalle de cada fuente y sus reglas: docs/temas-2-y-10.md
-import type { Cultivo, NombreTabla, SueloZona, TerrenoZona } from '@terraformes/compartido'
+import type { Cultivo, NombreTabla } from '@terraformes/compartido'
 import type { Argumentos } from './comun/argumentos.ts'
 import { cargarDistritos } from './comun/distritos.ts'
 import { ejecutarExtractor } from './comun/ejecutar.ts'
@@ -17,7 +17,7 @@ async function correr(a: Argumentos, fuente: string, tabla: NombreTabla, filas: 
   await ejecutarExtractor({ fuente, tabla, columnas: columnas ? [...columnas] : undefined, lotes: [lote], simulacion: a.simulacion })
 }
 
-/** Lee `cultivos` (tema 5). Si está vacía avisa, porque EcoCrop, GAEZ y el censo se unen por esa tabla. */
+/** Lee `cultivos` (tema 5). Si está vacía avisa, porque EcoCrop y GAEZ se unen por esa tabla. */
 async function cultivos(): Promise<Cultivo[]> {
   const lista = await leerTabla<Cultivo>('cultivos')
   if (!lista.length) console.warn('⚠ La tabla cultivos está vacía (tema 5): no se guardará nada.')
@@ -63,20 +63,4 @@ export async function areasProtegidas(a: Argumentos) {
   if (!process.env.WDPA_API_TOKEN) throw new Error('Falta WDPA_API_TOKEN (token gratis en https://api.protectedplanet.net/request)')
   const { extraerAreasProtegidas, FUENTE, TABLA, COLUMNAS } = await import('./cargas-unicas/areas-protegidas.ts')
   await correr(a, FUENTE, TABLA, extraerAreasProtegidas(await distritosDe(a)), COLUMNAS)
-}
-
-/** Una vez, en local: censo agropecuario 2014 desde el Excel del INEC bajado a mano (CENSO_EXCEL). */
-export async function censo(a: Argumentos) {
-  const ruta = process.env.CENSO_EXCEL
-  if (!ruta) throw new Error('Falta CENSO_EXCEL con la ruta al Excel del INEC (ver docs/temas-2-y-10.md, CEN-01)')
-  const { extraerCenso, FUENTE, TABLA } = await import('./cargas-unicas/censo.ts')
-  await correr(a, FUENTE, TABLA, extraerCenso(ruta, await cargarDistritos({ archivo: a.distritosArchivo }), await cultivos()))
-}
-
-/** Una vez, al final: clase de capacidad de uso indicativa. Necesita pendiente (tema 9) y suelo (soilgrids). */
-export async function capacidadUso(a: Argumentos) {
-  const { calcularCapacidadUso, FUENTE, TABLA, COLUMNAS } = await import('./cargas-unicas/capacidad-uso.ts')
-  const [terreno, suelos] = await Promise.all([leerTabla<TerrenoZona>('terreno_zona'), leerTabla<SueloZona>('suelos_zona')])
-  if (!terreno.some((t) => t.pendiente_pct !== null)) console.warn('⚠ terreno_zona no tiene pendiente (tema 9): las clases quedarán en null.')
-  await correr(a, FUENTE, TABLA, Promise.resolve(calcularCapacidadUso(terreno, suelos)), COLUMNAS)
 }

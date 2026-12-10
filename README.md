@@ -117,12 +117,12 @@ Legumes such as beans return nitrogen to the soil. Repeating the same family (po
 | Architecture | npm monorepo: React/Vite/TypeScript web, shared Zod schemas, Node.js extractors, SQL migrations, GitHub Actions. | `website/`, `api/`, `backend/extractores/`, `backend/supabase/`, `.github/workflows/` |
 | Interface | Navigation, district map, crop catalog, prices, alerts, courses, farm management, drone scan, admin panel, settings, ES/EN, two themes, offline support. | `website/src/paginas/`, `website/src/componentes/` |
 | Real database | Supabase (PostgreSQL) with accounts, farms, plantings, notes, pest reports, drone flights and all the extracted public data, protected by row-level security. | `backend/supabase/migrations/001…014`, applied automatically by `migraciones.yml` |
-| Real data loaded | Climate, temperature, soil moisture, water balance, soils, terrain, heat waves, hazards, crop requirements, FAO suitability, wholesale prices, IMN forecasts and INA courses for all 492 districts. | Row counts in [The database today](#the-database-today) |
+| Real data loaded | Climate, temperature, soil moisture, water balance, soils, terrain, hazards, crop requirements, FAO suitability, wholesale prices, IMN forecasts and INA courses for all 492 districts. | Row counts in [The database today](#the-database-today) |
 | Recommendation engine | Rotation rules, crop suitability scoring per district and per crop, sowing month. | `backend/extractores/src/cultivos/catalogo.ts`, `backend/extractores/src/aptitud/calcular.ts` |
-| Tests | 100 automated tests for the extractors (no internet needed). | `backend/extractores/test/` |
+| Tests | Automated tests for the extractors and the web logic (no internet needed). | `backend/extractores/test/`, `website/test/` |
 | Deployment | Public site on GitHub Pages, published automatically on every change to `main` (or by hand with `npm run deploy`). | `.github/workflows/deploy-pages.yml` → branch `gh-pages` |
 | Mobile apps | Native Android shell (APK built and published by GitHub Actions) and native iOS shell. | `app-android/`, `app-iphone/`, `.github/workflows/android.yml`, `.github/workflows/ios.yml` |
-| Next stage | Agronomic validation, maize/rice/coffee prices, NDVI, census, real users. | [Next steps](#development-status-and-next-steps) |
+| Next stage | Agronomic validation, maize/rice/coffee prices, real users. | [Next steps](#development-status-and-next-steps) |
 
 The Git history of this repository starts on **November 14, 2026**. No earlier founding date, completed farmer pilot, award, institutional partnership or measured yield increase is claimed.
 
@@ -281,14 +281,9 @@ This section separates **data that is actually downloaded, processed, stored and
 
 | NASA resource | How TerraFarm uses it | Status | Rows |
 |---|---|---|---|
-| [**NASA POWER**](https://power.larc.nasa.gov/) (daily API) | Daily temperature (mean, max, min), rain and evapotranspiration for every district since November 2024. Temperatures are **corrected for altitude** point by point (−6.5 °C per km between the POWER grid altitude and the real altitude). Used for climate normals, anomalies, records, heat waves, drought months and the climate note of the score. | ✅ **Used, live** (weekly) | 365,064 in `clima_diario` + 3,523 heat waves |
+| [**NASA POWER**](https://power.larc.nasa.gov/) (daily API) | Daily temperature (mean, max, min), rain and evapotranspiration for every district since November 2024. Temperatures are **corrected for altitude** point by point (−6.5 °C per km between the POWER grid altitude and the real altitude). Used for climate normals, anomalies, records, drought months and the climate note of the score. | ✅ **Used, live** (weekly) | 365,064 in `clima_diario` |
 | **NASA POWER** soil wetness (GWETTOP / GWETROOT / GWETPROF) | Relative soil moisture at the surface, root zone and full profile, last 14 days. | ✅ **Used, live** (weekly) | part of 28,044 in `humedad_suelo` |
-| [**SRTM**](https://www.earthdata.nasa.gov/data/instruments/srtm) 90 m (served through OpenTopoData) | Altitude (mean, min, max) and average slope of every district. For each sample point, heights 100 m east, west, north and south are compared to compute the slope. Feeds the landslide and flood estimates, the land-use capability class and the score. | ✅ **Used** (one-time load) | 492 in `terreno_zona` |
-| [**ECOSTRESS**](https://ecostress.jpl.nasa.gov/data) (via NASA AppEEARS) | Real evapotranspiration and evaporative stress index for the water study. | 🟡 Extractor written (`agua-ecostress`), needs NASA Earthdata credentials to run | 0 |
-| [**MODIS** MOD13Q1 NDVI](https://lpdaac.usgs.gov/products/mod13q1v061/) | Vegetation index per district (`cobertura_zona`). | 🟡 Table ready, not loaded (needs Earthdata) | 0 |
-| [**GPM**](https://gpm.nasa.gov/data) | Precipitation. | ⚪ Researched, postponed (NASA POWER rain is used instead) | — |
-| [**SMAP** L4](https://nsidc.org/data/spl4smgp/versions/8) | Soil moisture. | ⚪ Researched, not implemented (NASA POWER and Open-Meteo soil moisture are used instead) | — |
-| [**NASA GEOS-FP**](https://gmao.gsfc.nasa.gov/gmao-products/geos-near-real-time-data-products/) ([NCCS OPeNDAP](https://opendap.nccs.nasa.gov/dods/GEOS-5/fp/0.25_deg/fcast/tavg1_2d_slv_Nx)) | Experimental hourly air-temperature forecasts at 2 meters (`T2M`). Daily mean, maximum and minimum temperatures are calculated from hourly values for the selected district. Complements NASA POWER historical data. | 🟡 Implemented and tested in the standalone temperature module; production integration not verified | — |
+| [**SRTM**](https://www.earthdata.nasa.gov/data/instruments/srtm) 90 m (served through OpenTopoData) | Altitude (mean, min, max) and average slope of every district. For each sample point, heights 100 m east, west, north and south are compared to compute the slope. Feeds the landslide and flood estimates and the score. | ✅ **Used** (one-time load) | 492 in `terreno_zona` |
 
 ### Other data actually used
 
@@ -307,7 +302,6 @@ This section separates **data that is actually downloaded, processed, stored and
 | [Wikimedia Commons](https://commons.wikimedia.org/) | Photos of crops, pests, alert types and backgrounds (free licenses only, with credits) | Downloaded once | ✅ Used | — |
 | CNE | Official alerts and hazard maps | Hand-reviewed bulletin (its site blocks automated access, which is not bypassed) | 🟡 Loader ready, hazards estimated meanwhile | 1,136 estimated hazards |
 | [CNP](https://www.cnp.go.cr/sim/Precios_Nac_Semanales.aspx) | Weekly national price list ("Lista comparativa"): producer, CENADA, Borbón and farmers-market prices by region and national average, for beans and ≈ 100 other products | Weekly (`semanal.yml`). The portal lists its files through a public JSON endpoint and publishes one Excel file per week, about 3 weeks after the fact. Licensed CC BY 4.0 (cite the CNP); no `robots.txt`. | ✅ Used (`precios-cnp`) | ≈ 750 per week |
-| [INEC Agricultural Census 2014](https://www.inec.cr/) | Area and farms per canton and crop | Loader ready; needs the Excel file downloaded by hand | 🟡 Pending | 0 |
 | [Protected Planet (WDPA)](https://www.protectedplanet.net/) | Share of each district inside protected areas | Loader ready; needs a free API token | 🟡 Pending | 0 |
 | Pest sheets | Symptoms and control of 8 pests | Written by the team | 🟡 Reference only (there is no database table for them yet) | — |
 
@@ -332,10 +326,9 @@ Supabase (PostgreSQL), project in the US West region. Counts as of **November 15
 | `humedad_suelo` | Soil moisture by depth (Open-Meteo, NASA POWER) | 28,044 |
 | `agua_zona` | Monthly/weekly rain, evapotranspiration and water balance | 1,476 |
 | `suelos_zona` | Soil properties (SoilGrids) | 492 |
-| `terreno_zona` | Altitude, slope, land-use capability class | 492 |
+| `terreno_zona` | Altitude and slope | 492 |
 | `amenazas_zona` | Hazards per district (estimated) | 1,136 |
 | `alertas` | IMN / CNE alerts and forecasts | 5 |
-| `olas_calor` | Heat waves detected per district | 3,523 |
 | `cultivos` | Crop catalog | 13 |
 | `requisitos_cultivo` | FAO EcoCrop requirements | 13 |
 | `secuencias` | Rotation pairs | 169 |
@@ -343,7 +336,6 @@ Supabase (PostgreSQL), project in the US West region. Counts as of **November 15
 | `precios_historico` | PIMA-CENADA wholesale prices | 602 |
 | `capacitaciones` | INA courses | 104 |
 | `aptitud` | Final score district × crop | 6,396 |
-| `cobertura_zona`, `censo_canton` | NDVI and agricultural census | pending |
 | Views `clima_mensual`, `clima_normales`, `clima_anomalias`, `clima_records` | Monthly climate, normals, anomalies and records computed from `clima_diario` | — |
 
 ### User data (each person only sees their own)
@@ -405,7 +397,7 @@ TerraFarm/
 | iOS | SwiftUI + WebKit | One web view per tab, shared session; `app-iphone/preparar-web.sh` copies the built web into the app |
 
 **Extractor commands available** (`backend/extractores/src/main.ts`):
-`distritos`, `clima`, `clima-historico`, `lluvia-imerg`, `humedad-open-meteo`, `humedad-power`, `agua-open-meteo`, `agua-ecostress`, `agua-historica`, `temperatura-power`, `temperatura-historica`, `temperatura-comparar`, `olas-calor`, `imn-subestacional`, `cne`, `imn`, `amenazas-estimar`, `amenazas`, `soilgrids`, `ecocrop`, `gaez`, `areas-protegidas`, `censo`, `capacidad-uso`, `precios-pima`, `cultivos`, `terreno`, `aptitud`, `capacitacion-ina-web`, `capacitacion-ina`.
+`distritos`, `clima`, `clima-historico`, `humedad-open-meteo`, `humedad-power`, `agua-open-meteo`, `temperatura-power`, `temperatura-historica`, `imn-subestacional`, `cne`, `imn`, `amenazas-estimar`, `amenazas`, `soilgrids`, `ecocrop`, `gaez`, `areas-protegidas`, `precios-pima`, `precios-cnp`, `cultivos`, `terreno`, `aptitud`, `capacitacion-ina-web`, `capacitacion-ina`.
 
 ---
 
@@ -416,8 +408,8 @@ TerraFarm/
 | `migraciones.yml` | On every push that changes `backend/supabase/migrations/` | Applies new SQL migrations |
 | `diario.yml` | Every 3 hours, only when there is new data | A first job checks in Supabase how up to date each topic is and runs only what is missing: Open-Meteo climate and water balance, Open-Meteo soil moisture (never in the same hour as climate, to respect the API's hourly limit), PIMA-CENADA prices on weekdays until today's bulletin arrives (and then the suitability score), and the IMN subseasonal forecast once a day |
 | `semanal.yml` | Mondays 02:00 | INA courses |
-| `semanal.yml` | Mondays 04:00 | NASA POWER soil moisture and temperature, heat waves, ECOSTRESS, and finally the **suitability score** |
-| `unica-vez.yml` | By hand from the Actions tab | Districts, historical climate and temperature, soils, EcoCrop, GAEZ, crop catalog, terrain, hazards, land-use capability, protected areas, suitability |
+| `semanal.yml` | Mondays 04:00 | NASA POWER soil moisture and temperature, CNP prices, and finally the **suitability score** |
+| `unica-vez.yml` | By hand from the Actions tab | Districts, historical climate and temperature, soils, EcoCrop, GAEZ, crop catalog, terrain, hazards, protected areas, suitability |
 | `android.yml` | On every push to `main` that changes the web or the Android app, and on pull requests | Builds the Android APK and, from `main`, publishes it in the `app-android` release |
 | `ios.yml` | On every push to `dev` that changes the web or the iOS app, and on pull requests | Builds the iOS app on a macOS runner (unsigned, for the simulator) and checks its permission texts |
 | `deploy-pages.yml` | On every push to `main` that changes the web, or by hand | Builds the web and publishes it to the `gh-pages` branch (same as `npm run deploy`); stops if the Supabase keys are missing, so the site never goes out in demo mode |
@@ -443,14 +435,14 @@ Secrets live in **Settings → Secrets and variables → Actions** and are never
 
 These are stated openly so nobody mistakes the prototype for a finished product:
 
-1. **Mountain rainfall from NASA POWER is too high.** In Cartago it gives about 3,600 mm per year against about 1,400 mm measured, which lowers the water note in highland districts. Local station data or GPM would improve this.
+1. **Mountain rainfall from NASA POWER is too high.** In Cartago it gives about 3,600 mm per year against about 1,400 mm measured, which lowers the water note in highland districts. Local station data would improve this.
 2. **Hazards are estimated**, not taken from CNE's official maps (which exist only as PDF files per canton). Each row says `estimado:` and how it was calculated.
 3. **The suitability score has not been validated by an agronomist yet.** Its rules are documented and its top results make agronomic sense, but it is a decision aid, not a prescription.
 4. **FAO GAEZ is too coarse** (≈ 9 km pixels) to score small districts. It is stored only for comparison.
 5. **Only 13 crops** are in the catalog for now: potato, onion, carrot, cabbage, beans, maize, tomato, sweet pepper, coffee, rice, pineapple, cassava and coriander.
 6. **Maize, rice and coffee have no price yet.** Beans now come from the CNP weekly list, which arrives about 3 weeks late. Maize only appears in the CNP grain bulletin, published as PDF only since September 2026; rice and coffee prices come from CONARROZ and ICAFE, which have no machine-readable source yet.
 7. **Pest sheets** (symptoms and control of 8 pests) are written by the team as a reference; they are not yet in the database.
-8. **NDVI, ECOSTRESS, the agricultural census and protected areas** are coded but not loaded, because they need credentials or files from a person.
+8. **Protected areas** are coded but not loaded, because they need a free API token.
 9. **Email confirmation** depends on Supabase's default mail service, which has a low sending limit.
 10. **Drone flights** in the prototype are demonstration data; no real drone has flown over a real farm for TerraFarm yet.
 11. **The mobile apps are not in the stores:** the Android APK is installed by hand from GitHub (the phone asks to allow apps from unknown sources), and the iOS app is not on the App Store.
@@ -465,7 +457,7 @@ These are stated openly so nobody mistakes the prototype for a finished product:
 
 **Soil health and crop rotation.** By taking the previous crop into account, TerraFarm encourages planned rotations instead of repeating a crop without thinking about soil or pests. Suitable sequences may support nutrient cycling, soil cover, organic matter and less pressure from some pests. The benefits depend on crop choice, site conditions, management and time. Claims about soil nutrients need repeated soil tests and specialist review. The [USDA-NRCS crop rotation standard](https://www.nrcs.usda.gov/sites/default/files/2022-09/Conservation_Crop_Rotation_328_CPS.pdf) supports these goals but does not certify any TerraFarm recommendation.
 
-**Water and environmental resilience.** Showing rain, soil moisture, water balance, heat waves and drought months next to planting decisions can help growers notice dry or wet conditions before they become problems. It can support irrigation and drainage planning, but it cannot prevent storms, floods or crop failure.
+**Water and environmental resilience.** Showing rain, soil moisture, water balance and drought months next to planting decisions can help growers notice dry or wet conditions before they become problems. It can support irrigation and drainage planning, but it cannot prevent storms, floods or crop failure.
 
 **Pests.** Real photos help the farmer recognize a pest. The control steps follow integrated pest management: farm practices first, biological control second, chemicals last. Reports reach the technician of the district. The rotation rules avoid planting a crop that feeds the reported pest.
 
@@ -587,14 +579,13 @@ A simple before/after change alone cannot prove that TerraFarm caused it.
 | Accounts, roles and personal records in a real database | ✅ Working |
 | NASA POWER climate, temperature and soil moisture | ✅ Loaded and updated automatically |
 | SRTM terrain and slope | ✅ Loaded |
-| Soils, Open-Meteo climate, water balance, heat waves | ✅ Loaded |
+| Soils, Open-Meteo climate, water balance | ✅ Loaded |
 | Crop catalog, rotation rules, FAO requirements and suitability | ✅ Loaded |
 | Suitability score per district and crop | ✅ Calculated weekly |
 | PIMA-CENADA wholesale prices | ✅ Updated daily |
 | IMN forecasts and INA courses | ✅ Updated automatically |
 | Natural hazards | 🟡 Estimated; official CNE review pending |
-| ECOSTRESS, MODIS NDVI | 🟡 Code ready; needs NASA Earthdata credentials |
-| Maize, rice and coffee prices, agricultural census, protected areas | 🟡 Pending (extractor, file or token) |
+| Maize, rice and coffee prices, protected areas | 🟡 Pending (extractor or token) |
 | Pest sheets in the database | 🟡 Pending |
 | Agronomic validation and real users | ⚪ Not started |
 
@@ -603,11 +594,10 @@ A simple before/after change alone cannot prove that TerraFarm caused it.
 | Priority | Next action | Evidence of completion |
 |---|---|---|
 | 1. Agronomic review | Review the scoring and rotation rules with MAG/INTA or university agronomists. | Documented test cases with accept/reject reasons, including annual vs. perennial crops. |
-| 2. More NASA data | Load ECOSTRESS and MODIS NDVI with Earthdata credentials; evaluate GPM to correct mountain rainfall. | Rows in `agua_zona` and `cobertura_zona`, shown in the district screen with source and date. |
-| 3. Missing local data | Maize, rice and coffee prices, 2014 agricultural census, protected areas, official CNE hazards, pest sheets table. | Non-empty tables and a price for every crop. |
-| 4. More crops | Extend the catalog beyond 13 crops (plantain, banana, chayote, lettuce, broccoli, cocoa…). | Catalog rows, EcoCrop requirements and scores for the new crops. |
-| 5. User experience | Test common tasks with growers and improve accessibility. | Documented task results and the changes made from feedback. |
-| 6. Impact pilot | Study real decisions and growing-cycle outcomes. | Consent-based baseline, usage logs and clearly delimited findings. |
+| 2. Missing local data | Maize, rice and coffee prices, protected areas, official CNE hazards, pest sheets table. | Non-empty tables and a price for every crop. |
+| 3. More crops | Extend the catalog beyond 13 crops (plantain, banana, chayote, lettuce, broccoli, cocoa…). | Catalog rows, EcoCrop requirements and scores for the new crops. |
+| 4. User experience | Test common tasks with growers and improve accessibility. | Documented task results and the changes made from feedback. |
+| 5. Impact pilot | Study real decisions and growing-cycle outcomes. | Consent-based baseline, usage logs and clearly delimited findings. |
 
 ---
 
@@ -634,7 +624,7 @@ npm run extraer -- aptitud                                         # recalculate
 ```
 
 Recommended order for a fresh database:
-`distritos` → `clima-historico`, `temperatura-historica` → `soilgrids` → `cultivos` → `ecocrop`, `gaez` → `terreno` → `capacidad-uso` → `precios-pima` → `amenazas-estimar` → `amenazas` → `aptitud`.
+`distritos` → `clima-historico`, `temperatura-historica` → `soilgrids` → `cultivos` → `ecocrop`, `gaez` → `terreno` → `precios-pima` → `amenazas-estimar` → `amenazas` → `aptitud`.
 
 **Environment variables** (`.env.example` lists them; the values are never committed):
 
@@ -643,9 +633,7 @@ Recommended order for a fresh database:
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Web (embedded in the site) | Yes — protected by row-level security |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Extractors, demo loader | **No** |
 | `SUPABASE_DB_URL` | Migration runner | **No** |
-| `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, `EARTHDATA_TOKEN` | ECOSTRESS / MODIS, GPM IMERG satellite rain | **No** |
 | `WDPA_API_TOKEN` | Protected areas | **No** |
-| `CENSO_EXCEL` | Path to the INEC census Excel file | — |
 | `DEMO_ADMIN_CLAVE` | Password of the demo admin account | **No** |
 
 Never put a private key in a `VITE_*` variable: everything with that prefix ends up inside the public site.
@@ -656,7 +644,7 @@ Never put a private key in a `VITE_*` variable: everything with that prefix ends
 
 **iOS app:** run `app-iphone/preparar-web.sh` to copy the built web into the app, then open `app-iphone/Terraformes.xcodeproj` in Xcode (details and TestFlight steps in `app-iphone/README.md`).
 
-**More documentation:** `docs/migraciones.md` (database migrations), `docs/temas-2-y-10.md` (soil moisture and compatibility), `docs/temas-3-5-8-9.md` (prices, crops, hazards, terrain and suitability), `docs/fenomenos-naturales.md` (IMN and CNE), `docs/temperatura-termica.md` (altitude correction and heat waves), `docs/capacitacion/` (INA courses), `docs/contexto-web.md` (web design rules).
+**More documentation:** `docs/migraciones.md` (database migrations), `docs/temas-2-y-10.md` (soil moisture and compatibility), `docs/temas-3-5-8-9.md` (prices, crops, hazards, terrain and suitability), `docs/fenomenos-naturales.md` (IMN and CNE), `docs/capacitacion/` (INA courses), `docs/contexto-web.md` (web design rules).
 
 ---
 
@@ -706,12 +694,10 @@ The team used AI assistants during development and documentation: **Claude (incl
 
 - [NASA POWER — Parameters](https://power.larc.nasa.gov/parameters/) and [Daily API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/) — meteorological and soil-wetness data used by TerraFarm.
 - [SRTM](https://www.earthdata.nasa.gov/data/instruments/srtm) and [OpenTopoData](https://www.opentopodata.org/) — terrain data used by TerraFarm.
-- [ECOSTRESS](https://ecostress.jpl.nasa.gov/data), [MODIS MOD13Q1](https://lpdaac.usgs.gov/products/mod13q1v061/), [GPM](https://gpm.nasa.gov/data), [SMAP L4](https://nsidc.org/data/spl4smgp/versions/8) — NASA products researched or prepared for the next stage.
 - [FAO EcoCrop database (OpenCLIM copy)](https://github.com/OpenCLIM/ecocrop) and [FAO GAEZ v4](https://gaez.fao.org/) — crop requirements and suitability.
 - [SoilGrids / ISRIC](https://soilgrids.org/) — modeled soil properties.
 - [Open-Meteo](https://open-meteo.com/) — weather, soil moisture and elevation APIs.
 - [USDA-NRCS Conservation Crop Rotation Standard](https://www.nrcs.usda.gov/sites/default/files/2022-09/Conservation_Crop_Rotation_328_CPS.pdf) — agronomic basis and limits of rotation practices.
-- [NASA GEOS-FP — GMAO](https://gmao.gsfc.nasa.gov/gmao-products/geos-near-real-time-data-products/) and [NCCS OPeNDAP](https://opendap.nccs.nasa.gov/dods/GEOS-5/fp/0.25_deg/fcast/tavg1_2d_slv_Nx) — experimental hourly air-temperature forecasts at 2 meters (`T2M`), used to derive daily mean, maximum and minimum temperatures in the TerraFarm temperature module.
 
 ### Costa Rican context
 
