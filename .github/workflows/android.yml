@@ -3,7 +3,7 @@
 #   https://github.com/Magiant/TerraFarm/releases/download/app-android/TerraFarm.apk
 #
 # Secretos opcionales (Settings > Secrets and variables > Actions):
-#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_ALGOLIA_APP_ID, VITE_ALGOLIA_SEARCH_KEY
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 #     → llaves PÚBLICAS de la web: la app abre con datos reales (sin ellas, en modo demo).
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #     → llave de firma del equipo: versión optimizada que se actualiza sin desinstalar, también con el aviso
@@ -56,8 +56,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_ALGOLIA_APP_ID: ${{ secrets.VITE_ALGOLIA_APP_ID }}
-          VITE_ALGOLIA_SEARCH_KEY: ${{ secrets.VITE_ALGOLIA_SEARCH_KEY }}
 
       - uses: actions/setup-java@v6
         with:

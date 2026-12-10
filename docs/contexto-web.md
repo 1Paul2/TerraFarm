@@ -33,8 +33,7 @@ Plataforma web para **agricultores de Costa Rica** que recomienda **qué cultiva
 | Web | **React + Vite + TypeScript**, como **PWA** (instalable en el celular) |
 | Futuro app | Empaquetar la misma web con **Capacitor** |
 | Hosting web | **GitHub Pages** (sitio estático, sin servidor propio) |
-| Datos públicos (búsqueda rápida) | **Algolia** |
-| Usuarios, login y datos privados | **Supabase** (PostgreSQL + Auth + RLS) |
+| Datos públicos, usuarios, login y datos privados | **Supabase** (PostgreSQL + Auth + RLS) |
 | Extracción de datos | Extractores en TypeScript corridos por **GitHub Actions** (diario/semanal) |
 | Validación | **Zod**, esquemas compartidos en `api` |
 | Monorepo | **npm workspaces** |
@@ -53,24 +52,18 @@ Fuentes (NASA, Open-Meteo, PIMA, CNP, IMN, CNE, SoilGrids, GAEZ, EcoCrop, INA…
    ▼
 Supabase (fuente de verdad de TODO)
    │  aptitud/calcular.ts calcula zona × cultivo
-   │  publicar-algolia copia resúmenes públicos
    ▼
-Algolia (búsqueda rápida, solo datos públicos)
-
 Web (React en GitHub Pages)
-   ├── lee datos públicos de Algolia (llave Search-only)
-   └── login + datos del usuario en Supabase (llave anon + RLS)
+   ├── lee los datos públicos (llave anon)
+   └── login + datos del usuario (llave anon + RLS)
 ```
-
-**La web nunca escribe en Algolia.** Los datos que ingresa el usuario van a Supabase.
 
 ## 4. Seguridad (no romper)
 
 - Las variables `VITE_*` del `.env` **quedan visibles** en el JavaScript publicado. Solo pueden ir ahí llaves públicas:
-  - `VITE_ALGOLIA_APP_ID`, `VITE_ALGOLIA_SEARCH_KEY` (solo lectura)
   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (protegida por RLS)
-- **Nunca** en la web: la Admin key de Algolia ni la service_role de Supabase. Esas solo viven en los secretos de GitHub Actions.
-- Datos privados (teléfono, correo, ubicación GPS exacta de la finca) **no se muestran a otros usuarios** ni van a Algolia.
+- **Nunca** en la web: la service_role de Supabase. Solo vive en los secretos de GitHub Actions.
+- Datos privados (teléfono, correo, ubicación GPS exacta de la finca) **no se muestran a otros usuarios**.
 - Roles: `agricultor` (solo sus fincas), `tecnico` (confirma reportes de plaga de su zona), `admin`.
 
 ## 5. Datos disponibles para la web
@@ -78,54 +71,11 @@ Web (React en GitHub Pages)
 ### Regla de ubicación
 Todo se une por **`codigo_distrito`** en formato HDX/INEC: `CR30110` (CR + provincia 1 dígito + cantón 2 + distrito 2). Hay **492 distritos**. Cantón: `CR301`. Provincia: `CR3`.
 
-### Índices de Algolia (lectura pública)
-
-| Índice | Un registro es | Uso en la web |
-|---|---|---|
-| `aptitud` | distrito × cultivo, con puntaje | **Pantalla principal**: qué sembrar aquí |
-| `zonas` | un distrito: clima, suelo, agua, riesgos | Ficha de la zona |
-| `cultivos` | un cultivo: requisitos, familia, ciclo, plagas | Ficha del cultivo |
-| `precios` | producto: último precio y tendencia | Precios del mercado |
-| `alertas` | alerta vigente (CNE/IMN) | Avisos en la zona |
-| `plagas` | una plaga | Consulta de plagas |
-| `capacitaciones` | un curso (INA) | Capacitación recomendada |
-| `siembras_zona` | totales anónimos de lo sembrado por zona | "Oferta futura" en la zona |
-
-Filtros en Algolia:
-- **`ubicacion.lvl0 / lvl1 / lvl2`** → menú jerárquico provincia > cantón > distrito.
-- **`_geoloc`** → "cultivos cerca de mí" con la ubicación del celular.
-
-Ejemplo de registro de `aptitud` (valores inventados):
-
-```json
-{
-  "objectID": "aptitud-CR30101-papa",
-  "cultivo": "Papa",
-  "familia": "Solanáceas",
-  "ubicacion": {
-    "lvl0": "Cartago",
-    "lvl1": "Cartago > Cartago",
-    "lvl2": "Cartago > Cartago > Oriental"
-  },
-  "codigo_distrito": "CR30101",
-  "_geoloc": { "lat": 9.86, "lng": -83.91 },
-  "puntaje": 82,
-  "nivel": "excelente",
-  "notas": { "clima": 90, "suelo": 80, "agua": 75, "mercado": 85, "riesgo": 20 },
-  "mes_siembra": 5,
-  "plagas_zona": ["Tizón tardío"],
-  "precio_referencia": { "valor": 25000, "unidad": "malla 45 kg", "fecha": "2026-11-13", "fuente": "PIMA" },
-  "actualizado": "2026-11-14"
-}
-```
-
 Niveles de aptitud: `excelente` (≥80), `bueno` (60–79), `no_recomendado` (<60), `descartado` (con `motivo_descarte`).
 
 ### Tablas de Supabase con datos extraídos (lectura pública)
 Definidas en `backend/supabase/migrations/009_datos_extraidos.sql`:
 `distritos`, `clima_diario`, `humedad_suelo`, `precios_historico`, `agua_zona`, `suelos_zona`, `terreno_zona`, `cobertura_zona`, `amenazas_zona`, `alertas`, `cultivos`, `requisitos_cultivo`, `secuencias`, `gaez_zona`, `censo_canton`, `capacitaciones`, `aptitud`, `extracciones`.
-
-Las series largas (gráficos de clima, histórico de precios) se leen de Supabase; los resúmenes, de Algolia.
 
 ### Tablas de usuarios en Supabase (privadas, con RLS) — por definir en detalle
 | Tabla | Qué guarda |
@@ -145,11 +95,11 @@ Las series largas (gráficos de clima, histórico de precios) se leen de Supabas
 
 | Pantalla | Qué muestra | De dónde | ¿Pide login? |
 |---|---|---|---|
-| **Inicio** | Elegir ubicación y ver los mejores cultivos de esa zona | Algolia `aptitud` | No |
-| **Zona** | Clima, humedad del suelo, agua, suelo, riesgos, alertas, mejores cultivos | Algolia `zonas`, `aptitud`, `alertas`; Supabase para gráficos | No |
-| **Cultivo** | Requisitos, época de siembra, plagas, precio, mejores zonas, rotación | Algolia `cultivos`, `precios`, `aptitud` | No |
-| **Precios** | PIMA (diario) y CNP (semanal), con tendencia | Algolia `precios`; Supabase `precios_historico` | No |
-| **Alertas / Capacitaciones** | Avisos CNE/IMN y cursos del INA | Algolia | No |
+| **Inicio** | Elegir ubicación y ver los mejores cultivos de esa zona | Supabase `aptitud` | No |
+| **Zona** | Clima, humedad del suelo, agua, suelo, riesgos, alertas, mejores cultivos | Supabase: clima, suelo, agua, `aptitud` y `alertas` | No |
+| **Cultivo** | Requisitos, época de siembra, plagas, precio, mejores zonas, rotación | Supabase `cultivos`, `precios_historico`, `aptitud` | No |
+| **Precios** | PIMA (diario) y CNP (semanal), con tendencia | Supabase `precios_historico` | No |
+| **Alertas / Capacitaciones** | Avisos CNE/IMN y cursos del INA | Supabase `alertas`, `capacitaciones` | No |
 | **MisFincas / NuevaFinca** | Registrar y ver fincas | Supabase | Sí |
 | **NuevaSiembra / MiSiembra / CerrarSiembra** | Siembra, seguimiento y resultado | Supabase | Sí |
 | **ReportarPlaga** | Reporte con foto; funciona sin señal | Supabase | Sí |
@@ -196,10 +146,3 @@ Las series largas (gráficos de clima, histórico de precios) se leen de Supabas
 6. Ver cómo el histórico afecta la recomendación de la zona.
 
 Usuarios de demo (mientras no esté Supabase): `agricultor@demo.cr` y `admin@demo.cr`, contraseña `demo1234`.
-
-## 10. Estado actual
-
-- ✅ Algolia y Supabase creados, llaves listas.
-- ✅ Migración `009_datos_extraidos.sql` y esquemas Zod (`api/src/esquemas/datos.ts`).
-- ✅ Interfaz web con datos de ejemplo (`website/src/datos-ejemplo/`).
-- ⏳ Extractores de cada punto, tablas de usuarios `001`–`008`, fuentes de plagas y mercado internacional, definición exacta de los índices de Algolia.

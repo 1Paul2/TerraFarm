@@ -4,7 +4,7 @@
 # cuenta (ver app-iphone/README.md).
 #
 # Secretos opcionales (Settings > Secrets and variables > Actions):
-#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_ALGOLIA_APP_ID, VITE_ALGOLIA_SEARCH_KEY
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 #     → los mismos de la app de Android: llaves PÚBLICAS de la web (sin ellas, la app abre en modo demo).
 name: App iPhone
 
@@ -41,8 +41,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_ALGOLIA_APP_ID: ${{ secrets.VITE_ALGOLIA_APP_ID }}
-          VITE_ALGOLIA_SEARCH_KEY: ${{ secrets.VITE_ALGOLIA_SEARCH_KEY }}
 
       # Lo mismo que app-iphone/preparar-web.sh, sin volver a compilar la web.
       - name: Copiar la web a app-iphone/Web

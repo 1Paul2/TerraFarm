@@ -37,7 +37,7 @@ No se confirmaron cuotas, parámetros de API ni claves para CNE/IMN. Como estos 
 - src/riesgos/cne.ts y imn.ts llaman al importador compartido revisados.ts.
 - El importador lee JSON, resuelve zonas, valida todas las filas con Zod y entrega el lote al ejecutor común. Un error de lectura, normalización o validación se registra en extracciones y hace fallar el comando.
 - src/cargas-unicas/amenazas.ts lee CSV revisado, convierte meses vacíos a null, valida con AmenazaZona y usa el mismo ejecutor.
-- Los upserts usan TABLAS: alertas por fuente,id_externo y amenazas_zona por codigo_distrito,tipo, en bloques de 500. Repetir la carga conserva esas claves. No hay escrituras a Algolia.
+- Los upserts usan TABLAS: alertas por fuente,id_externo y amenazas_zona por codigo_distrito,tipo, en bloques de 500. Repetir la carga conserva esas claves.
 - Estas tablas pertenecen al tema 8: se envían sus campos del esquema, sin extraido_en ni campos ajenos. No es necesario recortar campos de otro tema con pick().
 
 ## Probar localmente sin Supabase
