@@ -492,7 +492,12 @@ export const es = {
     leyendaNiveles: 'Vigilancia: esté pendiente · Atención: tome precauciones · Alerta: actúe hoy · Peligro: proteja su finca y su familia.',
     en: (z: string) => `En ${z}`,
     todoPais: 'Todo el país',
-    noHay: 'No hay alertas',
+    noHay: 'No hay alertas vigentes',
+    // Pronóstico subestacional del IMN: va aparte de las alertas, sin nivel y sin contar en el número rojo.
+    pronosticoTitulo: 'Pronóstico del IMN para las próximas semanas',
+    pronosticoAyuda: 'No es una alerta: es lo que el IMN espera para todo el país en las próximas semanas.',
+    pronosticoValido: (rango: string) => `Válido ${rango}`,
+    pronosticoSemana: (n: number, rango: string) => `Semana ${n}: ${rango}`,
     enElPais: (n: number) => (n === 1 ? 'En el resto del país hay 1 aviso vigente.' : `En el resto del país hay ${n} avisos vigentes.`),
     verPais: 'Ver los avisos de todo el país',
     noHayEn: (zona: string) => `Por ahora no hay avisos para ${zona}.`,

@@ -11,6 +11,29 @@ export function fecha(iso: string | null | undefined): string {
   return `${d}-${m}-${a}`;
 }
 
+/**
+ * Rango de fechas en palabras: rangoEnPalabras('2026-12-07', '2026-12-13', 'es-CR') → "del 7 al 13 de diciembre";
+ * si cambia el mes, "del 30 de noviembre al 6 de diciembre"; si cambia el año, lo dice en las dos fechas.
+ * En inglés: "December 7–13". Solo mira el día (AAAA-MM-DD), sin hora ni zona.
+ */
+export function rangoEnPalabras(inicio: string, fin: string, locale: string): string {
+  const dia = (iso: string) => {
+    const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(a, m - 1, d));
+  };
+  const a = dia(inicio), b = dia(fin);
+  const mismoAnio = a.getUTCFullYear() === b.getUTCFullYear();
+  if (!locale.startsWith('es')) {
+    const f = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC', ...(mismoAnio ? {} : { year: 'numeric' }) });
+    // formatRange existe en todos los navegadores actuales, pero no en la lista de tipos (lib) que usa el proyecto.
+    return (f as Intl.DateTimeFormat & { formatRange(x: Date, y: Date): string }).formatRange(a, b);
+  }
+  const mes = (x: Date) => new Intl.DateTimeFormat('es-CR', { month: 'long', timeZone: 'UTC' }).format(x);
+  const anio = (x: Date) => (mismoAnio ? '' : ` de ${x.getUTCFullYear()}`);
+  if (mismoAnio && a.getUTCMonth() === b.getUTCMonth()) return `del ${a.getUTCDate()} al ${b.getUTCDate()} de ${mes(b)}`;
+  return `del ${a.getUTCDate()} de ${mes(a)}${anio(a)} al ${b.getUTCDate()} de ${mes(b)}${anio(b)}`;
+}
+
 export const colones = (n: number) => '₡' + Math.round(n).toLocaleString('es-CR');
 
 /** Un número como se escribe en el idioma actual: numero(19.5, 'es-CR') → "19,5"; en inglés "19.5". */

@@ -10,7 +10,8 @@
 //      inicio/fin = fechas de validez, codigos_distrito null (alcance nacional: no hay un catálogo
 //      revisado de regiones del IMN → distritos; misma regla que riesgos/revisados.ts).
 //   4. id_externo estable por periodo: correrlo cada día no duplica; cuando el IMN publica un periodo
-//      nuevo se agregan filas nuevas y las anteriores quedan como historial.
+//      nuevo se agregan filas nuevas y las anteriores quedan como historial. La web muestra solo el periodo
+//      más nuevo (website/src/servicios/publico.ts → soloUltimoPronostico), aparte de las alertas.
 // La CNE sigue como carga manual (riesgos/cne.ts): su sitio bloquea el acceso automático (Cloudflare, 403).
 import { readFile } from 'node:fs/promises'
 import type { Alerta } from '@terraformes/compartido'
@@ -27,6 +28,19 @@ const mesNum = (nombre: string) => {
   if (n < 0) throw new Error(`Mes desconocido en el pronóstico del IMN: ${nombre}`)
   return n + 1
 }
+/**
+ * Rango en palabras para el título: "del 7 al 13 de diciembre de 2026", "del 30 de noviembre al 6 de diciembre de
+ * 2026" o, si cruza de año, "del 28 de diciembre de 2026 al 3 de enero de 2027". Antes el título decía
+ * "(2026-12-07 al 2026-12-13)" y la pantalla mostraba la misma fecha como 07-12-2026.
+ */
+export function rangoEnPalabras(inicio: string, fin: string): string {
+  const [ai, mi, di] = inicio.split('-').map(Number)
+  const [af, mf, df] = fin.split('-').map(Number)
+  if (ai !== af) return `del ${di} de ${MESES[mi - 1]} de ${ai} al ${df} de ${MESES[mf - 1]} de ${af}`
+  if (mi !== mf) return `del ${di} de ${MESES[mi - 1]} al ${df} de ${MESES[mf - 1]} de ${af}`
+  return `del ${di} al ${df} de ${MESES[mf - 1]} de ${af}`
+}
+
 const iso = (a: number, m: number, d: number) => `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
 /**
@@ -92,9 +106,9 @@ export function leerSubestacional(html: string, url = URL_SUBESTACIONAL): Alerta
     inicio: `${inicio}T00:00:00${ZONA}`, fin: `${fin}T23:59:59${ZONA}`, url,
   })
   return [
-    fila(base, `Pronóstico subestacional del IMN (${periodo.inicio} al ${periodo.fin})`,
+    fila(base, `Pronóstico subestacional del IMN, ${rangoEnPalabras(periodo.inicio, periodo.fin)}`,
       comentario + (extremos ? ` Eventos extremos: ${extremos}` : ''), periodo.inicio, periodo.fin),
-    ...semanas.map((s) => fila(`${base}-semana-${s.n}`, `Pronóstico del IMN, semana ${s.n} (${s.inicio} al ${s.fin})`, s.texto, s.inicio, s.fin)),
+    ...semanas.map((s) => fila(`${base}-semana-${s.n}`, `Pronóstico del IMN, semana ${s.n}: ${rangoEnPalabras(s.inicio, s.fin)}`, s.texto, s.inicio, s.fin)),
   ]
 }
 

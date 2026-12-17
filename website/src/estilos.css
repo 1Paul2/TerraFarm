@@ -1890,3 +1890,12 @@ body::before {
   .app { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
   .pestanas .pestana-candado { position: static; }
 }
+/* Pronóstico subestacional del IMN (Tiempo > Alertas): una sola tarjeta con sus semanas, aparte de las alertas. */
+.pronostico-imn { margin-top: 28px; }
+.pronostico-imn h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.pronostico-imn-tarjeta { display: grid; gap: 10px; }
+.pronostico-imn-tarjeta > p { margin: 0; }
+.pronostico-imn-semanas { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.pronostico-imn-semanas li { padding-top: 12px; border-top: 1px solid var(--borde); }
+.pronostico-imn-semanas h3 { margin: 0 0 4px; font-size: 1rem; }
+.pronostico-imn-semanas p { margin: 0; }
