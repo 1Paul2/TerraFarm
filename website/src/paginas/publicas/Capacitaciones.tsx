@@ -136,7 +136,7 @@ export default function Capacitaciones() {
                 {/* Correccion - Poll: una modalidad desconocida dejaba la linea vacia (" · 40 horas"). */}
                 <li><Tx>{tc.modalidad[c.modalidad] ?? c.modalidad}</Tx>{c.duracion_horas ? ` · ${tc.horas(c.duracion_horas)}` : ''}{tipo ? ` · ${traducirDato(t, tipo)}` : ''}</li>
                 {/* Correccion - Poll: sin provincias se veia el icono solo; ahora la linea no aparece. */}
-                {c.provincias.length > 0 && <li><Icono nombre="pin" tam={16} /> {c.provincias.join(', ')}</li>}
+                {c.provincias.length > 0 && <li><Icono nombre="pin" tam={16} /> {c.provincias.map((p) => traducirDato(t, p)).join(', ')}</li>}
                 {para.length > 0 && <li className="curso-para"><Icono nombre="sembrar" tam={16} /> {tc.para} {para.map((id) => nombreCultivo(t, id)).join(' · ')}</li>}
                 {porEpoca && <li className="curso-para"><Icono nombre={epoca === 'seca' ? 'sol' : 'lluvia'} tam={16} /> {epoca === 'seca' ? tc.paraEpocaSeca : tc.paraEpocaLluviosa}</li>}
                 {c.plaga_id && <li><Icono nombre="plaga" tam={16} /> {tc.ayudaCon} {nombrePlaga(t, c.plaga_id)}</li>}
