@@ -18,8 +18,15 @@
         </intent>
     </queries>
 
+    <!-- Copias de seguridad desactivadas: la sesión abierta y las fincas guardadas para usar sin señal
+         viven en los datos de la página (WebView). Si viajaran en la copia, otro teléfono restaurado
+         quedaría con la sesión abierta. Los datos de la cuenta no se pierden: están en la base.
+         allowBackup/fullBackupContent cubren Android 8 a 11; dataExtractionRules (xml/sin_copia.xml)
+         cubre Android 12 o más nuevo, incluido el paso de un teléfono a otro. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/sin_copia"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
