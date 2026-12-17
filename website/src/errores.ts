@@ -22,7 +22,7 @@ function texto(t: Textos, codigo: CodigoError, v: Valores): string {
 // "No se pudo completar" y ahora se explica.
 export function clasificar(mensaje: string): CodigoError {
   if (/finca_sin_espacio/.test(mensaje)) return 'finca_sin_espacio';
-  if (/failed to fetch|network|load failed|fetch failed|timeout/i.test(mensaje)) return 'sin_conexion';
+  if (/failed to fetch|network|load failed|fetch failed|timeout|timed out|aborted/i.test(mensaje)) return 'sin_conexion';
   if (/row-level security|permission denied|not authorized|jwt/i.test(mensaje)) return 'permiso';
   return 'servidor';
 }
