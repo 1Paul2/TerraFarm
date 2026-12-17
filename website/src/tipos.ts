@@ -125,6 +125,8 @@ export interface RegistroAlerta {
   codigos_distrito: string[];
   inicio: string;
   fin: string | null;
+  /** Solo en el pronóstico subestacional del IMN: no es un aviso, no tiene nivel. semana null = el periodo completo. */
+  pronostico?: { periodo: string; semana: number | null };
 }
 
 export type TipoPlaga = 'insecto' | 'hongo' | 'bacteria' | 'virus' | 'nematodo' | 'maleza';

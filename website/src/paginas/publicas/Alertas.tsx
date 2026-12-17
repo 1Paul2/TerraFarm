@@ -7,7 +7,7 @@ import { PronosticoZona } from '../../componentes/Pronostico';
 import { useT } from '../../contexto/PreferenciasContext';
 import { algolia, catalogo } from '../../servicios/algolia';
 import type { RegistroAlerta } from '../../tipos';
-import { fecha, traducirDato, useCargar, useZonaElegida } from '../../utilidades';
+import { fecha, rangoEnPalabras, traducirDato, useCargar, useZonaElegida } from '../../utilidades';
 
 /**
  * Pestaña "Tiempo" (ruta /alertas): dos botones juntos, "Tiempo" y "Alertas", que cambian la vista:
@@ -34,7 +34,7 @@ export default function Alertas() {
     avisar({
       titulo: a.titulo, tono: 'info', icono: 'alertas', amplio: true,
       texto: <>
-        <p className="alerta-fuente">{a.fuente} · {a.tipo} · {a.inicio ? `${ta.desde} ${fecha(a.inicio)}` : ''}{a.fin ? ` ${ta.hasta} ${fecha(a.fin)}` : ''}</p>
+        <p className="alerta-fuente">{a.fuente} · {a.pronostico ? rangoEnPalabras(a.inicio, a.fin!, t.locale) : <>{a.tipo} · {a.inicio ? `${ta.desde} ${fecha(a.inicio)}` : ''}{a.fin ? ` ${ta.hasta} ${fecha(a.fin)}` : ''}</>}</p>
         {a.descripcion.split(/\n+/).filter(Boolean).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
       </>,
     });
@@ -49,10 +49,20 @@ export default function Alertas() {
     if (c) setSoloMiZona(true);
   };
   const alertas = useCargar(() => algolia.alertas(soloMiZona && zona ? zona : undefined), [soloMiZona, zona], `tf-copia-alertas-${soloMiZona && zona ? zona : 'pais'}`);
+  // Las de todo el país: para el pronóstico del IMN (es nacional) y para contar los avisos de otras zonas.
+  const pais = useCargar(() => algolia.alertas(), [], 'tf-copia-alertas-pais');
   const nombreZona = zona ? catalogo.zona(zona)?.distrito : null;
+  // El pronóstico subestacional del IMN no es un aviso: va aparte, sin nivel y sin contar en el número rojo.
+  // Antes salía como seis tarjetas de "Vigilancia" y una alerta verdadera se perdía entre ellas.
+  const avisos = (alertas.datos ?? []).filter((a) => !a.pronostico);
+  const avisosPais = (pais.datos ?? []).filter((a) => !a.pronostico);
+  const pronostico = (pais.datos ?? []).filter((a) => a.pronostico);
+  const general = pronostico.find((a) => a.pronostico!.semana === null);
+  const semanas = pronostico.filter((a) => a.pronostico!.semana !== null).sort((a, b) => a.pronostico!.semana! - b.pronostico!.semana!);
   // Si el distrito no tiene avisos, se cuentan los del resto del país para decirlo (antes solo decía "No hay alertas").
-  const zonaSinAvisos = soloMiZona && !!zona && alertas.datos?.length === 0;
-  const pais = useCargar(() => (zonaSinAvisos ? algolia.alertas() : Promise.resolve([])), [zonaSinAvisos]);
+  const sinAvisos = !!alertas.datos && avisos.length === 0;
+  const zonaSinAvisos = soloMiZona && !!zona && sinAvisos;
+  const rango = (a: RegistroAlerta) => (a.inicio && a.fin ? rangoEnPalabras(a.inicio, a.fin, t.locale) : '');
   const resumen = (texto: string) => {
     if (texto.length <= 150) return texto;
     const corte = texto.slice(0, 150);
@@ -79,7 +89,7 @@ export default function Alertas() {
         <button type="button" role="tab" id="pestana-alertas" aria-controls="vista-alertas"
           aria-selected={vista === 'alertas'} onClick={() => verVista('alertas')}>
           <Icono nombre="alertas" tam={24} /> {ta.tituloAlertas}
-          {!!alertas.datos?.length && <span className="pestana-cuenta" aria-label={ta.cuantas(alertas.datos.length)}>{alertas.datos.length}</span>}
+          {!!avisos.length && <span className="pestana-cuenta" aria-label={ta.cuantas(avisos.length)}>{avisos.length}</span>}
         </button>
       </div>
 
@@ -102,13 +112,13 @@ export default function Alertas() {
           {alertas.cargando && <Cargando />}
           {alertas.error && <ErrorCarga mensaje={alertas.error} reintentar={alertas.recargar} />}
           <AvisoCopia cuando={alertas.guardadoEl} />
-          {alertas.datos?.length === 0 && (
+          {sinAvisos && (
             // Correccion - Poll: con el distrito sin avisos no se sabia si habia alguno en el resto del pais; ahora lo
             // dice y deja verlos con un boton.
             <Vacio icono={<Icono nombre="sol" tam={48} />} titulo={ta.noHay}>
-              {zonaSinAvisos && !!pais.datos?.length ? (
+              {zonaSinAvisos && !!avisosPais.length ? (
                 <>
-                  <p>{ta.noHayEn(nombreZona ?? '')} {ta.enElPais(pais.datos.length)}</p>
+                  <p>{ta.noHayEn(nombreZona ?? '')} {ta.enElPais(avisosPais.length)}</p>
                   <button type="button" className="boton boton-secundario" onClick={() => setSoloMiZona(false)}>{ta.verPais}</button>
                 </>
               ) : (
@@ -118,7 +128,7 @@ export default function Alertas() {
           )}
 
           <div className="lista-alertas">
-            {porGravedad(alertas.datos ?? []).map((a) => {
+            {porGravedad(avisos).map((a) => {
               const zonas = a.codigos_distrito.map((c) => catalogo.zona(c)).filter(Boolean);
               return <article key={a.objectID} className={`alerta alerta-${a.nivel}`}>
                 <div className="alerta-visual">
@@ -153,6 +163,37 @@ export default function Alertas() {
               </article>;
             })}
           </div>
+
+          {general && (
+            <section className="pronostico-imn" aria-labelledby="pronostico-imn-titulo">
+              <h2 id="pronostico-imn-titulo"><Icono nombre="calendario" tam={22} /> {ta.pronosticoTitulo}</h2>
+              <p className="ayuda">{ta.pronosticoAyuda}</p>
+              <article className="tarjeta pronostico-imn-tarjeta">
+                <p className="alerta-fuente">IMN <span aria-hidden>·</span> {ta.pronosticoValido(rango(general))}</p>
+                <p className="alerta-descripcion">{resumen(general.descripcion)}</p>
+                {general.descripcion.length > 150 && (
+                  <button type="button" className="enlace alerta-leer" onClick={() => leerCompleto(general)}>
+                    <Icono nombre="libro" tam={18} /> {ta.verCompleto}
+                  </button>
+                )}
+                {semanas.length > 0 && (
+                  <ol className="pronostico-imn-semanas">
+                    {semanas.map((s) => (
+                      <li key={s.objectID}>
+                        <h3>{ta.pronosticoSemana(s.pronostico!.semana!, rango(s))}</h3>
+                        <p className="alerta-descripcion">{resumen(s.descripcion)}</p>
+                        {s.descripcion.length > 150 && (
+                          <button type="button" className="enlace alerta-leer" onClick={() => leerCompleto(s)}>
+                            <Icono nombre="libro" tam={18} /> {ta.verCompleto}
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </article>
+            </section>
+          )}
         </div>
       )}
     </>

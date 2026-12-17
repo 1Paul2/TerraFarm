@@ -162,13 +162,29 @@ export async function alertasReales(codigo?: string): Promise<RegistroAlerta[]> 
   let q = db().from('alertas').select('*').or(`fin.is.null,fin.gte.${new Date().toISOString()}`).order('inicio', { ascending: false });
   if (codigo) q = q.contains('codigos_distrito', [codigo]);
   const filas = datosDe<{ fuente: string; id_externo: string; tipo: string; nivel: RegistroAlerta['nivel'] | null; titulo: string; descripcion: string | null; codigos_distrito: string[] | null; inicio: string | null; fin: string | null }[]>(await q, 'Leer alertas');
-  return filas.map((a) => ({
-    objectID: `${a.fuente}-${a.id_externo}`,
-    fuente: a.fuente.toUpperCase() === 'CNE' ? 'CNE' : 'IMN',
-    tipo: nombreTipo(a.tipo), nivel: a.nivel ?? 'verde' /* sin nivel (pronósticos) = informativo */, titulo: a.titulo, descripcion: a.descripcion ?? '',
-    // Correccion - Poll: un aviso sin fecha de inicio salia "Desde <hoy>"; ahora queda sin fecha y no se inventa.
-    codigos_distrito: a.codigos_distrito ?? [], inicio: a.inicio ?? '', fin: a.fin,
-  }));
+  const registros: RegistroAlerta[] = filas.map((a) => {
+    // id_externo del pronóstico subestacional: "subestacional-2026-11-16_2026-12-13" o "...-semana-2".
+    const sub = a.tipo === 'pronostico_subestacional' ? /^(subestacional-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2})(?:-semana-(\d+))?$/.exec(a.id_externo) : null;
+    return {
+      objectID: `${a.fuente}-${a.id_externo}`,
+      fuente: a.fuente.toUpperCase() === 'CNE' ? 'CNE' : 'IMN',
+      tipo: nombreTipo(a.tipo), nivel: a.nivel ?? 'verde' /* sin nivel (pronósticos) = informativo */, titulo: a.titulo, descripcion: a.descripcion ?? '',
+      // Correccion - Poll: un aviso sin fecha de inicio salia "Desde <hoy>"; ahora queda sin fecha y no se inventa.
+      codigos_distrito: a.codigos_distrito ?? [], inicio: a.inicio ?? '', fin: a.fin,
+      ...(sub ? { pronostico: { periodo: sub[1], semana: sub[2] ? Number(sub[2]) : null } } : {}),
+    };
+  });
+  return soloUltimoPronostico(registros);
+}
+
+/**
+ * Cuando el IMN publica un pronóstico nuevo, el anterior deja de mostrarse aunque sus semanas sigan vigentes:
+ * antes la misma semana salía dos veces ("semana 4" del viejo y "semana 2" del nuevo). El periodo empieza con su
+ * fecha de inicio (AAAA-MM-DD), así que el más nuevo es el mayor al ordenarlos como texto.
+ */
+export function soloUltimoPronostico(alertas: RegistroAlerta[]): RegistroAlerta[] {
+  const ultimo = alertas.reduce((m, a) => (a.pronostico && a.pronostico.periodo > m ? a.pronostico.periodo : m), '');
+  return alertas.filter((a) => !a.pronostico || a.pronostico.periodo === ultimo);
 }
 
 /** Cursos del INA (tema 6). */
