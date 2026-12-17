@@ -395,8 +395,11 @@ export const es = {
     aguaEstado: { falta: 'Falta agua: riegue', equilibrio: 'Agua suficiente', sobra: 'Sobra agua: cuide el drenaje' },
     balance: 'Balance',
     // Correccion - Poll: "Balance +5 mm" y "pH 6.1" no se entendian; ahora se dicen en palabras.
-    balanceTexto: (mm: string, sobra: boolean) =>
-      sobra ? `Llovió ${mm} mm más de lo que usan las plantas` : `Llovió ${mm} mm menos de lo que usan las plantas`,
+    // Con "Agua suficiente" al lado, "Llovió 9 mm menos..." parecía contradecirlo: en equilibrio se dice "casi".
+    balanceTexto: (mm: string, sobra: boolean, equilibrio = false) =>
+      equilibrio
+        ? `Llovió casi lo que usan las plantas (${mm} mm ${sobra ? 'más' : 'menos'})`
+        : sobra ? `Llovió ${mm} mm más de lo que usan las plantas` : `Llovió ${mm} mm menos de lo que usan las plantas`,
     phTexto: (ph: string) => `Acidez del suelo (pH): ${ph}`,
     riesgosQueHacer: 'Pregunte en la CNE o en la municipalidad cómo prepararse.',
     // Correccion - Poll: sin riesgos decia "Sin dato", que se lee como que falta la informacion.

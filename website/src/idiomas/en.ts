@@ -371,7 +371,10 @@ export const en: Textos = {
     agua: 'Water',
     aguaEstado: { falta: 'Water shortage: irrigate', equilibrio: 'Enough water', sobra: 'Excess water: watch drainage' },
     balance: 'Balance',
-    balanceTexto: (mm, sobra) => (sobra ? `It rained ${mm} mm more than the plants use` : `It rained ${mm} mm less than the plants use`),
+    balanceTexto: (mm, sobra, equilibrio = false) =>
+      equilibrio
+        ? `It rained about what the plants use (${mm} mm ${sobra ? 'more' : 'less'})`
+        : sobra ? `It rained ${mm} mm more than the plants use` : `It rained ${mm} mm less than the plants use`,
     phTexto: (ph) => `Soil acidity (pH): ${ph}`,
     riesgosQueHacer: 'Ask the CNE or your municipality how to prepare.',
     sinRiesgos: 'No recorded risks',
