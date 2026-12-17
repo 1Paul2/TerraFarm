@@ -1573,14 +1573,16 @@ body::before {
 
 /* Ubicación (opcional) en su propio recuadro */
 .cuenta-ubicacion { padding: 16px 18px 18px; border: 1px dashed var(--borde-fuerte); background: var(--superficie-2); }
-.cuenta-ubicacion legend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0 6px; }
+/* La leyenda va dentro del recuadro, no montada sobre el borde punteado (float + width la saca del borde) */
+.cuenta-ubicacion legend { float: left; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0; }
+.cuenta-ubicacion legend + * { clear: both; }
 .cuenta-ubicacion legend svg { flex: none; color: var(--primario); }
 .cuenta-ubicacion .ayuda { margin: 0; }
 /* Las tres listas una debajo de otra: lado a lado no cabe "Elija una provincia" en esta columna */
 .cuenta-ubicacion .selector-ubicacion { margin-top: 0; }
 .insignia-opcional {
   flex: none; padding: 2px 9px; border-radius: 999px; background: var(--primario-suave); color: var(--primario);
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow-wrap: normal;
+  font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow-wrap: normal;
 }
 
 .cuenta-boton { gap: 10px; margin-top: 4px; }
@@ -1600,13 +1602,23 @@ body::before {
 .cuenta-confirmar-icono { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--exc-fondo); color: var(--exc); }
 .cuenta-confirmar .boton { margin-top: 10px; }
 
-/* Celular: el panel arriba y corto (sin la lista de beneficios) para llegar rápido al formulario */
+/* Celular: del panel quedan solo el título y una línea, para que el primer campo se vea al abrir (en 390 × 800)
+   y quede espacio con el teclado abierto. El aviso de privacidad pasa al final del formulario. */
+.cuenta-privacidad-celular { display: none; }
 @media (max-width: 899px) {
   .cuenta { margin: -16px -16px 24px; border-width: 0 0 1px; box-shadow: none; }
-  .cuenta-panel { gap: 14px; padding: 22px 18px 20px; }
-  .cuenta-beneficios { display: none; }
-  .cuenta-panel h2 { font-size: 1.7rem; }
-  .cuenta-formulario { padding: 24px 18px 28px; }
+  .cuenta-panel { gap: 6px; padding: 16px 18px 14px; }
+  .cuenta-marca, .cuenta-sello, .cuenta-beneficios, .cuenta-panel > .cuenta-privacidad { display: none; }
+  .cuenta-presentacion { gap: 4px; }
+  .cuenta-panel h2 { font-size: 1.35rem; }
+  .cuenta-panel .cuenta-presentacion p {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; font-size: 0.92rem;
+  }
+  .cuenta-formulario { padding: 20px 18px 28px; }
+  .cuenta-privacidad-celular {
+    display: flex; align-items: flex-start; gap: 8px; margin: 20px 0 0; color: var(--texto-suave); font-size: 0.86rem;
+  }
+  .cuenta-privacidad-celular svg { flex: none; margin-top: 2px; color: var(--primario); }
 }
 
 /* ===== Ventana "¿Está seguro?" (componentes/Confirmar.tsx) =====
