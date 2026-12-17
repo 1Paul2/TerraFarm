@@ -60,7 +60,9 @@ img { max-width: 100%; }
 .flecha { font-size: 0.8rem; transition: transform 0.15s; }
 .bandera { display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
 .icono-svg { display: inline-block; vertical-align: -0.12em; }
-.enlace-admin { display: none; }
+/* Celular: el botón Administración no cabe junto al perfil; ahí se entra desde el menú de ajustes.
+   (.herramientas delante para ganarle a .boton, que está más abajo y lo volvía a mostrar.) */
+.herramientas .enlace-admin { display: none; }
 .avatar {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   background: var(--primario); color: var(--primario-texto); font-weight: 800; font-size: 1.05rem;
@@ -165,7 +167,7 @@ img { max-width: 100%; }
   .app { padding-bottom: 0; }
   .pestanas { display: none; }
   .nav-principal { display: flex; gap: 4px; }
-  .enlace-admin { display: inline-flex; }
+  .herramientas .enlace-admin { display: inline-flex; }
   .encabezado-interior { padding: 10px 32px; }
   .contenido { padding: 28px 32px 48px; }
   .pie-interior { padding: 24px 32px; }
@@ -1850,4 +1852,21 @@ body::before {
 @media (max-width: 359px) {
   .pronostico-dia-nombre { font-size: 0.7rem; overflow-wrap: normal; word-break: keep-all; }
   .pestanas a { font-size: 0.68rem; padding-left: 0; padding-right: 0; white-space: nowrap; letter-spacing: -0.01em; }
+}
+
+/* Lista de usuarios del panel de administración: en el celular cada usuario es una tarjeta con su rol a la vista,
+   en vez de una tabla que hay que deslizar de lado para ver la columna Rol. */
+@media (max-width: 599px) {
+  .tabla-envoltura:has(.tabla-tarjetas) { overflow: visible; border: 0; box-shadow: none; background: none; }
+  .tabla-tarjetas, .tabla-tarjetas tbody { display: grid; gap: 12px; background: none; }
+  .tabla-tarjetas thead { display: none; }
+  .tabla-tarjetas tr {
+    display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--borde); border-radius: var(--radio);
+    background: var(--superficie); box-shadow: var(--sombra);
+  }
+  .tabla-tarjetas td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 8px; padding: 2px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .tabla-tarjetas td::before { content: attr(data-etiqueta); color: var(--texto-suave); font-size: 0.8rem; font-weight: 700; }
+  .tabla-tarjetas td:first-child { display: block; font-weight: 700; font-size: 1rem; }
+  .tabla-tarjetas td:first-child::before { content: none; }
+  .tabla-tarjetas select { width: 100%; }
 }
