@@ -37,23 +37,33 @@ const CLAVE_CATALOGO = 'tf-distritos-v1';
  * Los 492 distritos (sin polígonos) para el selector y los nombres. Se guardan en el celular:
  * con mala señal la app abre igual con la última lista.
  */
-export async function cargarDistritos(): Promise<RegistroZona[]> {
-  try {
-    const [filas, ultimo] = await Promise.all([
-      datosDe<FilaDistrito[]>(await db().from('distritos').select('codigo_distrito,distrito,canton,provincia,lat,lng').order('codigo_distrito'), 'Leer distritos'),
-      datosDe<{ fecha: string }[]>(await db().from('clima_diario').select('fecha').order('fecha', { ascending: false }).limit(1), 'Leer fecha'),
-    ]);
-    // Correccion - Poll: sin datos de clima se ponia la fecha de hoy, como si todo estuviera al dia; ahora queda vacia
-    // y la pantalla dice "Sin fecha".
-    const actualizado = ultimo[0]?.fecha ?? '';
-    const zonas = filas.map((d) => zonaBase(d, actualizado));
-    if (zonas.length) guardar(CLAVE_CATALOGO, zonas);
-    return zonas;
-  } catch (e) {
-    const guardadas = leer<RegistroZona[]>(CLAVE_CATALOGO, []);
-    if (guardadas.length) return guardadas;
-    throw e;
+async function descargarDistritos(): Promise<RegistroZona[]> {
+  const [filas, ultimo] = await Promise.all([
+    datosDe<FilaDistrito[]>(await db().from('distritos').select('codigo_distrito,distrito,canton,provincia,lat,lng').order('codigo_distrito'), 'Leer distritos'),
+    datosDe<{ fecha: string }[]>(await db().from('clima_diario').select('fecha').order('fecha', { ascending: false }).limit(1), 'Leer fecha'),
+  ]);
+  // Correccion - Poll: sin datos de clima se ponia la fecha de hoy, como si todo estuviera al dia; ahora queda vacia
+  // y la pantalla dice "Sin fecha".
+  const actualizado = ultimo[0]?.fecha ?? '';
+  const zonas = filas.map((d) => zonaBase(d, actualizado));
+  if (zonas.length) guardar(CLAVE_CATALOGO, zonas);
+  return zonas;
+}
+
+/**
+ * Los 492 distritos. Si ya hay una copia en el celular, se devuelve de inmediato y la lista nueva se pide por
+ * detrás (`alActualizar` la recibe cuando llega): con mala señal la app no espera a la base para abrir.
+ * Sin copia, se espera la respuesta de la base.
+ */
+export async function cargarDistritos(alActualizar?: (zonas: RegistroZona[]) => void): Promise<RegistroZona[]> {
+  const guardadas = leer<RegistroZona[]>(CLAVE_CATALOGO, []);
+  if (guardadas.length) {
+    descargarDistritos()
+      .then((zonas) => { if (zonas.length) alActualizar?.(zonas); })
+      .catch((e) => console.warn('Distritos: se usa la copia guardada.', e));
+    return guardadas;
   }
+  return descargarDistritos();
 }
 
 const NOMBRE_AMENAZA: Record<string, string> = {
@@ -152,13 +162,29 @@ export async function alertasReales(codigo?: string): Promise<RegistroAlerta[]> 
   let q = db().from('alertas').select('*').or(`fin.is.null,fin.gte.${new Date().toISOString()}`).order('inicio', { ascending: false });
   if (codigo) q = q.contains('codigos_distrito', [codigo]);
   const filas = datosDe<{ fuente: string; id_externo: string; tipo: string; nivel: RegistroAlerta['nivel'] | null; titulo: string; descripcion: string | null; codigos_distrito: string[] | null; inicio: string | null; fin: string | null }[]>(await q, 'Leer alertas');
-  return filas.map((a) => ({
-    objectID: `${a.fuente}-${a.id_externo}`,
-    fuente: a.fuente.toUpperCase() === 'CNE' ? 'CNE' : 'IMN',
-    tipo: nombreTipo(a.tipo), nivel: a.nivel ?? 'verde' /* sin nivel (pronósticos) = informativo */, titulo: a.titulo, descripcion: a.descripcion ?? '',
-    // Correccion - Poll: un aviso sin fecha de inicio salia "Desde <hoy>"; ahora queda sin fecha y no se inventa.
-    codigos_distrito: a.codigos_distrito ?? [], inicio: a.inicio ?? '', fin: a.fin,
-  }));
+  const registros: RegistroAlerta[] = filas.map((a) => {
+    // id_externo del pronóstico subestacional: "subestacional-2026-11-16_2026-12-13" o "...-semana-2".
+    const sub = a.tipo === 'pronostico_subestacional' ? /^(subestacional-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2})(?:-semana-(\d+))?$/.exec(a.id_externo) : null;
+    return {
+      objectID: `${a.fuente}-${a.id_externo}`,
+      fuente: a.fuente.toUpperCase() === 'CNE' ? 'CNE' : 'IMN',
+      tipo: nombreTipo(a.tipo), nivel: a.nivel ?? 'verde' /* sin nivel (pronósticos) = informativo */, titulo: a.titulo, descripcion: a.descripcion ?? '',
+      // Correccion - Poll: un aviso sin fecha de inicio salia "Desde <hoy>"; ahora queda sin fecha y no se inventa.
+      codigos_distrito: a.codigos_distrito ?? [], inicio: a.inicio ?? '', fin: a.fin,
+      ...(sub ? { pronostico: { periodo: sub[1], semana: sub[2] ? Number(sub[2]) : null } } : {}),
+    };
+  });
+  return soloUltimoPronostico(registros);
+}
+
+/**
+ * Cuando el IMN publica un pronóstico nuevo, el anterior deja de mostrarse aunque sus semanas sigan vigentes:
+ * antes la misma semana salía dos veces ("semana 4" del viejo y "semana 2" del nuevo). El periodo empieza con su
+ * fecha de inicio (AAAA-MM-DD), así que el más nuevo es el mayor al ordenarlos como texto.
+ */
+export function soloUltimoPronostico(alertas: RegistroAlerta[]): RegistroAlerta[] {
+  const ultimo = alertas.reduce((m, a) => (a.pronostico && a.pronostico.periodo > m ? a.pronostico.periodo : m), '');
+  return alertas.filter((a) => !a.pronostico || a.pronostico.periodo === ultimo);
 }
 
 /** Cursos del INA (tema 6). */

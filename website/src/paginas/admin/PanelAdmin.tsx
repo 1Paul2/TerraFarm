@@ -67,17 +67,17 @@ function Usuarios() {
   return (
     <>
       <div className="tabla-envoltura">
-        <table className="tabla">
+        <table className="tabla tabla-tarjetas">
           <thead>
             <tr><th>{ta.tabla.nombre}</th><th>{ta.tabla.correo}</th><th>{ta.tabla.zona}</th><th>{ta.tabla.rol}</th></tr>
           </thead>
           <tbody>
             {lista.datos!.map((u) => (
               <tr key={u.id}>
-                <td>{u.nombre}</td>
-                <td>{u.correo}</td>
-                <td>{u.codigo_distrito ? catalogo.zona(u.codigo_distrito)?.distrito ?? u.codigo_distrito : '—'}</td>
-                <td>
+                <td data-etiqueta={ta.tabla.nombre}>{u.nombre}</td>
+                <td data-etiqueta={ta.tabla.correo}>{u.correo}</td>
+                <td data-etiqueta={ta.tabla.zona}>{u.codigo_distrito ? catalogo.zona(u.codigo_distrito)?.distrito ?? u.codigo_distrito : '—'}</td>
+                <td data-etiqueta={ta.tabla.rol}>
                   <select
                     aria-label={ta.rolDe(u.nombre)}
                     value={u.rol}

@@ -395,8 +395,11 @@ export const es = {
     aguaEstado: { falta: 'Falta agua: riegue', equilibrio: 'Agua suficiente', sobra: 'Sobra agua: cuide el drenaje' },
     balance: 'Balance',
     // Correccion - Poll: "Balance +5 mm" y "pH 6.1" no se entendian; ahora se dicen en palabras.
-    balanceTexto: (mm: string, sobra: boolean) =>
-      sobra ? `Llovió ${mm} mm más de lo que usan las plantas` : `Llovió ${mm} mm menos de lo que usan las plantas`,
+    // Con "Agua suficiente" al lado, "Llovió 9 mm menos..." parecía contradecirlo: en equilibrio se dice "casi".
+    balanceTexto: (mm: string, sobra: boolean, equilibrio = false) =>
+      equilibrio
+        ? `Llovió casi lo que usan las plantas (${mm} mm ${sobra ? 'más' : 'menos'})`
+        : sobra ? `Llovió ${mm} mm más de lo que usan las plantas` : `Llovió ${mm} mm menos de lo que usan las plantas`,
     phTexto: (ph: string) => `Acidez del suelo (pH): ${ph}`,
     riesgosQueHacer: 'Pregunte en la CNE o en la municipalidad cómo prepararse.',
     // Correccion - Poll: sin riesgos decia "Sin dato", que se lee como que falta la informacion.
@@ -492,7 +495,12 @@ export const es = {
     leyendaNiveles: 'Vigilancia: esté pendiente · Atención: tome precauciones · Alerta: actúe hoy · Peligro: proteja su finca y su familia.',
     en: (z: string) => `En ${z}`,
     todoPais: 'Todo el país',
-    noHay: 'No hay alertas',
+    noHay: 'No hay alertas vigentes',
+    // Pronóstico subestacional del IMN: va aparte de las alertas, sin nivel y sin contar en el número rojo.
+    pronosticoTitulo: 'Pronóstico del IMN para las próximas semanas',
+    pronosticoAyuda: 'No es una alerta: es lo que el IMN espera para todo el país en las próximas semanas.',
+    pronosticoValido: (rango: string) => `Válido ${rango}`,
+    pronosticoSemana: (n: number, rango: string) => `Semana ${n}: ${rango}`,
     enElPais: (n: number) => (n === 1 ? 'En el resto del país hay 1 aviso vigente.' : `En el resto del país hay ${n} avisos vigentes.`),
     verPais: 'Ver los avisos de todo el país',
     noHayEn: (zona: string) => `Por ahora no hay avisos para ${zona}.`,

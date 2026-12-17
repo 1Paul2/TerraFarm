@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Alerta, Capacitacion } from '@terraformes/compartido'
 import { cultivoCandidato, leerNucleo, MINIMO_CURSOS, slug, URL_NUCLEO } from '../src/capacitacion/ina-web.ts'
-import { leerSubestacional, rangoFechas, URL_SUBESTACIONAL } from '../src/riesgos/imn-subestacional.ts'
+import { leerSubestacional, rangoEnPalabras, rangoFechas, URL_SUBESTACIONAL } from '../src/riesgos/imn-subestacional.ts'
 import { textoDeHtml } from '../src/comun/http.ts'
 
 const leer = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8')
@@ -98,6 +98,10 @@ test('IMN: periodo completo + 4 semanas, ids estables, nivel null y alcance naci
   assert.match(general.descripcion!, /Eventos extremos:/)
   assert.deepEqual(semanas.map((s) => s.id_externo.split('-semana-')[1]), ['1', '2', '3', '4'])
   assert.equal(semanas[3].inicio, '2026-12-07T00:00:00-06:00')
+  // Fechas en palabras en el título, no "2026-12-07".
+  assert.equal(general.titulo, 'Pronóstico subestacional del IMN, del 16 de noviembre al 13 de diciembre de 2026')
+  assert.equal(semanas[3].titulo, 'Pronóstico del IMN, semana 4: del 7 al 13 de diciembre de 2026')
+  for (const f of filas) assert.doesNotMatch(f.titulo, /\d{4}-\d{2}-\d{2}/)
   for (const f of filas) {
     assert.equal(f.fuente, 'imn')
     assert.equal(f.tipo, 'pronostico_subestacional')
@@ -116,4 +120,10 @@ test('IMN: si falta el periodo de validez, falla en vez de guardar algo incomple
 
 test('texto de HTML: sin etiquetas, entidades ni espacio antes de puntos', () => {
   assert.equal(textoDeHtml('<p>Pacífico&nbsp;<strong>Central</strong> .</p>​'), 'Pacífico Central.')
+})
+
+test('IMN: el rango en palabras dice el mes y el año solo cuando hace falta', () => {
+  assert.equal(rangoEnPalabras('2026-12-07', '2026-12-13'), 'del 7 al 13 de diciembre de 2026')
+  assert.equal(rangoEnPalabras('2026-11-30', '2026-12-06'), 'del 30 de noviembre al 6 de diciembre de 2026')
+  assert.equal(rangoEnPalabras('2026-12-28', '2027-01-03'), 'del 28 de diciembre de 2026 al 3 de enero de 2027')
 })

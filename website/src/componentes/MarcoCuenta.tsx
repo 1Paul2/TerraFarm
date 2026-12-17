@@ -36,6 +36,7 @@ export default function MarcoCuenta({ idTitulo, children }: { idTitulo: string; 
 
       <section className="tarjeta cuenta-formulario" aria-labelledby={idTitulo}>
         {children}
+        <p className="cuenta-privacidad-celular"><Icono nombre="candado" tam={16} /> <span>{ta.privacidad}</span></p>
       </section>
     </div>
   );

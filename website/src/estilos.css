@@ -60,7 +60,9 @@ img { max-width: 100%; }
 .flecha { font-size: 0.8rem; transition: transform 0.15s; }
 .bandera { display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
 .icono-svg { display: inline-block; vertical-align: -0.12em; }
-.enlace-admin { display: none; }
+/* Celular: el botón Administración no cabe junto al perfil; ahí se entra desde el menú de ajustes.
+   (.herramientas delante para ganarle a .boton, que está más abajo y lo volvía a mostrar.) */
+.herramientas .enlace-admin { display: none; }
 .avatar {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   background: var(--primario); color: var(--primario-texto); font-weight: 800; font-size: 1.05rem;
@@ -165,7 +167,7 @@ img { max-width: 100%; }
   .app { padding-bottom: 0; }
   .pestanas { display: none; }
   .nav-principal { display: flex; gap: 4px; }
-  .enlace-admin { display: inline-flex; }
+  .herramientas .enlace-admin { display: inline-flex; }
   .encabezado-interior { padding: 10px 32px; }
   .contenido { padding: 28px 32px 48px; }
   .pie-interior { padding: 24px 32px; }
@@ -1573,14 +1575,16 @@ body::before {
 
 /* Ubicación (opcional) en su propio recuadro */
 .cuenta-ubicacion { padding: 16px 18px 18px; border: 1px dashed var(--borde-fuerte); background: var(--superficie-2); }
-.cuenta-ubicacion legend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0 6px; }
+/* La leyenda va dentro del recuadro, no montada sobre el borde punteado (float + width la saca del borde) */
+.cuenta-ubicacion legend { float: left; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 0; }
+.cuenta-ubicacion legend + * { clear: both; }
 .cuenta-ubicacion legend svg { flex: none; color: var(--primario); }
 .cuenta-ubicacion .ayuda { margin: 0; }
 /* Las tres listas una debajo de otra: lado a lado no cabe "Elija una provincia" en esta columna */
 .cuenta-ubicacion .selector-ubicacion { margin-top: 0; }
 .insignia-opcional {
   flex: none; padding: 2px 9px; border-radius: 999px; background: var(--primario-suave); color: var(--primario);
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow-wrap: normal;
+  font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow-wrap: normal;
 }
 
 .cuenta-boton { gap: 10px; margin-top: 4px; }
@@ -1600,13 +1604,23 @@ body::before {
 .cuenta-confirmar-icono { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--exc-fondo); color: var(--exc); }
 .cuenta-confirmar .boton { margin-top: 10px; }
 
-/* Celular: el panel arriba y corto (sin la lista de beneficios) para llegar rápido al formulario */
+/* Celular: del panel quedan solo el título y una línea, para que el primer campo se vea al abrir (en 390 × 800)
+   y quede espacio con el teclado abierto. El aviso de privacidad pasa al final del formulario. */
+.cuenta-privacidad-celular { display: none; }
 @media (max-width: 899px) {
   .cuenta { margin: -16px -16px 24px; border-width: 0 0 1px; box-shadow: none; }
-  .cuenta-panel { gap: 14px; padding: 22px 18px 20px; }
-  .cuenta-beneficios { display: none; }
-  .cuenta-panel h2 { font-size: 1.7rem; }
-  .cuenta-formulario { padding: 24px 18px 28px; }
+  .cuenta-panel { gap: 6px; padding: 16px 18px 14px; }
+  .cuenta-marca, .cuenta-sello, .cuenta-beneficios, .cuenta-panel > .cuenta-privacidad { display: none; }
+  .cuenta-presentacion { gap: 4px; }
+  .cuenta-panel h2 { font-size: 1.35rem; }
+  .cuenta-panel .cuenta-presentacion p {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; font-size: 0.92rem;
+  }
+  .cuenta-formulario { padding: 20px 18px 28px; }
+  .cuenta-privacidad-celular {
+    display: flex; align-items: flex-start; gap: 8px; margin: 20px 0 0; color: var(--texto-suave); font-size: 0.86rem;
+  }
+  .cuenta-privacidad-celular svg { flex: none; margin-top: 2px; color: var(--primario); }
 }
 
 /* ===== Ventana "¿Está seguro?" (componentes/Confirmar.tsx) =====
@@ -1851,3 +1865,49 @@ body::before {
   .pronostico-dia-nombre { font-size: 0.7rem; overflow-wrap: normal; word-break: keep-all; }
   .pestanas a { font-size: 0.68rem; padding-left: 0; padding-right: 0; white-space: nowrap; letter-spacing: -0.01em; }
 }
+
+/* Lista de usuarios del panel de administración: en el celular cada usuario es una tarjeta con su rol a la vista,
+   en vez de una tabla que hay que deslizar de lado para ver la columna Rol. */
+@media (max-width: 599px) {
+  .tabla-envoltura:has(.tabla-tarjetas) { overflow: visible; border: 0; box-shadow: none; background: none; }
+  .tabla-tarjetas, .tabla-tarjetas tbody { display: grid; gap: 12px; background: none; }
+  .tabla-tarjetas thead { display: none; }
+  .tabla-tarjetas tr {
+    display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--borde); border-radius: var(--radio);
+    background: var(--superficie); box-shadow: var(--sombra);
+  }
+  .tabla-tarjetas td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 8px; padding: 2px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .tabla-tarjetas td::before { content: attr(data-etiqueta); color: var(--texto-suave); font-size: 0.8rem; font-weight: 700; }
+  .tabla-tarjetas td:first-child { display: block; font-weight: 700; font-size: 1rem; }
+  .tabla-tarjetas td:first-child::before { content: none; }
+  .tabla-tarjetas select { width: 100%; }
+}
+
+/* Detalles visuales (issue #63) */
+/* Mi historial: la fecha y la finca en su propia línea; antes el dibujo del cultivo subía a esa línea. */
+.linea-tiempo li > small { display: block; margin-bottom: 2px; }
+.linea-tiempo li > a strong .icono-svg, .linea-tiempo li > a strong svg { vertical-align: -0.2em; }
+/* Reportar plaga: la cámara ya no queda pegada al borde del botón. */
+.subir-foto { gap: 10px; padding: 12px 18px; text-align: center; }
+/* Ficha de un cultivo: espacio entre el ícono de la plaga y su nombre (el summary es flex y perdía el espacio). */
+.plegable > summary { gap: 8px; }
+/* Celular acostado (poca altura): el encabezado sube con la página y la barra de pestañas es más baja, con el
+   ícono al lado del nombre. Antes ocupaban unos 125 px de los 360 de alto. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .encabezado { position: static; }
+  .encabezado-interior { padding-top: 4px; padding-bottom: 4px; }
+  .pestanas { inset: auto 12px calc(6px + env(safe-area-inset-bottom)) 12px; }
+  .pestanas a { flex-direction: row; gap: 6px; min-height: 44px; padding: 4px 2px; }
+  .pestanas a.active { margin: 3px; }
+  .app { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .pestanas .pestana-candado { position: static; }
+}
+/* Pronóstico subestacional del IMN (Tiempo > Alertas): una sola tarjeta con sus semanas, aparte de las alertas. */
+.pronostico-imn { margin-top: 28px; }
+.pronostico-imn h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.pronostico-imn-tarjeta { display: grid; gap: 10px; }
+.pronostico-imn-tarjeta > p { margin: 0; }
+.pronostico-imn-semanas { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.pronostico-imn-semanas li { padding-top: 12px; border-top: 1px solid var(--borde); }
+.pronostico-imn-semanas h3 { margin: 0 0 4px; font-size: 1rem; }
+.pronostico-imn-semanas p { margin: 0; }

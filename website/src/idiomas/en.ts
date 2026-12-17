@@ -194,8 +194,16 @@ export const en: Textos = {
     precio: 'Price:',
     por: 'per',
     java: 'java (wooden crate)',
-    envases: { saco: 'sack', caja: 'box', rollo: 'roll', quintal: 'quintal', docena: 'dozen', fanega: 'fanega', kilo: 'kilo', unidad: 'unit' },
-    medidas: { unidades: 'units', manojos: 'bunches' },
+    envases: {
+      saco: 'sack', caja: 'box', rollo: 'roll', quintal: 'quintal', docena: 'dozen', fanega: 'fanega', kilo: 'kilo', unidad: 'unit',
+      'caja plástica': 'plastic crate', 'caja de cartón': 'cardboard box', 'caja de madera': 'wooden crate', mata: 'plant', racimo: 'bunch',
+      manojo: 'bunch', rollito: 'small roll', paquete: 'pack', bolsa: 'bag', cabeza: 'head', ciento: 'hundred', pieza: 'piece', mazo: 'bundle',
+      bandeja: 'tray', malla: 'mesh bag', saquito: 'small sack', kilogramo: 'kilogram', litro: 'liter',
+    },
+    medidas: {
+      unidades: 'units', manojos: 'bunches', rollitos: 'small rolls', kg: 'kg', kilos: 'kilos', matas: 'plants', cabezas: 'heads',
+      piezas: 'pieces', racimos: 'bunches', paquetes: 'packs', bolsas: 'bags', docenas: 'dozen',
+    },
     // Correccion - Poll: salia "per 100 units box"; en ingles natural es "per box of 100 units".
     unidadCompuesta: (envase, n, medida) => `${envase} of ${n.replace(',', '.')} ${medida}`,
     cuidado: 'Watch out for:',
@@ -371,7 +379,10 @@ export const en: Textos = {
     agua: 'Water',
     aguaEstado: { falta: 'Water shortage: irrigate', equilibrio: 'Enough water', sobra: 'Excess water: watch drainage' },
     balance: 'Balance',
-    balanceTexto: (mm, sobra) => (sobra ? `It rained ${mm} mm more than the plants use` : `It rained ${mm} mm less than the plants use`),
+    balanceTexto: (mm, sobra, equilibrio = false) =>
+      equilibrio
+        ? `It rained about what the plants use (${mm} mm ${sobra ? 'more' : 'less'})`
+        : sobra ? `It rained ${mm} mm more than the plants use` : `It rained ${mm} mm less than the plants use`,
     phTexto: (ph) => `Soil acidity (pH): ${ph}`,
     riesgosQueHacer: 'Ask the CNE or your municipality how to prepare.',
     sinRiesgos: 'No recorded risks',
@@ -464,7 +475,11 @@ export const en: Textos = {
     leyendaNiveles: 'Watch: stay alert · Caution: take precautions · Alert: act today · Danger: protect your farm and family.',
     en: (z) => `In ${z}`,
     todoPais: 'Whole country',
-    noHay: 'No alerts',
+    noHay: 'No active alerts',
+    pronosticoTitulo: 'IMN outlook for the coming weeks',
+    pronosticoAyuda: 'This is not an alert: it is what the IMN expects for the whole country in the coming weeks.',
+    pronosticoValido: (rango) => `Valid ${rango}`,
+    pronosticoSemana: (n, rango) => `Week ${n}: ${rango}`,
     enElPais: (n) => (n === 1 ? 'There is 1 active warning in the rest of the country.' : `There are ${n} active warnings in the rest of the country.`),
     verPais: 'See the warnings for the whole country',
     noHayEn: (zona) => `There are no warnings for ${zona} right now.`,
@@ -978,6 +993,9 @@ export const en: Textos = {
     'Ciclo corto, gasta poco.': 'Short cycle, uses little.',
     // Temas de cursos
     Plagas: 'Pests', Producción: 'Production', Agua: 'Water', Suelo: 'Soil', Mercado: 'Market',
+    // Áreas y tipos de curso del INA (backend/extractores/src/capacitacion/ina-web.ts) y provincias
+    Agricultura: 'Agriculture', Forestal: 'Forestry', Ganadería: 'Livestock', 'Gestión de la producción agropecuaria': 'Farm production management',
+    'Programa de formación': 'Training program', Capacitación: 'Training', Curso: 'Course', General: 'General', Todas: 'All provinces',
   },
 
   errores: {

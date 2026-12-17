@@ -11,6 +11,29 @@ export function fecha(iso: string | null | undefined): string {
   return `${d}-${m}-${a}`;
 }
 
+/**
+ * Rango de fechas en palabras: rangoEnPalabras('2026-12-07', '2026-12-13', 'es-CR') → "del 7 al 13 de diciembre";
+ * si cambia el mes, "del 30 de noviembre al 6 de diciembre"; si cambia el año, lo dice en las dos fechas.
+ * En inglés: "December 7–13". Solo mira el día (AAAA-MM-DD), sin hora ni zona.
+ */
+export function rangoEnPalabras(inicio: string, fin: string, locale: string): string {
+  const dia = (iso: string) => {
+    const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(a, m - 1, d));
+  };
+  const a = dia(inicio), b = dia(fin);
+  const mismoAnio = a.getUTCFullYear() === b.getUTCFullYear();
+  if (!locale.startsWith('es')) {
+    const f = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC', ...(mismoAnio ? {} : { year: 'numeric' }) });
+    // formatRange existe en todos los navegadores actuales, pero no en la lista de tipos (lib) que usa el proyecto.
+    return (f as Intl.DateTimeFormat & { formatRange(x: Date, y: Date): string }).formatRange(a, b);
+  }
+  const mes = (x: Date) => new Intl.DateTimeFormat('es-CR', { month: 'long', timeZone: 'UTC' }).format(x);
+  const anio = (x: Date) => (mismoAnio ? '' : ` de ${x.getUTCFullYear()}`);
+  if (mismoAnio && a.getUTCMonth() === b.getUTCMonth()) return `del ${a.getUTCDate()} al ${b.getUTCDate()} de ${mes(b)}`;
+  return `del ${a.getUTCDate()} de ${mes(a)}${anio(a)} al ${b.getUTCDate()} de ${mes(b)}${anio(b)}`;
+}
+
 export const colones = (n: number) => '₡' + Math.round(n).toLocaleString('es-CR');
 
 /** Un número como se escribe en el idioma actual: numero(19.5, 'es-CR') → "19,5"; en inglés "19.5". */
@@ -69,7 +92,15 @@ export function useCargar<T>(cargar: () => Promise<T>, deps: unknown[], copia?: 
 }
 
 /** Un dato del catálogo (riesgo, suelo, familia, tema) en el idioma de la app; si no hay traducción, tal cual. */
-export const traducirDato = (t: { datos: Record<string, string> }, valor: string) => t.datos[valor] ?? valor;
+/** Sin espacios invisibles ni diferencias de mayúsculas: el INA escribe "Agric\u200B\u200Bultura" con dos espacios de ancho cero. */
+const limpio = (x: string) => x.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+const clave = (x: string) => limpio(x).toLowerCase();
+export const traducirDato = (t: { datos: Record<string, string> }, valor: string) => {
+  if (t.datos[valor] !== undefined) return t.datos[valor];
+  const buscada = clave(valor);
+  const k = Object.keys(t.datos).find((d) => clave(d) === buscada);
+  return k ? t.datos[k] : limpio(valor);
+};
 
 /** Prefijo de las copias de datos PRIVADOS: se borran al salir de la cuenta (copiaPrivada / borrarCopiasPrivadas). */
 const PREFIJO_PRIVADO = 'tf-copia-priv-';
@@ -138,10 +169,17 @@ export function porUnidad(
   t: { tarjeta: { por: string; java: string; envases: Record<string, string>; medidas: Record<string, string>; unidadCompuesta: (envase: string, n: string, medida: string) => string } },
   unidad: string,
 ): string {
-  const u = unidad.trim().toLowerCase();
-  if (u === 'java') return `${t.tarjeta.por} ${t.tarjeta.java}`;
-  const m = u.match(/^([a-záéíóúñ]+) (\d[\d.,]*) (.+)$/);
-  if (!m) return `${t.tarjeta.por} ${t.tarjeta.envases[u] ?? u}`;
-  const [, envase, n, medida] = m;
-  return `${t.tarjeta.por} ${t.tarjeta.unidadCompuesta(t.tarjeta.envases[envase] ?? envase, n, t.tarjeta.medidas[medida] ?? medida)}`;
+  const { por, java, envases, medidas, unidadCompuesta } = t.tarjeta;
+  const u = unidad.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (u === 'java') return `${por} ${java}`;
+  if (envases[u]) return `${por} ${envases[u]}`;
+  // "saco 45 kg", "caja 100 unidades", "caja plástica 20 kg" o "rollo de 10 rollitos": envase, cantidad y medida.
+  // Correccion - Poll: el envase solo podía ser una palabra y sin "de"; "rollo de 10 rollitos" y "caja plástica"
+  // salían en español con la app en inglés.
+  const m = u.match(/^(.+?) (?:de )?(\d[\d.,]*) (.+)$/);
+  if (m) {
+    const [, envase, n, medida] = m;
+    return `${por} ${unidadCompuesta(envases[envase] ?? envase, n, medidas[medida] ?? medida)}`;
+  }
+  return `${por} ${u}`;
 }

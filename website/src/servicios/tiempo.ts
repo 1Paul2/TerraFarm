@@ -64,6 +64,23 @@ export function cieloDe(codigo: number, esDia = true): Cielo {
   return 'nublado'; // nieve (71–77, 85–86): no se da en Costa Rica
 }
 
+/**
+ * Código del día que se muestra. Open-Meteo entrega para cada día el estado más fuerte que podría darse,
+ * aunque dure poco: un día con 12 % de lluvia puede venir como "lluvia". Para no mostrar una nube con
+ * lluvia en un día casi seco, si la probabilidad es baja se muestra nubosidad:
+ * - menos de 30 % → poco nublado
+ * - de 30 % a 49 % y menos de 1 mm esperado → nublado
+ * - 50 % o más, o 1 mm o más → el código de Open-Meteo, sin cambios
+ * Sin dato de probabilidad, se deja el código como viene.
+ */
+export function codigoDelDia(codigo: number, prob: number | null, mm: number | null): number {
+  const llueve = codigo >= 51 && codigo !== 45 && codigo !== 48;
+  if (!llueve || prob == null) return codigo;
+  if (prob < 30) return 2;
+  if (prob < 50 && (mm ?? 0) < 1) return 3;
+  return codigo;
+}
+
 /** Hora local del navegador como '2026-11-20T14' (para descartar lo que ya pasó). */
 function horaLocal(): string {
   const d = new Date();
@@ -91,7 +108,7 @@ async function descargar(lat: number, lng: number): Promise<Pronostico> {
       lluviaProb: h!.precipitation_probability[i] ?? null,
     })),
     dias: d.time.map((fecha, i) => ({
-      fecha, codigo: d.weather_code[i], max: d.temperature_2m_max[i] ?? null, min: d.temperature_2m_min[i] ?? null,
+      fecha, codigo: codigoDelDia(d.weather_code[i], d.precipitation_probability_max[i] ?? null, d.precipitation_sum[i] ?? null), max: d.temperature_2m_max[i] ?? null, min: d.temperature_2m_min[i] ?? null,
       lluviaProb: d.precipitation_probability_max[i] ?? null, lluviaMm: d.precipitation_sum[i] ?? null,
     })),
   };
