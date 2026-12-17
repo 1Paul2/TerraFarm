@@ -187,7 +187,11 @@ export default function MapaUbicacion({ s }: { s: SeleccionUbicacion }) {
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setTam({ ancho: e.contentRect.width, alto: e.contentRect.height }));
+    // Mientras el recuadro está oculto mide 0: se conserva el último tamaño en vez de dejar el mapa sin ancho.
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      if (width > 0 && height > 0) setTam({ ancho: width, alto: height });
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -439,7 +443,9 @@ export default function MapaUbicacion({ s }: { s: SeleccionUbicacion }) {
   }, [vistaCanton, objetivo, quieta, tam.ancho]);
 
   const v = vista ?? objetivo;
-  const ppu = v ? tam.ancho / (v[2] - v[0]) : 1; // píxeles por unidad del mapa
+  // Píxeles por unidad del mapa. Antes de que el mapa tenga tamaño (tam.ancho = 0) vale 1: si no, la sombra
+  // y el borde de los nombres, que se dividen entre ppu, quedarían en "Infinity" y el navegador da error.
+  const ppu = v && tam.ancho > 0 && v[2] > v[0] ? tam.ancho / (v[2] - v[0]) : 1;
   const letra = Math.min(18, Math.max(13, tam.ancho / 60)) / ppu; // un poco más grande en mapas grandes
 
   const nombreProvincia = s.provincias.find((p) => p.codigo === s.provincia)?.nombre ?? '';
