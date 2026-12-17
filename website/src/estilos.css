@@ -1882,3 +1882,23 @@ body::before {
   .tabla-tarjetas td:first-child::before { content: none; }
   .tabla-tarjetas select { width: 100%; }
 }
+
+/* Detalles visuales (issue #63) */
+/* Mi historial: la fecha y la finca en su propia línea; antes el dibujo del cultivo subía a esa línea. */
+.linea-tiempo li > small { display: block; margin-bottom: 2px; }
+.linea-tiempo li > a strong .icono-svg, .linea-tiempo li > a strong svg { vertical-align: -0.2em; }
+/* Reportar plaga: la cámara ya no queda pegada al borde del botón. */
+.subir-foto { gap: 10px; padding: 12px 18px; text-align: center; }
+/* Ficha de un cultivo: espacio entre el ícono de la plaga y su nombre (el summary es flex y perdía el espacio). */
+.plegable > summary { gap: 8px; }
+/* Celular acostado (poca altura): el encabezado sube con la página y la barra de pestañas es más baja, con el
+   ícono al lado del nombre. Antes ocupaban unos 125 px de los 360 de alto. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .encabezado { position: static; }
+  .encabezado-interior { padding-top: 4px; padding-bottom: 4px; }
+  .pestanas { inset: auto 12px calc(6px + env(safe-area-inset-bottom)) 12px; }
+  .pestanas a { flex-direction: row; gap: 6px; min-height: 44px; padding: 4px 2px; }
+  .pestanas a.active { margin: 3px; }
+  .app { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .pestanas .pestana-candado { position: static; }
+}
