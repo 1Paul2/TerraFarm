@@ -37,23 +37,33 @@ const CLAVE_CATALOGO = 'tf-distritos-v1';
  * Los 492 distritos (sin polígonos) para el selector y los nombres. Se guardan en el celular:
  * con mala señal la app abre igual con la última lista.
  */
-export async function cargarDistritos(): Promise<RegistroZona[]> {
-  try {
-    const [filas, ultimo] = await Promise.all([
-      datosDe<FilaDistrito[]>(await db().from('distritos').select('codigo_distrito,distrito,canton,provincia,lat,lng').order('codigo_distrito'), 'Leer distritos'),
-      datosDe<{ fecha: string }[]>(await db().from('clima_diario').select('fecha').order('fecha', { ascending: false }).limit(1), 'Leer fecha'),
-    ]);
-    // Correccion - Poll: sin datos de clima se ponia la fecha de hoy, como si todo estuviera al dia; ahora queda vacia
-    // y la pantalla dice "Sin fecha".
-    const actualizado = ultimo[0]?.fecha ?? '';
-    const zonas = filas.map((d) => zonaBase(d, actualizado));
-    if (zonas.length) guardar(CLAVE_CATALOGO, zonas);
-    return zonas;
-  } catch (e) {
-    const guardadas = leer<RegistroZona[]>(CLAVE_CATALOGO, []);
-    if (guardadas.length) return guardadas;
-    throw e;
+async function descargarDistritos(): Promise<RegistroZona[]> {
+  const [filas, ultimo] = await Promise.all([
+    datosDe<FilaDistrito[]>(await db().from('distritos').select('codigo_distrito,distrito,canton,provincia,lat,lng').order('codigo_distrito'), 'Leer distritos'),
+    datosDe<{ fecha: string }[]>(await db().from('clima_diario').select('fecha').order('fecha', { ascending: false }).limit(1), 'Leer fecha'),
+  ]);
+  // Correccion - Poll: sin datos de clima se ponia la fecha de hoy, como si todo estuviera al dia; ahora queda vacia
+  // y la pantalla dice "Sin fecha".
+  const actualizado = ultimo[0]?.fecha ?? '';
+  const zonas = filas.map((d) => zonaBase(d, actualizado));
+  if (zonas.length) guardar(CLAVE_CATALOGO, zonas);
+  return zonas;
+}
+
+/**
+ * Los 492 distritos. Si ya hay una copia en el celular, se devuelve de inmediato y la lista nueva se pide por
+ * detrás (`alActualizar` la recibe cuando llega): con mala señal la app no espera a la base para abrir.
+ * Sin copia, se espera la respuesta de la base.
+ */
+export async function cargarDistritos(alActualizar?: (zonas: RegistroZona[]) => void): Promise<RegistroZona[]> {
+  const guardadas = leer<RegistroZona[]>(CLAVE_CATALOGO, []);
+  if (guardadas.length) {
+    descargarDistritos()
+      .then((zonas) => { if (zonas.length) alActualizar?.(zonas); })
+      .catch((e) => console.warn('Distritos: se usa la copia guardada.', e));
+    return guardadas;
   }
+  return descargarDistritos();
 }
 
 const NOMBRE_AMENAZA: Record<string, string> = {

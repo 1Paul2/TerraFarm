@@ -13,6 +13,7 @@ import type {
   RegistroPrecio, RegistroSiembraZona, RegistroZona,
 } from '../tipos';
 import { modoReal } from './cliente';
+import { ErrorApp } from '../errores';
 import { hoy } from '../utilidades';
 import * as publico from './publico';
 
@@ -37,9 +38,15 @@ const cacheZonas = new Map<string, Promise<RegistroZona>>();
 /** Carga los 492 distritos antes de mostrar la app (con copia en el celular para abrir sin señal). */
 export async function prepararCatalogo(): Promise<void> {
   if (!modoReal) return;
+  // Los datos de los cultivos completan las fichas que ya trae la app: se esperan como mucho 1,5 segundos para
+  // que la app no se quede cerrada con mala señal. Si llegan después, igual se aplican.
+  const cultivos = publico.completarCultivos().catch((e) => console.warn('Cultivos: se usan las fichas guardadas en la app.', e));
   const [lista] = await Promise.all([
-    publico.cargarDistritos(),
-    publico.completarCultivos().catch((e) => console.warn('Cultivos: se usan las fichas guardadas en la app.', e)),
+    publico.cargarDistritos((nuevas) => {
+      zonas = nuevas;
+      cacheZonas.clear();
+    }),
+    Promise.race([cultivos, new Promise((listo) => setTimeout(listo, 1500))]),
   ]);
   zonas = lista;
 }
@@ -81,9 +88,15 @@ function aptitudesDe(z: RegistroZona, filas: publico.FilaAptitud[], precios: Reg
 }
 
 /** Ficha completa de un distrito; se pide una sola vez por sesión. */
-function zonaCompleta(codigo: string): Promise<RegistroZona | null> {
+async function zonaCompleta(codigo: string): Promise<RegistroZona | null> {
+  // Sin la lista de distritos (la base no contestó y no hay copia) no se sabe si la zona existe: se intenta
+  // cargarla de nuevo y, si sigue sin llegar, es falta de conexión, no "esa zona no existe".
+  if (modoReal && !zonas.length) {
+    await prepararCatalogo().catch(() => {});
+    if (!zonas.length) throw new ErrorApp('sin_conexion');
+  }
   const base = zonas.find((z) => z.codigo_distrito === codigo);
-  if (!base) return Promise.resolve(null);
+  if (!base) return null;
   if (!modoReal) return responder(base);
   if (!cacheZonas.has(codigo)) {
     const p = publico.zonaReal(base);

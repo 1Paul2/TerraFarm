@@ -24,8 +24,27 @@ export const activarDemoAislado = () => guardar(CLAVE_DEMO_AISLADO, true);
 export const desactivarDemoAislado = () => borrar(CLAVE_DEMO_AISLADO);
 export const modoRealActual = () => modoReal && !modoDemoAislado();
 
+/** Tiempo máximo de una consulta a la base: con mala señal, después de esto se usa la copia guardada. */
+export const TIEMPO_MAXIMO_MS = 8000;
+
+/**
+ * fetch con tiempo máximo para las consultas a las tablas (/rest/v1/). Sin esto, si la base recibe la consulta
+ * pero no contesta, la pantalla se queda en "Cargando…" sin fin. Las fotos y la cuenta usan su propio tiempo.
+ */
+const fetchConTiempo: typeof fetch = (entrada, opciones) => {
+  const direccion = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
+  if (!direccion.includes('/rest/v1/') || typeof AbortSignal.timeout !== 'function') return fetch(entrada, opciones);
+  const limite = AbortSignal.timeout(TIEMPO_MAXIMO_MS);
+  const propia = opciones?.signal;
+  const signal = propia && typeof AbortSignal.any === 'function' ? AbortSignal.any([propia, limite]) : propia ?? limite;
+  return fetch(entrada, { ...opciones, signal });
+};
+
 export const supa: SupabaseClient | null = modoReal
-  ? createClient(url!, llave!, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tf-auth' } })
+  ? createClient(url!, llave!, {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tf-auth' },
+    global: { fetch: fetchConTiempo },
+  })
   : null;
 
 /** Devuelve los datos o lanza un error con código (sin conexión, sin permiso o del servidor). */
