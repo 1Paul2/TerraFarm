@@ -1022,6 +1022,9 @@ export const es = {
     clave_debil: 'La contraseña es muy débil: el servidor pide mezclar letras minúsculas, MAYÚSCULAS, números y algún símbolo (por ejemplo Finca#2026).',
     clave_corta: (v: Record<string, string | number>) => `La contraseña es muy corta: necesita al menos ${v.minimo} caracteres.`,
     muchos_correos: 'Se pidieron demasiados correos en poco tiempo (límite del servidor). Espere unos minutos e intente de nuevo.',
+    correo_no_autorizado: (v: Record<string, string | number>) =>
+      `Por ahora el servidor no puede enviar correos a «${v.correo}». Es un límite temporal del servicio de correo de TerraFarm: intente más tarde.`,
+    correo_no_enviado: 'El servidor no pudo enviar el correo. Intente de nuevo en unos minutos.',
     esperar: (v: Record<string, string | number>) => `Por seguridad, espere ${v.segundos} segundos antes de intentarlo de nuevo.`,
     registro_cerrado: 'Por ahora no se pueden crear cuentas nuevas. Avise al equipo.',
     perfil_fallo: 'El servidor no pudo crear su perfil. Intente de nuevo y, si se repite, avise al equipo.',

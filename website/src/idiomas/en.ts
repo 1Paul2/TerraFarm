@@ -1013,6 +1013,8 @@ export const en: Textos = {
     clave_debil: 'The password is too weak: the server asks for lowercase, UPPERCASE, numbers and a symbol (for example Farm#2026).',
     clave_corta: (v) => `The password is too short: it needs at least ${v.minimo} characters.`,
     muchos_correos: 'Too many emails were requested in a short time (server limit). Wait a few minutes and try again.',
+    correo_no_autorizado: (v) => `The server cannot send emails to “${v.correo}” yet. It is a temporary limit of the TerraFarm email service: try again later.`,
+    correo_no_enviado: 'The server could not send the email. Try again in a few minutes.',
     esperar: (v) => `For security, wait ${v.segundos} seconds before trying again.`,
     registro_cerrado: 'New accounts cannot be created right now. Tell the team.',
     perfil_fallo: 'The server could not create your profile. Try again and, if it happens again, tell the team.',
