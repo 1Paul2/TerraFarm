@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const leer = (ruta: string) => readFileSync(fileURLToPath(new URL(ruta, import.meta.url)), 'utf8');
+// Correccion - Poll: en Windows git entrega index.html con saltos de linea CRLF y la huella no coincidia, aunque la
+// pagina publicada (que se arma en Linux, con LF) estaba bien. Ahora se calcula siempre con LF, como en Vercel.
+const leer = (ruta: string) => readFileSync(fileURLToPath(new URL(ruta, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const vercel = JSON.parse(leer('../../vercel.json')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
 const todos = vercel.headers.find((h) => h.source === '/(.*)')!.headers;
 const valor = (clave: string) => todos.find((h) => h.key === clave)?.value ?? '';
