@@ -67,6 +67,28 @@ test('IMN: fechas que cruzan de año, con el año en las dos partes y sin el "de
   assert.equal(rangoFechas('2026-3 enero de 2027'), null)
 })
 
+// Correccion - Poll: del 19 al 28 de diciembre de 2026 el pronostico no se actualizo porque el periodo venia escrito de
+// otra forma. Estas son las formas que ahora se aceptan.
+test('IMN: periodo con "a", "hasta el", coma antes del año, mes abreviado o en números', () => {
+  const r = { inicio: '2026-12-21', fin: '2027-01-17' }
+  assert.deepEqual(rangoFechas('Válido del 21 de diciembre de 2026 a 17 de enero de 2027'), r)
+  assert.deepEqual(rangoFechas('Válido del 21 de diciembre de 2026 hasta el 17 de enero de 2027'), r)
+  assert.deepEqual(rangoFechas('Válido del 21 de diciembre, 2026 - 17 de enero, 2027'), r)
+  assert.deepEqual(rangoFechas('Válido del 21 de dic. 2026 al 17 de ene. 2027'), r)
+  assert.deepEqual(rangoFechas('Válido del 21/12/2026 al 17/01/2027'), r)
+  assert.deepEqual(rangoFechas('Válido del 4-31 enero de 2027 (4 semanas)'), { inicio: '2027-01-04', fin: '2027-01-31' })
+  assert.deepEqual(rangoFechas('del 1 al 7 de set. de 2026'), { inicio: '2026-09-01', fin: '2026-09-07' })
+  assert.throws(() => rangoFechas('del 1 al 7 de xy 2026'), /Mes desconocido/)
+})
+
+test('IMN: si el periodo no se puede leer, sale de las semanas; sin semanas, el error muestra el texto', () => {
+  const html = leer('imn-subestacional-cruce-anio.html').replace(/Válido del [^<(]*/, 'Válido del 7 de diciembre al 3 de enero ')
+  const filas = leerSubestacional(html)
+  assert.equal(filas[0].id_externo, 'subestacional-2026-12-07_2027-01-03')
+  assert.equal(filas.length, 5)
+  assert.throws(() => leerSubestacional('<p>Válido del próximo lunes</p><p>Comentario General: tiempo seco. Fig. 1</p>'), /«Válido del próximo lunes/)
+})
+
 test('IMN: página real de diciembre 2026 (cruza de año): periodo completo + las 4 semanas', () => {
   const filas = leerSubestacional(leer('imn-subestacional-cruce-anio.html'))
   assert.deepEqual(filas.map((f) => [f.id_externo, f.inicio!.slice(0, 10), f.fin!.slice(0, 10)]), [
