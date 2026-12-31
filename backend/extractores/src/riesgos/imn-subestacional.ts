@@ -23,8 +23,11 @@ export const URL_SUBESTACIONAL = 'https://www.imn.ac.cr/pronostico-subestacional
 const ZONA = '-06:00'
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
+// Correccion - Poll: solo se aceptaba el nombre completo del mes; "dic." o "ene." detenian la lectura. Ahora basta con
+// las tres primeras letras ("set" y "sep" son septiembre).
 const mesNum = (nombre: string) => {
-  const n = MESES.indexOf(nombre.toLowerCase().replace('setiembre', 'septiembre'))
+  const corto = nombre.toLowerCase().replace(/\.$/, '').replace(/^set/, 'sep').slice(0, 3)
+  const n = corto.length === 3 ? MESES.findIndex((m) => m.startsWith(corto)) : -1
   if (n < 0) throw new Error(`Mes desconocido en el pronóstico del IMN: ${nombre}`)
   return n + 1
 }
@@ -44,10 +47,18 @@ export function rangoEnPalabras(inicio: string, fin: string): string {
 const iso = (a: number, m: number, d: number) => `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 
 /**
- * Día [de mes [[de] año]] (al | -) día [de] mes [de] año. El (?<!\d) evita tomar el final de un año como día
- * ("2026-3 enero" no es el día 26).
+ * Día [de mes [[de] año]] (al | a | hasta el | -) día [de] mes [de] año. El (?<!\d) evita tomar el final de un año
+ * como día ("2026-3 enero" no es el día 26).
  */
-const RANGO = String.raw`(?<!\d)(\d{1,2})(?:\s+(?:de\s+)?([a-záéíóú]+)(?:\s+(?:del?\s+)?(\d{4}))?)?\s*(?:al|-|–)\s*(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)\s+(?:del?\s+)?(\d{4})`
+// Correccion - Poll: entre el 19 y el 28 de diciembre de 2026 el pronostico no se actualizo porque el IMN escribio el
+// periodo de una forma que no se podia leer. Ahora tambien se acepta "a" y "hasta el" entre las dos fechas, una coma
+// antes del año ("17 de enero, 2027") y el mes abreviado ("17 de ene. 2027").
+const MES = String.raw`([a-záéíóú]+)\.?`
+const ANIO = String.raw`,?\s+(?:del?\s+)?(\d{4})`
+const RANGO = String.raw`(?<!\d)(\d{1,2})(?:\s+(?:de\s+)?${MES}(?:${ANIO})?)?\s*(?:al|a|hasta(?:\s+el)?|-|–|—)\s*(\d{1,2})\s+(?:de\s+)?${MES}${ANIO}`
+
+/** Rango con números: "21/12/2026 al 17/01/2027" o "21-12-2026 - 17-01-2027". */
+const RANGO_NUMEROS = /(?<!\d)(\d{1,2})[/-](\d{1,2})[/-](\d{4})\s*(?:al|a|hasta(?:\s+el)?|-|–|—)\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})/i
 
 /**
  * Rango de fechas en español: "16 al 22 de noviembre de 2026", "30 de noviembre- 6 de diciembre de 2026",
@@ -57,6 +68,8 @@ const RANGO = String.raw`(?<!\d)(\d{1,2})(?:\s+(?:de\s+)?([a-záéíóú]+)(?:\s
 // Correccion - Poll: cuando el periodo cruza de año, el IMN escribe tambien el año de la primera fecha y a veces omite
 // el "de" ("7 de diciembre 2026-3 enero de 2027"); no se podia leer y el pronostico dejaba de actualizarse.
 export function rangoFechas(texto: string): { inicio: string; fin: string } | null {
+  const n = RANGO_NUMEROS.exec(texto)
+  if (n) return { inicio: iso(Number(n[3]), Number(n[2]), Number(n[1])), fin: iso(Number(n[6]), Number(n[5]), Number(n[4])) }
   const m = new RegExp(RANGO, 'i').exec(texto)
   if (!m) return null
   const [, diaIni, nombreIni, anioEscrito, diaFin, nombreFin, anio] = m
@@ -76,8 +89,7 @@ export function leerSubestacional(html: string, url = URL_SUBESTACIONAL): Alerta
   const texto = textoDeHtml(html)
   const iValido = texto.search(/V[áa]lido del/i)
   if (iValido < 0) throw new Error('No se encontró "Válido del …" en la página del IMN: la página pudo cambiar')
-  const periodo = rangoFechas(texto.slice(iValido, iValido + 120))
-  if (!periodo) throw new Error('No se pudo leer el periodo de validez del pronóstico del IMN')
+  const leido = texto.slice(iValido, iValido + 120)
 
   const iComentario = texto.search(/Comentario General:/i)
   const finComentario = texto.slice(iComentario).search(/Fig\.\s*1|1\.\s*Pron[óo]stico del/i)
@@ -98,6 +110,18 @@ export function leerSubestacional(html: string, url = URL_SUBESTACIONAL): Alerta
     const ext = /Pron[óo]stico de potenciales eventos extremos[^.]*?\d{4}\s*(.*)$/i.exec(s)
     if (ext) extremos = ext[1].trim()
   }
+
+  // Correccion - Poll: si el periodo no se podia leer, la corrida fallaba aunque las semanas si se leyeran, y el error no
+  // decia que texto habia. Ahora el periodo sale de la primera y la ultima semana, con un aviso en el registro, y si
+  // tampoco hay semanas el error muestra el texto leido para poder corregirlo.
+  let periodo = rangoFechas(leido)
+  if (!periodo && semanas.length) {
+    const inicios = semanas.map((x) => x.inicio).sort()
+    const fines = semanas.map((x) => x.fin).sort()
+    periodo = { inicio: inicios[0], fin: fines[fines.length - 1] }
+    console.warn(`::warning title=Periodo del IMN::No se pudo leer «${leido}»; se usa el de las semanas (${periodo.inicio} a ${periodo.fin}).`)
+  }
+  if (!periodo) throw new Error(`No se pudo leer el periodo de validez del pronóstico del IMN: «${leido}»`)
 
   const base = `subestacional-${periodo.inicio}_${periodo.fin}`
   const fila = (id: string, titulo: string, descripcion: string, inicio: string, fin: string): Alerta => ({

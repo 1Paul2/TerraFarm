@@ -36,8 +36,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test backend/extractores/test/capacitacion-ina.test.ts backend/extractores/test/temas-6-y-8.test.ts
+      # Correccion - Poll: desde diciembre de 2026 el INA rechaza (HTTP 403) las consultas desde GitHub y el flujo quedaba
+      # en rojo cada lunes. Ahora la falla deja un aviso y se conserva la lista de cursos anterior (issue #85).
       - name: Cursos de la página del INA
+        id: ina
+        continue-on-error: true
         run: npm run extraer -- capacitacion-ina-web
+      - name: Aviso si el INA no respondió
+        if: steps.ina.outcome == 'failure'
+        run: echo "::warning title=Cursos del INA::El INA no respondió (puede ser el bloqueo del issue #85). La app sigue mostrando la lista de cursos anterior."
 
   extraer:
     if: github.event.schedule == '0 10 * * 1' || github.event_name == 'workflow_dispatch'

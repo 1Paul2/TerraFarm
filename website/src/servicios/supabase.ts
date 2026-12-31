@@ -51,6 +51,8 @@ async function idActual(): Promise<string> {
 // Correccion - Poll: estos mensajes estaban fijos en español (salian asi con la app en ingles) y el caso desconocido
 // mostraba el texto crudo del servidor ("No se pudo completar: <mensaje>"). Ahora devuelve un error con codigo que la
 // pantalla traduce, y el detalle desconocido solo va a la consola.
+// Correccion - Poll: si el servidor de correo de Supabase no podia enviar a esa direccion (el correo incluido solo
+// envia a las direcciones del equipo) o el envio fallaba, se mostraba un error general. Ahora se explica (issue #35).
 function mensajeAuth(m: string, codigo?: string, correo?: string): ErrorApp {
   const c = correo ?? '';
   const segundos = m.match(/after (\d+) seconds?/i)?.[1];
@@ -62,6 +64,8 @@ function mensajeAuth(m: string, codigo?: string, correo?: string): ErrorApp {
     return new ErrorApp('correo_invalido', { correo: c });
   if (codigo === 'weak_password' || /should contain at least one character/i.test(m)) return new ErrorApp('clave_debil');
   if (minimo) return new ErrorApp('clave_corta', { minimo });
+  if (codigo === 'email_address_not_authorized' || /email address .* not authorized/i.test(m)) return new ErrorApp('correo_no_autorizado', { correo: c });
+  if (/error sending .*email/i.test(m)) return new ErrorApp('correo_no_enviado');
   if (codigo === 'over_email_send_rate_limit' || /email rate limit/i.test(m)) return new ErrorApp('muchos_correos');
   if (segundos) return new ErrorApp('esperar', { segundos });
   if (codigo === 'signup_disabled' || /signups not allowed/i.test(m)) return new ErrorApp('registro_cerrado');
