@@ -159,7 +159,7 @@ export const es = {
     copia: (cuando: string) => `Sin señal: lo que ve es la copia guardada del ${cuando}. Puede haber cambiado.`,
     porEnviar: (n: number) => `${n} reporte(s) por enviar`,
     enviados: (n: number) => `Se enviaron ${n} reporte(s) que estaban guardados.`,
-    rechazados: (n: number) => `${n === 1 ? '1 reporte de plaga guardado no se pudo enviar' : `${n} reportes de plaga guardados no se pudieron enviar`}: el servidor no los aceptó. Hágalo de nuevo en «Reportar una plaga».`,
+    rechazados: (n: number) => `${n === 1 ? '1 reporte de plaga guardado no se pudo enviar' : `${n} reportes de plaga guardados no se pudieron enviar`}: el servidor no los aceptó. Puede corregirlos o volver a enviarlos en «Mi finca».`,
   },
 
   niveles: {
@@ -634,6 +634,22 @@ export const es = {
     nuevaSiembra: 'Nueva siembra',
     reportar: 'Reportar plaga',
     historial: 'Mi historial',
+    // Correccion - Poll: los reportes que el servidor rechazaba quedaban en el telefono sin que se pudieran ver.
+    guardados: {
+      titulo: 'Reportes de plaga guardados en este teléfono',
+      pendientes: 'Esperando señal: se envían solos cuando vuelva la conexión.',
+      rechazados: 'El servidor no aceptó estos reportes. Puede corregirlos, volver a enviarlos o borrarlos.',
+      motivo: 'Motivo',
+      corregir: 'Corregir',
+      reenviar: 'Volver a enviar',
+      reenviando: 'Enviando…',
+      borrar: 'Borrar',
+      borrarTitulo: '¿Borrar este reporte?',
+      borrarTexto: 'Se borra de este teléfono y no se podrá recuperar.',
+      enviado: 'El reporte se envió.',
+      enCola: 'No hay señal: el reporte se enviará solo cuando vuelva la conexión.',
+      sinSintomas: 'Sin descripción',
+    },
     sinFincas: 'Todavía no tiene fincas',
     sinFincasTexto: 'Registre su finca para recibir recomendaciones hechas para ella.',
     registrar: 'Registrar mi finca',
