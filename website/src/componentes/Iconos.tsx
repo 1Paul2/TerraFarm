@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import { CREDITOS_FOTOS } from '../fotos/creditos-cultivos';
 import { CREDITOS_FONDOS } from '../fotos/creditos-fondos';
 import { CREDITOS_ALERTAS, CREDITOS_PLAGAS } from '../fotos/creditos-plagas';
