@@ -7,6 +7,7 @@ import { datos } from '../../servicios/supabase';
 import { copiaPrivada, fecha, nombreCultivo, useCargar, fuentesDeAgua } from '../../utilidades';
 import { formatoHa } from '../../componentes/CampoArea';
 import { FotoFranja, Icono, IconoCultivo, Tx } from '../../componentes/Iconos';
+import ReportesGuardados from '../../componentes/ReportesGuardados';
 
 // Correccion - Poll: el area salia en crudo ("2.5 ha", "1.3974 ha"), con punto y hasta 4 decimales; ahora usa
 // formatoHa, con la coma de Costa Rica y 2 decimales como maximo.
@@ -88,6 +89,7 @@ export default function MisFincas() {
         </div>
       )}
 
+      <ReportesGuardados />
     </>
   );
 }

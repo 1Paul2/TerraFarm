@@ -159,7 +159,7 @@ export const es = {
     copia: (cuando: string) => `Sin señal: lo que ve es la copia guardada del ${cuando}. Puede haber cambiado.`,
     porEnviar: (n: number) => `${n} reporte(s) por enviar`,
     enviados: (n: number) => `Se enviaron ${n} reporte(s) que estaban guardados.`,
-    rechazados: (n: number) => `${n === 1 ? '1 reporte de plaga guardado no se pudo enviar' : `${n} reportes de plaga guardados no se pudieron enviar`}: el servidor no los aceptó. Hágalo de nuevo en «Reportar una plaga».`,
+    rechazados: (n: number) => `${n === 1 ? '1 reporte de plaga guardado no se pudo enviar' : `${n} reportes de plaga guardados no se pudieron enviar`}: el servidor no los aceptó. Puede corregirlos o volver a enviarlos en «Mi finca».`,
   },
 
   niveles: {
@@ -634,6 +634,22 @@ export const es = {
     nuevaSiembra: 'Nueva siembra',
     reportar: 'Reportar plaga',
     historial: 'Mi historial',
+    // Correccion - Poll: los reportes que el servidor rechazaba quedaban en el telefono sin que se pudieran ver.
+    guardados: {
+      titulo: 'Reportes de plaga guardados en este teléfono',
+      pendientes: 'Esperando señal: se envían solos cuando vuelva la conexión.',
+      rechazados: 'El servidor no aceptó estos reportes. Puede corregirlos, volver a enviarlos o borrarlos.',
+      motivo: 'Motivo',
+      corregir: 'Corregir',
+      reenviar: 'Volver a enviar',
+      reenviando: 'Enviando…',
+      borrar: 'Borrar',
+      borrarTitulo: '¿Borrar este reporte?',
+      borrarTexto: 'Se borra de este teléfono y no se podrá recuperar.',
+      enviado: 'El reporte se envió.',
+      enCola: 'No hay señal: el reporte se enviará solo cuando vuelva la conexión.',
+      sinSintomas: 'Sin descripción',
+    },
     sinFincas: 'Todavía no tiene fincas',
     sinFincasTexto: 'Registre su finca para recibir recomendaciones hechas para ella.',
     registrar: 'Registrar mi finca',
@@ -1014,6 +1030,11 @@ export const es = {
     sin_perfil: 'La cuenta no tiene perfil. Avise al equipo.',
     ya_cerrada: 'Esta siembra ya estaba cerrada: no hace falta cerrarla de nuevo.',
     finca_sin_espacio: 'La siembra no cabe en la finca: junto con las siembras activas pasa su tamaño. Revise el área o cierre las siembras que ya cosechó.',
+    tope_fincas: 'Llegó al máximo de 50 fincas por cuenta. Si necesita más, avise al equipo.',
+    tope_siembras: 'Llegó al máximo de 2000 siembras guardadas en la cuenta. Si necesita más, avise al equipo.',
+    tope_siembras_dia: 'Ya registró 50 siembras en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
+    tope_notas: 'Ya escribió 100 notas en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
+    tope_reportes: 'Ya envió 20 reportes de plaga en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
     credenciales: 'Correo o contraseña incorrectos. Revise que el correo esté bien escrito y que la contraseña tenga las mayúsculas correctas.',
     ya_existe: (v: Record<string, string | number>) =>
       `Ya existe una cuenta con «${v.correo}». Si es suya, use «Entrar». Si no recuerda la contraseña, toque «¿Olvidó su contraseña?» en la pantalla de Entrar.`,

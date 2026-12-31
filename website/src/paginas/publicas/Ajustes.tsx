@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useConfirmar } from '../../componentes/Confirmar';
 import { BanderaCostaRica, BanderaEstadosUnidos, Icono, type NombreIcono } from '../../componentes/Iconos';
