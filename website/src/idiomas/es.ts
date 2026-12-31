@@ -1014,6 +1014,11 @@ export const es = {
     sin_perfil: 'La cuenta no tiene perfil. Avise al equipo.',
     ya_cerrada: 'Esta siembra ya estaba cerrada: no hace falta cerrarla de nuevo.',
     finca_sin_espacio: 'La siembra no cabe en la finca: junto con las siembras activas pasa su tamaño. Revise el área o cierre las siembras que ya cosechó.',
+    tope_fincas: 'Llegó al máximo de 50 fincas por cuenta. Si necesita más, avise al equipo.',
+    tope_siembras: 'Llegó al máximo de 2000 siembras guardadas en la cuenta. Si necesita más, avise al equipo.',
+    tope_siembras_dia: 'Ya registró 50 siembras en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
+    tope_notas: 'Ya escribió 100 notas en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
+    tope_reportes: 'Ya envió 20 reportes de plaga en las últimas 24 horas, el máximo por día. Intente de nuevo mañana.',
     credenciales: 'Correo o contraseña incorrectos. Revise que el correo esté bien escrito y que la contraseña tenga las mayúsculas correctas.',
     ya_existe: (v: Record<string, string | number>) =>
       `Ya existe una cuenta con «${v.correo}». Si es suya, use «Entrar». Si no recuerda la contraseña, toque «¿Olvidó su contraseña?» en la pantalla de Entrar.`,
