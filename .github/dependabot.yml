@@ -1,18 +1,26 @@
 # Dependabot: GitHub revisa una vez al mes si hay versiones nuevas y abre una PR con los cambios.
 # Los avisos de seguridad no esperan al mes: se proponen apenas se publican.
 # Las actualizaciones pequeñas van juntas en una sola PR; las de versión mayor, cada una aparte para probarla.
+# Correccion - Poll: las PR iban directo a main, saltandose dev, y React o Vite llegaban separados de su pareja
+# (react-dom, el plugin de Vite), lo que dejaba la web sin compilar. Ahora van a dev y cada pareja junta.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    target-branch: dev
     schedule: { interval: monthly }
     open-pull-requests-limit: 5
     groups:
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      vite:
+        patterns: [vite, "@vitejs/*"]
       menores:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule: { interval: monthly }
     groups:
       acciones:
