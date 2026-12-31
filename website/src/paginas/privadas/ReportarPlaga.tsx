@@ -82,11 +82,17 @@ export default function ReportarPlaga() {
   // ahora usa la copia guardada de Mi finca y, si no hay, muestra el error con "Intentar de nuevo".
   const fincas = useCargar(() => datos.misFincas(), [], copiaPrivada(usuario?.id, 'fincas'));
   const siembras = useCargar(() => datos.misSiembras(), [], copiaPrivada(usuario?.id, 'siembras'));
-  const [siembraId, setSiembraId] = useState(params.get('siembra') ?? '');
-  const [tipo, setTipo] = useState<TipoPlaga | 'no_se' | null>(null);
-  const [plagaId, setPlagaId] = useState('');
-  const [sintomas, setSintomas] = useState('');
-  const [gravedad, setGravedad] = useState<Gravedad>('moderada');
+  // Correccion - Poll: un reporte guardado en el telefono (pendiente o rechazado) no se podia corregir sin escribirlo
+  // de nuevo. Con ?corregir=<id> el formulario se abre con lo que tenia, y al enviarlo se reemplaza el guardado.
+  const [guardado] = useState(() => {
+    const id = params.get('corregir');
+    return id && usuario ? cola.buscar(id, usuario.id) : undefined;
+  });
+  const [siembraId, setSiembraId] = useState(params.get('siembra') ?? guardado?.siembra_id ?? '');
+  const [tipo, setTipo] = useState<TipoPlaga | 'no_se' | null>(guardado?.tipo ?? null);
+  const [plagaId, setPlagaId] = useState(guardado?.plaga_id ?? '');
+  const [sintomas, setSintomas] = useState(guardado?.sintomas ?? '');
+  const [gravedad, setGravedad] = useState<Gravedad>(guardado?.gravedad ?? 'moderada');
   const [foto, setFoto] = useState<string | null>(null);
   // Correccion - Poll: la vista previa de la foto nunca se liberaba de la memoria; ahora se libera al cambiarla o al salir.
   useEffect(() => () => { if (foto) URL.revokeObjectURL(foto); }, [foto]);
@@ -129,21 +135,24 @@ export default function ReportarPlaga() {
       siembra_id: siembra?.id ?? null,
       codigo_distrito: finca!.codigo_distrito,
       tipo, plaga_id: plagaId || null, sintomas: sintomas.trim(), gravedad,
-      con_foto: false, fecha: hoy(),
+      con_foto: false, fecha: guardado?.fecha ?? hoy(),
     };
     // En la cola queda de quién es el reporte, para no enviarlo con otra cuenta (offline/cola.ts).
     if (!enLinea) {
+      if (guardado) cola.quitar(guardado.id);
       cola.agregar(reporte, usuario!.id);
       return setEnviado({ enCola: true });
     }
     try {
       await datos.reportarPlaga(reporte);
+      if (guardado) cola.quitar(guardado.id);
       setEnviado({ enCola: false });
     } catch (err) {
       // Correccion - Poll: antes cualquier error dejaba el reporte "para enviar después", aunque hubiera señal (y
       // fallaría igual al reintentar). Ahora solo se guarda para después si falta conexión; si no, se avisa el error.
       // Correccion - Poll: la falta de senal se adivinaba por el texto del error; ahora se usa su codigo.
       if ((err as { codigo?: string }).codigo === 'sin_conexion' || !navigator.onLine) {
+        if (guardado) cola.quitar(guardado.id);
         cola.agregar(reporte, usuario!.id);
         setEnviado({ enCola: true });
       } else {
