@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { mensajeError } from '../../errores';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAvisar } from '../../componentes/Confirmar';
@@ -50,6 +50,14 @@ export default function Registrarse() {
     campoError === campo ? <small className="campo-error" role="alert"><Icono nombre="alertas" tam={16} /> {textoError}</small> : null;
   const [confirmar, setConfirmar] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  // Segundos que faltan para poder reenviar el correo (Supabase pide 60 entre un correo y otro a la misma persona).
+  const [espera, setEspera] = useState(0);
+  const [reenviando, setReenviando] = useState(false);
+  useEffect(() => {
+    if (espera <= 0) return;
+    const reloj = setTimeout(() => setEspera((s) => s - 1), 1000);
+    return () => clearTimeout(reloj);
+  }, [espera]);
   const campos = { nombre: useRef<HTMLInputElement>(null), correo: useRef<HTMLInputElement>(null), clave: useRef<HTMLInputElement>(null) };
 
   const req = requisitosClave(clave);
@@ -91,7 +99,10 @@ export default function Registrarse() {
       navegar(state?.desde ?? '/mi-finca', { replace: true });
     } catch (err) {
       // Si Supabase pide confirmar el correo, la cuenta sí se creó: no es un error.
-      if ((err as { confirmarCorreo?: boolean }).confirmarCorreo) setConfirmar(true);
+      if ((err as { confirmarCorreo?: boolean }).confirmarCorreo) {
+        setConfirmar(true);
+        setEspera(60);
+      }
       // Correccion - Poll: el error salia siempre en español; ahora se traduce al idioma de la app.
       else avisar({ titulo: ta.noSeCreo, texto: mensajeError(t, err), tono: 'error' });
       setEnviando(false);
@@ -99,12 +110,21 @@ export default function Registrarse() {
   }
 
   /** El correo de confirmación no llegó (o llevaba a una dirección que no abría): mandarlo otra vez. */
+  // Correccion - Poll: el boton se podia tocar varias veces mientras enviaba y no decia que hay que esperar 60 segundos
+  // entre un correo y otro; cada toque gastaba el cupo de correos. Ahora se bloquea y muestra cuanto falta (issue #36).
   async function reenviar() {
+    if (reenviando || espera > 0) return;
+    setReenviando(true);
     try {
       await auth.reenviarConfirmacion(correo);
+      setEspera(60);
       await avisar({ titulo: ta.reenviadoTitulo, texto: ta.reenviado(correo.trim()), tono: 'exito', icono: 'correo' });
     } catch (err) {
+      const { codigo, valores } = err as { codigo?: string; valores?: { segundos?: string | number } };
+      if (codigo === 'esperar' && valores?.segundos) setEspera(Number(valores.segundos));
       await avisar({ titulo: ta.noReenviado, texto: mensajeError(t, err), tono: 'error' });
+    } finally {
+      setReenviando(false);
     }
   }
 
@@ -118,7 +138,9 @@ export default function Registrarse() {
           <p>{ta.confirmarTexto(correo.trim())}</p>
           <p className="ayuda">{ta.confirmarSpam}</p>
           <Link to="/ingresar" state={state} className="boton boton-ancho">{ta.irEntrar}</Link>
-          <button type="button" className="boton boton-secundario boton-ancho" onClick={reenviar}>{ta.noLlego}</button>
+          <button type="button" className="boton boton-secundario boton-ancho" onClick={reenviar} disabled={reenviando || espera > 0} aria-live="polite">
+            {reenviando ? ta.enviandoCorreo : espera > 0 ? ta.reenviarEn(espera) : ta.noLlego}
+          </button>
         </div>
       </MarcoCuenta>
     );

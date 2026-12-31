@@ -589,6 +589,7 @@ export const en: Textos = {
     reenviado: (c) => `We sent the confirmation email to “${c}” again. Open it (check “Spam” or “Promotions” too) and tap the link.`,
     noReenviado: 'Could not resend the email',
     noLlego: "Didn't get it? Resend the email",
+    reenviarEn: (s) => `You can resend it in ${s} s`,
     noSeCreo: 'Could not create the account',
     errores: {
       nombre: 'Type your name (at least 2 letters) so we can greet you and your technician knows who reports.',

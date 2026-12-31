@@ -615,6 +615,7 @@ export const es = {
     reenviado: (c: string) => `Le enviamos de nuevo el correo de confirmación a «${c}». Ábralo (revise también «Spam» o «Promociones») y toque el enlace.`,
     noReenviado: 'No se pudo reenviar el correo',
     noLlego: '¿No le llegó? Reenviar el correo',
+    reenviarEn: (s: number) => `Podrá reenviarlo en ${s} s`,
     noSeCreo: 'No se pudo crear la cuenta',
     errores: {
       nombre: 'Escriba su nombre (al menos 2 letras). Así lo saludamos y su técnico sabe quién reporta.',
