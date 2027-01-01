@@ -11,17 +11,17 @@
     "deploy": "npm run build && gh-pages -d dist --nojekyll -m \"Publicar la web\""
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "gh-pages": "^6.3.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^6.0.3",
     "vitest": "^5.1.2"
   }
